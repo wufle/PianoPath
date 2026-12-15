@@ -1,0 +1,204 @@
+import { useApp } from '../AppContext';
+import { ALL_LESSONS, COURSE } from '../content/course';
+import { difficulty } from '../music/midiImport';
+import type { Song } from '../music/song';
+import { PASS_STARS, hasPassed, isUnlocked, nextLessonId, streak, totalStars, type Profile } from '../progress';
+import { Avatar } from './Avatar';
+import { Icon } from './Icon';
+import { JokeButton } from './JokeButton';
+import { LessonArt, SongArt } from './LessonArt';
+
+interface Props {
+  profile: Profile;
+  mySongs: Song[];
+  onLesson: (id: string) => void;
+  onSong: (id: string) => void;
+  onAddSong: () => void;
+  onProfiles: () => void;
+  onSettings: () => void;
+  onFreePlay: () => void;
+  onJam: () => void;
+}
+
+export function Stars({ n, size = 16 }: { n: number; size?: number }) {
+  return (
+    <span className="stars-row" aria-label={`${n} of 3 stars`}>
+      {[1, 2, 3].map((i) => (
+        <Icon key={i} name="star" size={size} className={i <= n ? 'on' : ''} />
+      ))}
+    </span>
+  );
+}
+
+export function Home({
+  profile,
+  mySongs,
+  onLesson,
+  onSong,
+  onAddSong,
+  onProfiles,
+  onSettings,
+  onFreePlay,
+  onJam,
+}: Props) {
+  const { settings, midi, mic, theme } = useApp();
+  const UNIT_COLOURS = theme.units;
+  const nextId = nextLessonId(profile);
+  const nextIndex = ALL_LESSONS.findIndex((l) => l.id === nextId);
+  const next = ALL_LESSONS[nextIndex];
+  const nextUnit = COURSE.findIndex((u) => u.lessons.some((l) => l.id === nextId));
+  const days = streak(profile);
+  const played = ALL_LESSONS.some((l) => profile.stars[l.id]);
+  const done = ALL_LESSONS.filter((l) => hasPassed(profile, l.id)).length;
+
+  const input =
+    midi.devices.length > 0
+      ? { icon: 'keyboard' as const, text: midi.devices.join(', '), ok: true }
+      : mic.status === 'on'
+        ? { icon: 'mic' as const, text: 'Listening to your piano', ok: true }
+        : { icon: 'keyboard' as const, text: 'Connect a keyboard', ok: false };
+
+  return (
+    <div className="home">
+      <header className="top">
+        <div className="logo">
+          <Logo />
+          PianoPath
+        </div>
+        <span className="spacer" />
+        <button className="icon-btn" onClick={onFreePlay} title="Free play">
+          <Icon name="note" />
+          <span>Free play</span>
+        </button>
+        <button className="icon-btn" onClick={onJam} title="Jam with the band">
+          <Icon name="guitar" />
+          <span>Jam</span>
+        </button>
+        <button className="icon-btn" onClick={onSettings} title="Settings">
+          <Icon name="gear" />
+          <span>Settings</span>
+        </button>
+        <button className="who" onClick={onProfiles} title="Change player">
+          <Avatar id={profile.avatar} size={34} />
+          <span>{profile.name}</span>
+        </button>
+      </header>
+
+      <section className="hero">
+        <div className="hello">
+          <p className="eyebrow">{!played ? 'Welcome' : `${done} of ${ALL_LESSONS.length} lessons done`}</p>
+          <h1>Hi, {profile.name}</h1>
+          <div className="stats">
+            <span className="stat">
+              <Icon name="star" size={18} className="on" /> {totalStars(profile)}
+            </span>
+            {days > 0 && (
+              <span className="stat flame">
+                <Icon name="flame" size={18} /> {days} day{days === 1 ? '' : 's'}
+              </span>
+            )}
+            <button className={`stat input${input.ok ? ' ok' : ''}`} onClick={onSettings}>
+              <Icon name={input.icon} size={18} /> {input.text}
+            </button>
+          </div>
+          {settings.fun && <JokeButton avatar={profile.avatar} />}
+        </div>
+        {next && (
+          <button
+            className="continue"
+            onClick={() => onLesson(next.id)}
+            style={{ '--unit': UNIT_COLOURS[nextUnit % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <div className="continue-art">
+              <LessonArt lesson={next} colour="#F2545B" />
+            </div>
+            <div className="continue-text">
+              <small>{!played ? 'Start here' : 'Up next'}</small>
+              <strong>{next.title}</strong>
+            </div>
+            <span className="go">
+              <Icon name="play" size={22} />
+            </span>
+          </button>
+        )}
+        {!next && <p className="all-done">You've finished every lesson. Play any song again to collect more stars.</p>}
+      </section>
+
+      <section className="unit mine" style={{ '--unit': 'var(--rose)' } as React.CSSProperties}>
+        <div className="unit-head">
+          <h2>My songs</h2>
+          <p>Add songs you love from a MIDI file.</p>
+        </div>
+        <div className="tiles">
+          {mySongs.map((song) => (
+            <button key={song.id} className="tile" onClick={() => onSong(song.id)}>
+              <SongArt song={song} colour="#FF7AA2" />
+              <span className="title">{song.title}</span>
+              <span className="meta">
+                <span className="tag">{difficulty(song)}</span>
+                <Stars n={profile.stars[`my:${song.id}`] ?? 0} size={14} />
+              </span>
+            </button>
+          ))}
+          <button className="tile add" onClick={onAddSong}>
+            <span className="add-icon">
+              <Icon name="plus" size={26} />
+            </span>
+            <span className="title">Add a song</span>
+          </button>
+        </div>
+      </section>
+
+      {COURSE.map((unit, u) => {
+        const colour = UNIT_COLOURS[u % UNIT_COLOURS.length]!;
+        return (
+          <section className="unit" key={unit.id} style={{ '--unit': colour } as React.CSSProperties}>
+            <div className="unit-head">
+              <span className="unit-num">{u + 1}</span>
+              <div>
+                <h2>{unit.title}</h2>
+                <p>{unit.blurb}</p>
+              </div>
+            </div>
+            <div className="tiles">
+              {unit.lessons.map((lesson) => {
+                const index = ALL_LESSONS.indexOf(lesson);
+                const open = isUnlocked(profile, index, settings.unlockAll);
+                const stars = profile.stars[lesson.id] ?? 0;
+                return (
+                  <button
+                    key={lesson.id}
+                    className={`tile${open ? '' : ' locked'}${lesson.id === nextId ? ' next' : ''}`}
+                    disabled={!open}
+                    onClick={() => onLesson(lesson.id)}
+                  >
+                    <LessonArt lesson={lesson} colour={colour} />
+                    <span className="title">{lesson.title}</span>
+                    <span className="meta">
+                      {open ? <Stars n={stars} size={14} /> : <Icon name="lock" size={16} />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+      <footer className="foot">
+        Get {PASS_STARS} stars on a lesson to open the next one. Grown-ups can open everything in Settings.
+      </footer>
+    </div>
+  );
+}
+
+/** Three keys, the middle one pressed. */
+export function Logo({ size = 30 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className="logo-mark">
+      <rect x="1" y="3" width="30" height="26" rx="8" style={{ fill: 'var(--kb-frame)' }} />
+      <rect x="5" y="7" width="6.5" height="18" rx="2.5" fill="#fff" />
+      <rect x="12.75" y="10" width="6.5" height="15" rx="2.5" fill="#FFC23D" />
+      <rect x="20.5" y="7" width="6.5" height="18" rx="2.5" fill="#fff" />
+    </svg>
+  );
+}

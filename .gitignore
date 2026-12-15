@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+.env
+.env.*
+*.tsbuildinfo
+saves/
+__pycache__/
+*.stackdump
+# Downloaded sample sources for scripts/make_*.py (keep them outside the repo)
+*-cache/

@@ -1,0 +1,344 @@
+/**
+ * Everything the app says out loud, in one place. Keeping the wording here
+ * lets a script list every phrase so each one can be recorded with a natural
+ * voice ahead of time (see scripts/make_voice.py). Phrases that weren't
+ * recorded, like titles of imported songs, fall back to the device's voice.
+ *
+ * Fun mode swaps praise and feedback for kid-friendly slang. Lesson
+ * instructions stay plain in both modes, so learning is never confusing.
+ */
+import { ALL_LESSONS } from '../content/course';
+import { SONGS } from '../content/songs';
+import { noteName } from '../music/notes';
+import { bars } from '../music/practice';
+
+/** Turn symbols into words a voice can say. */
+export function spoken(text: string): string {
+  return (
+    text
+      .replace(/([A-G])♯/g, '$1 sharp')
+      .replace(/([A-G])♭/g, '$1 flat')
+      // "D sharp (D sharp)" would be read twice.
+      .replace(/\b([A-G] (?:sharp|flat)) \(\1\)/g, '$1')
+      .replace(/–/g, ' to ')
+      .replace(/…/g, '...')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
+}
+
+/** Short, stable id for a phrase (FNV-1a hash of the spoken text). */
+export function phraseKey(text: string): string {
+  let h = 0x811c9dc5;
+  const s = spoken(text);
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/** Bar numbers as players count them: the upbeat (bar 0) counts as part of bar 1. */
+export function barNumbers(from: number, to: number): [number, number] {
+  const a = Math.max(1, from);
+  return [a, Math.max(a, to)];
+}
+
+let fun = true;
+
+/** Fun mode: slang, jokes and streak shout-outs. */
+export function setFunMode(v: boolean): void {
+  fun = v;
+}
+
+export function isFunMode(): boolean {
+  return fun;
+}
+
+const FINGER_WORDS = ['thumb', 'finger 2', 'finger 3', 'finger 4', 'finger 5'];
+
+const PRAISE: Record<number, string[]> = {
+  0: ['Keep practising!', 'Nice try!'],
+  1: ['You did it!', 'Good start!'],
+  2: ['Great playing!', 'Super job!'],
+  3: ['Amazing!', 'Perfect playing!', 'Superstar!'],
+};
+
+const FUN_PRAISE: Record<number, string[]> = {
+  0: ['Oof! Run it back!', 'Nice try, bestie! Again?', 'Warm-up round! Go again.', 'Every pro starts here. One more?'],
+  1: ['You did it! Lowkey awesome.', 'Respect! That counts!', 'Done and dusted!', 'Look at you go!'],
+  2: ["Let's gooo!", 'That slapped!', 'Big W!', 'Smooth moves!', 'Those fingers are fast!'],
+  3: [
+    'You ate that!',
+    'No cap, that was perfect!',
+    'Absolute legend!',
+    'GOAT behavior!',
+    'Flawless. Totally flawless.',
+    'Is this a concert? Because wow!',
+  ],
+};
+
+/** Random pick, so fun mode doesn't say the same thing every time. Every option is recorded. */
+let random = Math.random;
+function oneOf(list: readonly string[]): string {
+  return list[Math.floor(random() * list.length)]!;
+}
+
+/** A pick that's always the same for the same text, for phrases with too many combinations to record each way. */
+function fixedOf(list: readonly string[], seed: string): string {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (Math.imul(h, 31) + seed.charCodeAt(i)) | 0;
+  return list[(h >>> 0) % list.length]!;
+}
+
+/** Fun-mode openers for hints. Empty means no opener at all. */
+const FUN_NUDGE = ['Psst!', 'Quick tip!', 'Hint!', 'Pro tip!', 'Little secret:', ''];
+const nudge = (seed: string) => {
+  const n = fixedOf(FUN_NUDGE, seed);
+  return n ? `${n} ` : '';
+};
+
+/** Every fun-mode line that has more than one version. Plain mode always uses the first plain wording. */
+const FUN = {
+  practise: (which: string) => {
+    const Which = which[0]!.toUpperCase() + which.slice(1);
+    return [
+      `Let's practise ${which}. Slow mode first!`,
+      `Zoom in on ${which}. Nice and slow!`,
+      `${Which} time! Slow and steady.`,
+    ];
+  },
+  gotIt: [
+    "You've got it! Now run the whole song!",
+    'Sorted! Time for the whole song.',
+    'That bit is yours now. Whole song, go!',
+  ],
+  findMore: (n: number) => ['Yesss!', 'Got one!', 'Boom!', 'Nice!'].map((w) => `${w} ${n} more…`),
+  findAgain: [
+    'Already found that one! Find a new one!',
+    'Seen that one! Try a different one.',
+    'Been there! Find another one.',
+  ],
+  findPraise: ['Yesss!', 'Nailed it!', 'Big brain!', "Let's go!", 'Found it!', 'Sharp eyes!', 'Bullseye!'],
+  rhythmPass: ['That rhythm was a vibe!', 'Right on the beat!', 'Tick tock, you rock!', 'Steady as a drummer!'],
+  rhythmFail: ['So close! Run it back.', 'Almost! Listen once more.', 'The beat ran away! Catch it again.'],
+  higherRight: ['Big brain!', 'Super ears!', 'Spot on!', 'Yep!'],
+  higherWrong: ['Plot twist!', 'Sneaky one!', 'Ooh, tricky!'],
+  copyIntro: [
+    'Copycat time! Listen, then play it back.',
+    'Echo game! Listen, then play it back.',
+    'Be my echo! Listen, then play it back.',
+  ],
+  copyWrong: ['Oops! Listen again.', 'Not that one! Listen again.', 'Hmm, close! Listen again.'],
+  copyRight: ['Copy-paste perfect!', 'Your ears are elite!', 'Big W!', 'Perfect echo!', 'Exactly right!'],
+};
+
+/** Praise for a finished song. */
+export function praiseFor(stars: number): string[] {
+  return (fun ? FUN_PRAISE : PRAISE)[stars] ?? PRAISE[1]!;
+}
+
+/** Shout-outs for hitting notes in a row (fun mode only, shown not spoken). */
+export const STREAKS: Record<number, string> = {
+  5: '5 in a row!',
+  10: '10 in a row! On fire!',
+  15: '15! Unstoppable!',
+  20: '20! Legendary!',
+  30: '30! Are you even human?',
+};
+
+/** Kid-friendly jokes, mostly about music. */
+export const JOKES: { setup: string; punchline: string }[] = [
+  { setup: 'Why did the piano get locked out of its house?', punchline: 'It lost its keys!' },
+  { setup: "What's a cat's favourite instrument?", punchline: 'The purr-cussion!' },
+  { setup: 'Why did the music teacher need a ladder?', punchline: 'To reach the high notes!' },
+  { setup: 'What do you call a cow that plays the piano?', punchline: 'A moo-sician!' },
+  { setup: "What's a skeleton's favourite instrument?", punchline: 'The trom-bone!' },
+  { setup: "What's a dinosaur's favourite kind of music?", punchline: 'Rock and roar!' },
+  { setup: 'What part of a turkey is the most musical?', punchline: 'The drumstick!' },
+  { setup: 'What kind of music are balloons scared of?', punchline: 'Pop music!' },
+  { setup: "What's a ghost's favourite note?", punchline: 'Boo flat!' },
+  { setup: 'How does a mermaid practise the piano?', punchline: 'She plays her scales!' },
+  { setup: 'Why did the musician get sent to his room?', punchline: 'He was in treble!' },
+  { setup: 'What do elves learn at school?', punchline: 'The elf-abet!' },
+  { setup: "What's a frog's favourite instrument?", punchline: 'The hop-sichord!' },
+  { setup: 'What kind of key opens a banana?', punchline: 'A mon-key!' },
+];
+
+export const say = {
+  card: (c: { title: string; text: string }) => `${c.title}${/[.!?]$/.test(c.title) ? '' : '.'} ${c.text}`,
+  songIntro: (title: string, intro: string | undefined, namesHidden: boolean) =>
+    `${title}. ${intro ?? ''}${
+      namesHidden
+        ? fun
+          ? ' You know this one, so the note names are hidden. Read the notes, you got this!'
+          : ' You know this one, so the note names are hidden. Read the notes on the lines!'
+        : ''
+    }`,
+  practise: (from: number, to: number) => {
+    const [a, b] = barNumbers(from, to);
+    const which = a === b ? `bar ${a}` : `bars ${a} and ${b}`;
+    return fun ? oneOf(FUN.practise(which)) : `Let's practise ${which}. Slowly first.`;
+  },
+  get gotIt() {
+    return fun ? oneOf(FUN.gotIt) : "You've got it! Now try the whole song.";
+  },
+  fingerHint: (finger: number, note: string) => {
+    const text = `Try ${FINGER_WORDS[finger - 1]} on ${note}`;
+    return fun ? nudge(text) + text : text;
+  },
+  lookFor: (notes: string[]) => {
+    const text = `Look for ${notes.join(' and ')}. ${notes.length > 1 ? 'Press them together.' : ''}`;
+    return fun ? nudge(text) + text : text;
+  },
+
+  findMore: (n: number) => (fun ? oneOf(FUN.findMore(n)) : `Yes! ${n} more…`),
+  get findAgain() {
+    return fun ? oneOf(FUN.findAgain) : 'You found that one already. Find a different one!';
+  },
+  get findPraise() {
+    return fun ? FUN.findPraise : ['Great!', 'You got it!', 'Brilliant!', 'Yes!'];
+  },
+
+  rhythmIntro: {
+    beat: 'Tap any key on every click. Keep it steady, like a heartbeat.',
+    copy: 'Listen to the rhythm, then tap it back. Any key works.',
+  },
+  get rhythmPass() {
+    return fun ? oneOf(FUN.rhythmPass) : 'Great rhythm!';
+  },
+  get rhythmFail() {
+    return fun ? oneOf(FUN.rhythmFail) : 'Nearly! Listen again and have another go.';
+  },
+  higherIntro: 'Listen to two notes. Is the second note higher, or lower?',
+  higherAnswer: (correct: boolean, higher: boolean) => {
+    const dir = higher ? 'higher' : 'lower';
+    if (fun) return `${oneOf(correct ? FUN.higherRight : FUN.higherWrong)} It went ${dir}.`;
+    return `${correct ? 'Yes!' : 'Not quite.'} The second note was ${dir}.`;
+  },
+  get copyIntro() {
+    return fun ? oneOf(FUN.copyIntro) : 'Listen to the notes, then play them back.';
+  },
+  get copyWrong() {
+    return fun ? oneOf(FUN.copyWrong) : 'Not quite. Listen again!';
+  },
+  get copyRight() {
+    return fun ? FUN.copyRight : ['Yes!', 'Perfect copy!', 'Well done!'];
+  },
+  get done() {
+    return fun
+      ? {
+          rhythm: { title: 'Rhythm unlocked!', text: 'You kept the beat like a pro.' },
+          higher: { title: 'Super ears!', text: 'You can hear high and low notes.' },
+          copy: { title: 'Copy champion!', text: 'Your ears are elite.' },
+          find: { title: 'You found them all!', text: 'Big brain energy.' },
+        }
+      : {
+          rhythm: { title: 'Brilliant rhythm!', text: 'You kept a steady beat.' },
+          higher: { title: 'Great listening!', text: 'You can hear high and low notes.' },
+          copy: { title: 'Great copying!', text: 'Your ears are getting really good.' },
+          find: { title: 'Well done!', text: 'You found them all.' },
+        };
+  },
+  doneLine: (d: { title: string; text: string }) => `${d.title} ${d.text}`,
+  jokeIntro: 'Joke time!',
+
+  setup: {
+    sound: 'Welcome! First, let’s check the sound. Press the big button.',
+    input: 'How will you play?',
+    posture: 'Last thing. Here’s how to sit like a pianist.',
+    itWorks: 'It works!',
+    pressAny: 'Press any key on your keyboard.',
+    playC: 'Play middle C on your piano.',
+    tapAny: 'Tap any key.',
+  },
+  voiceTest: 'Hi! This is how loud my voice will be.',
+  jamIntro: 'Pick a style, then just start playing. The band will listen and join in!',
+};
+
+/** Every version a randomly-picked phrase can come out as (runs it once per option). */
+function everyVersion(f: () => string): string[] {
+  const out: string[] = [];
+  try {
+    // No list has more than 16 options; step through each slot in turn.
+    for (let i = 0; i < 16; i++) {
+      random = () => (i + 0.5) / 16;
+      out.push(f());
+    }
+  } finally {
+    random = Math.random;
+  }
+  return [...new Set(out)];
+}
+
+/** Every phrase the built-in lessons can say, in both modes, for recording. */
+export function allPhrases(): string[] {
+  const out = new Set<string>();
+  const add = (t: string) => out.add(spoken(t));
+  const wasFun = fun;
+
+  for (const mode of [false, true]) {
+    fun = mode;
+    for (const lesson of ALL_LESSONS) {
+      for (const step of lesson.steps) {
+        if (step.kind === 'cards') step.cards.forEach((c) => add(say.card(c)));
+        if (step.kind === 'find')
+          step.prompts.forEach((p) => {
+            add(p.text);
+            add(p.hint);
+          });
+        if (step.kind === 'play') {
+          const song = SONGS[step.song];
+          if (!song) continue;
+          add(say.songIntro(song.title, step.intro, false));
+          add(say.songIntro(song.title, step.intro, true));
+        }
+      }
+    }
+
+    // Hints for every note in every song, and every chord that's played together.
+    const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    for (const n of names) {
+      add(say.lookFor([n]));
+      for (let f = 1; f <= 5; f++) add(say.fingerHint(f, n));
+    }
+    for (const song of Object.values(SONGS)) {
+      const byStart = new Map<number, number[]>();
+      song.notes.forEach((n) => byStart.set(n.start, [...(byStart.get(n.start) ?? []), n.midi]));
+      for (const group of byStart.values()) if (group.length > 1) add(say.lookFor(group.map(noteName)));
+      const count = bars(song).length;
+      for (let b = 0; b <= count; b++) {
+        everyVersion(() => say.practise(b, b)).forEach(add);
+        everyVersion(() => say.practise(b, b + 1)).forEach(add);
+      }
+    }
+
+    const all = (f: () => string) => everyVersion(f).forEach(add);
+    all(() => say.gotIt);
+    for (let s = 0; s <= 3; s++) praiseFor(s).forEach(add);
+    for (let n = 1; n <= 5; n++) all(() => say.findMore(n));
+    all(() => say.findAgain);
+    say.findPraise.forEach(add);
+    add(say.rhythmIntro.beat);
+    add(say.rhythmIntro.copy);
+    all(() => say.rhythmPass);
+    all(() => say.rhythmFail);
+    add(say.higherIntro);
+    for (const c of [true, false]) for (const h of [true, false]) all(() => say.higherAnswer(c, h));
+    all(() => say.copyIntro);
+    all(() => say.copyWrong);
+    say.copyRight.forEach(add);
+    Object.values(say.done).forEach((d) => add(say.doneLine(d)));
+  }
+  fun = wasFun;
+
+  add(say.jokeIntro);
+  JOKES.forEach((j) => {
+    add(j.setup);
+    add(j.punchline);
+  });
+  Object.values(say.setup).forEach(add);
+  add(say.voiceTest);
+  add(say.jamIntro);
+  return [...out];
+}

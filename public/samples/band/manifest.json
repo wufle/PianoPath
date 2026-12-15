@@ -1,0 +1,1081 @@
+{
+ "drums": {
+  "acoustic": {
+   "kick": [
+    [
+     "drums/acoustic-kick-1-1.mp3",
+     "drums/acoustic-kick-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-kick-2-1.mp3",
+     "drums/acoustic-kick-2-2.mp3"
+    ],
+    [
+     "drums/acoustic-kick-3-1.mp3",
+     "drums/acoustic-kick-3-2.mp3"
+    ]
+   ],
+   "snare": [
+    [
+     "drums/acoustic-snare-1-1.mp3",
+     "drums/acoustic-snare-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-snare-2-1.mp3",
+     "drums/acoustic-snare-2-2.mp3"
+    ],
+    [
+     "drums/acoustic-snare-3-1.mp3",
+     "drums/acoustic-snare-3-2.mp3"
+    ],
+    [
+     "drums/acoustic-snare-4-1.mp3",
+     "drums/acoustic-snare-4-2.mp3"
+    ]
+   ],
+   "rimshot": [
+    [
+     "drums/acoustic-rimshot-1-1.mp3",
+     "drums/acoustic-rimshot-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-rimshot-2-1.mp3",
+     "drums/acoustic-rimshot-2-2.mp3"
+    ]
+   ],
+   "cross": [
+    [
+     "drums/acoustic-cross-1-1.mp3",
+     "drums/acoustic-cross-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-cross-2-1.mp3",
+     "drums/acoustic-cross-2-2.mp3"
+    ]
+   ],
+   "hat": [
+    [
+     "drums/acoustic-hat-1-1.mp3",
+     "drums/acoustic-hat-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-hat-2-1.mp3",
+     "drums/acoustic-hat-2-2.mp3"
+    ],
+    [
+     "drums/acoustic-hat-3-1.mp3",
+     "drums/acoustic-hat-3-2.mp3"
+    ],
+    [
+     "drums/acoustic-hat-4-1.mp3",
+     "drums/acoustic-hat-4-2.mp3"
+    ]
+   ],
+   "open": [
+    [
+     "drums/acoustic-open-1-1.mp3",
+     "drums/acoustic-open-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-open-2-1.mp3",
+     "drums/acoustic-open-2-2.mp3"
+    ]
+   ],
+   "pedal": [
+    [
+     "drums/acoustic-pedal-1-1.mp3",
+     "drums/acoustic-pedal-1-2.mp3"
+    ]
+   ],
+   "ride": [
+    [
+     "drums/acoustic-ride-1-1.mp3",
+     "drums/acoustic-ride-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-ride-2-1.mp3",
+     "drums/acoustic-ride-2-2.mp3"
+    ],
+    [
+     "drums/acoustic-ride-3-1.mp3",
+     "drums/acoustic-ride-3-2.mp3"
+    ]
+   ],
+   "bell": [
+    [
+     "drums/acoustic-bell-1-1.mp3"
+    ],
+    [
+     "drums/acoustic-bell-2-1.mp3"
+    ]
+   ],
+   "crash": [
+    [
+     "drums/acoustic-crash-1-1.mp3",
+     "drums/acoustic-crash-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-crash-2-1.mp3",
+     "drums/acoustic-crash-2-2.mp3"
+    ]
+   ],
+   "tomHi": [
+    [
+     "drums/acoustic-tomHi-1-1.mp3"
+    ],
+    [
+     "drums/acoustic-tomHi-2-1.mp3"
+    ]
+   ],
+   "tomLo": [
+    [
+     "drums/acoustic-tomLo-1-1.mp3"
+    ],
+    [
+     "drums/acoustic-tomLo-2-1.mp3"
+    ]
+   ],
+   "shaker": [
+    [
+     "drums/acoustic-shaker-1-1.mp3",
+     "drums/acoustic-shaker-1-2.mp3"
+    ],
+    [
+     "drums/acoustic-shaker-2-1.mp3",
+     "drums/acoustic-shaker-2-2.mp3"
+    ]
+   ]
+  },
+  "lofi": {
+   "kick": [
+    [
+     "drums/lofi-kick-1-1.mp3",
+     "drums/lofi-kick-1-2.mp3"
+    ],
+    [
+     "drums/lofi-kick-2-1.mp3",
+     "drums/lofi-kick-2-2.mp3"
+    ],
+    [
+     "drums/lofi-kick-3-1.mp3",
+     "drums/lofi-kick-3-2.mp3"
+    ]
+   ],
+   "snare": [
+    [
+     "drums/lofi-snare-1-1.mp3",
+     "drums/lofi-snare-1-2.mp3"
+    ],
+    [
+     "drums/lofi-snare-2-1.mp3",
+     "drums/lofi-snare-2-2.mp3"
+    ],
+    [
+     "drums/lofi-snare-3-1.mp3",
+     "drums/lofi-snare-3-2.mp3"
+    ],
+    [
+     "drums/lofi-snare-4-1.mp3",
+     "drums/lofi-snare-4-2.mp3"
+    ]
+   ],
+   "cross": [
+    [
+     "drums/lofi-cross-1-1.mp3",
+     "drums/lofi-cross-1-2.mp3"
+    ],
+    [
+     "drums/lofi-cross-2-1.mp3",
+     "drums/lofi-cross-2-2.mp3"
+    ]
+   ],
+   "hat": [
+    [
+     "drums/lofi-hat-1-1.mp3",
+     "drums/lofi-hat-1-2.mp3"
+    ],
+    [
+     "drums/lofi-hat-2-1.mp3",
+     "drums/lofi-hat-2-2.mp3"
+    ],
+    [
+     "drums/lofi-hat-3-1.mp3",
+     "drums/lofi-hat-3-2.mp3"
+    ],
+    [
+     "drums/lofi-hat-4-1.mp3",
+     "drums/lofi-hat-4-2.mp3"
+    ]
+   ],
+   "open": [
+    [
+     "drums/lofi-open-1-1.mp3",
+     "drums/lofi-open-1-2.mp3"
+    ],
+    [
+     "drums/lofi-open-2-1.mp3",
+     "drums/lofi-open-2-2.mp3"
+    ]
+   ]
+  }
+ },
+ "instruments": {
+  "bass": {
+   "layers": 2,
+   "samples": [
+    {
+     "file": "bass/28-1.mp3",
+     "midi": 28,
+     "layer": 0,
+     "cents": 22
+    },
+    {
+     "file": "bass/28-2.mp3",
+     "midi": 28,
+     "layer": 1,
+     "cents": 20
+    },
+    {
+     "file": "bass/30-1.mp3",
+     "midi": 30,
+     "layer": 0,
+     "cents": -7
+    },
+    {
+     "file": "bass/30-2.mp3",
+     "midi": 30,
+     "layer": 1,
+     "cents": 2
+    },
+    {
+     "file": "bass/33-1.mp3",
+     "midi": 33,
+     "layer": 0,
+     "cents": -1
+    },
+    {
+     "file": "bass/33-2.mp3",
+     "midi": 33,
+     "layer": 1,
+     "cents": -1
+    },
+    {
+     "file": "bass/36-1.mp3",
+     "midi": 36,
+     "layer": 0,
+     "cents": -1
+    },
+    {
+     "file": "bass/36-2.mp3",
+     "midi": 36,
+     "layer": 1,
+     "cents": -5
+    },
+    {
+     "file": "bass/39-1.mp3",
+     "midi": 39,
+     "layer": 0,
+     "cents": 1
+    },
+    {
+     "file": "bass/39-2.mp3",
+     "midi": 39,
+     "layer": 1,
+     "cents": 1
+    },
+    {
+     "file": "bass/42-1.mp3",
+     "midi": 42,
+     "layer": 0,
+     "cents": -4
+    },
+    {
+     "file": "bass/42-2.mp3",
+     "midi": 42,
+     "layer": 1,
+     "cents": -5
+    },
+    {
+     "file": "bass/45-1.mp3",
+     "midi": 45,
+     "layer": 0,
+     "cents": 0
+    },
+    {
+     "file": "bass/45-2.mp3",
+     "midi": 45,
+     "layer": 1,
+     "cents": -2
+    },
+    {
+     "file": "bass/48-1.mp3",
+     "midi": 48,
+     "layer": 0,
+     "cents": 6
+    },
+    {
+     "file": "bass/48-2.mp3",
+     "midi": 48,
+     "layer": 1,
+     "cents": 7
+    },
+    {
+     "file": "bass/51-1.mp3",
+     "midi": 51,
+     "layer": 0,
+     "cents": 3
+    },
+    {
+     "file": "bass/51-2.mp3",
+     "midi": 51,
+     "layer": 1,
+     "cents": 3
+    },
+    {
+     "file": "bass/54-1.mp3",
+     "midi": 54,
+     "layer": 0,
+     "cents": -7
+    },
+    {
+     "file": "bass/54-2.mp3",
+     "midi": 54,
+     "layer": 1,
+     "cents": -8
+    }
+   ]
+  },
+  "upright": {
+   "layers": 2,
+   "samples": [
+    {
+     "file": "upright/27-1.mp3",
+     "midi": 27,
+     "layer": 0,
+     "cents": -18
+    },
+    {
+     "file": "upright/27-2.mp3",
+     "midi": 27,
+     "layer": 1,
+     "cents": -20
+    },
+    {
+     "file": "upright/31-1.mp3",
+     "midi": 31,
+     "layer": 0,
+     "cents": -3
+    },
+    {
+     "file": "upright/31-2.mp3",
+     "midi": 31,
+     "layer": 1,
+     "cents": 7
+    },
+    {
+     "file": "upright/34-1.mp3",
+     "midi": 34,
+     "layer": 0,
+     "cents": -18
+    },
+    {
+     "file": "upright/34-2.mp3",
+     "midi": 34,
+     "layer": 1,
+     "cents": -11
+    },
+    {
+     "file": "upright/38-1.mp3",
+     "midi": 38,
+     "layer": 0,
+     "cents": 0
+    },
+    {
+     "file": "upright/38-2.mp3",
+     "midi": 38,
+     "layer": 1,
+     "cents": 3
+    },
+    {
+     "file": "upright/41-1.mp3",
+     "midi": 41,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "upright/41-2.mp3",
+     "midi": 41,
+     "layer": 1,
+     "cents": 3
+    },
+    {
+     "file": "upright/45-1.mp3",
+     "midi": 45,
+     "layer": 0,
+     "cents": 1
+    },
+    {
+     "file": "upright/45-2.mp3",
+     "midi": 45,
+     "layer": 1,
+     "cents": -1
+    },
+    {
+     "file": "upright/48-1.mp3",
+     "midi": 48,
+     "layer": 0,
+     "cents": 1
+    },
+    {
+     "file": "upright/48-2.mp3",
+     "midi": 48,
+     "layer": 1,
+     "cents": 3
+    },
+    {
+     "file": "upright/52-1.mp3",
+     "midi": 52,
+     "layer": 0,
+     "cents": -3
+    },
+    {
+     "file": "upright/52-2.mp3",
+     "midi": 52,
+     "layer": 1,
+     "cents": -2
+    },
+    {
+     "file": "upright/55-1.mp3",
+     "midi": 55,
+     "layer": 0,
+     "cents": 3
+    },
+    {
+     "file": "upright/55-2.mp3",
+     "midi": 55,
+     "layer": 1,
+     "cents": 2
+    }
+   ]
+  },
+  "guitar": {
+   "layers": 2,
+   "samples": [
+    {
+     "file": "guitar/40-1.mp3",
+     "midi": 40,
+     "layer": 0,
+     "cents": -1
+    },
+    {
+     "file": "guitar/40-2.mp3",
+     "midi": 40,
+     "layer": 1,
+     "cents": 9
+    },
+    {
+     "file": "guitar/42-1.mp3",
+     "midi": 42,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "guitar/42-2.mp3",
+     "midi": 42,
+     "layer": 1,
+     "cents": 5
+    },
+    {
+     "file": "guitar/45-1.mp3",
+     "midi": 45,
+     "layer": 0,
+     "cents": 3
+    },
+    {
+     "file": "guitar/45-2.mp3",
+     "midi": 45,
+     "layer": 1,
+     "cents": 9
+    },
+    {
+     "file": "guitar/48-1.mp3",
+     "midi": 48,
+     "layer": 0,
+     "cents": 9
+    },
+    {
+     "file": "guitar/48-2.mp3",
+     "midi": 48,
+     "layer": 1,
+     "cents": 5
+    },
+    {
+     "file": "guitar/51-1.mp3",
+     "midi": 51,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "guitar/51-2.mp3",
+     "midi": 51,
+     "layer": 1,
+     "cents": 2
+    },
+    {
+     "file": "guitar/54-1.mp3",
+     "midi": 54,
+     "layer": 0,
+     "cents": -4
+    },
+    {
+     "file": "guitar/54-2.mp3",
+     "midi": 54,
+     "layer": 1,
+     "cents": 1
+    },
+    {
+     "file": "guitar/57-1.mp3",
+     "midi": 57,
+     "layer": 0,
+     "cents": 2
+    },
+    {
+     "file": "guitar/57-2.mp3",
+     "midi": 57,
+     "layer": 1,
+     "cents": 2
+    },
+    {
+     "file": "guitar/60-1.mp3",
+     "midi": 60,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "guitar/60-2.mp3",
+     "midi": 60,
+     "layer": 1,
+     "cents": -2
+    },
+    {
+     "file": "guitar/63-1.mp3",
+     "midi": 63,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "guitar/63-2.mp3",
+     "midi": 63,
+     "layer": 1,
+     "cents": 0
+    },
+    {
+     "file": "guitar/66-1.mp3",
+     "midi": 66,
+     "layer": 0,
+     "cents": 0
+    },
+    {
+     "file": "guitar/66-2.mp3",
+     "midi": 66,
+     "layer": 1,
+     "cents": 0
+    },
+    {
+     "file": "guitar/69-1.mp3",
+     "midi": 69,
+     "layer": 0,
+     "cents": 3
+    },
+    {
+     "file": "guitar/69-2.mp3",
+     "midi": 69,
+     "layer": 1,
+     "cents": -2
+    },
+    {
+     "file": "guitar/72-1.mp3",
+     "midi": 72,
+     "layer": 0,
+     "cents": 2
+    },
+    {
+     "file": "guitar/72-2.mp3",
+     "midi": 72,
+     "layer": 1,
+     "cents": 1
+    },
+    {
+     "file": "guitar/75-1.mp3",
+     "midi": 75,
+     "layer": 0,
+     "cents": 9
+    },
+    {
+     "file": "guitar/75-2.mp3",
+     "midi": 75,
+     "layer": 1,
+     "cents": -9
+    }
+   ]
+  },
+  "acoustic": {
+   "layers": 2,
+   "samples": [
+    {
+     "file": "acoustic/40-1.mp3",
+     "midi": 40,
+     "layer": 0,
+     "cents": -5
+    },
+    {
+     "file": "acoustic/40-2.mp3",
+     "midi": 40,
+     "layer": 1,
+     "cents": 6
+    },
+    {
+     "file": "acoustic/42-1.mp3",
+     "midi": 42,
+     "layer": 0,
+     "cents": -6
+    },
+    {
+     "file": "acoustic/42-2.mp3",
+     "midi": 42,
+     "layer": 1,
+     "cents": -3
+    },
+    {
+     "file": "acoustic/45-1.mp3",
+     "midi": 45,
+     "layer": 0,
+     "cents": -3
+    },
+    {
+     "file": "acoustic/45-2.mp3",
+     "midi": 45,
+     "layer": 1,
+     "cents": 0
+    },
+    {
+     "file": "acoustic/48-1.mp3",
+     "midi": 48,
+     "layer": 0,
+     "cents": -6
+    },
+    {
+     "file": "acoustic/48-2.mp3",
+     "midi": 48,
+     "layer": 1,
+     "cents": -6
+    },
+    {
+     "file": "acoustic/51-1.mp3",
+     "midi": 51,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "acoustic/51-2.mp3",
+     "midi": 51,
+     "layer": 1,
+     "cents": -9
+    },
+    {
+     "file": "acoustic/54-1.mp3",
+     "midi": 54,
+     "layer": 0,
+     "cents": 1
+    },
+    {
+     "file": "acoustic/54-2.mp3",
+     "midi": 54,
+     "layer": 1,
+     "cents": 1
+    },
+    {
+     "file": "acoustic/57-1.mp3",
+     "midi": 57,
+     "layer": 0,
+     "cents": -3
+    },
+    {
+     "file": "acoustic/57-2.mp3",
+     "midi": 57,
+     "layer": 1,
+     "cents": -5
+    },
+    {
+     "file": "acoustic/60-1.mp3",
+     "midi": 60,
+     "layer": 0,
+     "cents": -1
+    },
+    {
+     "file": "acoustic/60-2.mp3",
+     "midi": 60,
+     "layer": 1,
+     "cents": -2
+    },
+    {
+     "file": "acoustic/63-1.mp3",
+     "midi": 63,
+     "layer": 0,
+     "cents": -1
+    },
+    {
+     "file": "acoustic/63-2.mp3",
+     "midi": 63,
+     "layer": 1,
+     "cents": -3
+    },
+    {
+     "file": "acoustic/66-1.mp3",
+     "midi": 66,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "acoustic/66-2.mp3",
+     "midi": 66,
+     "layer": 1,
+     "cents": 3
+    },
+    {
+     "file": "acoustic/69-1.mp3",
+     "midi": 69,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "acoustic/69-2.mp3",
+     "midi": 69,
+     "layer": 1,
+     "cents": 0
+    },
+    {
+     "file": "acoustic/72-1.mp3",
+     "midi": 72,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "acoustic/72-2.mp3",
+     "midi": 72,
+     "layer": 1,
+     "cents": -1
+    },
+    {
+     "file": "acoustic/75-1.mp3",
+     "midi": 75,
+     "layer": 0,
+     "cents": 2
+    },
+    {
+     "file": "acoustic/75-2.mp3",
+     "midi": 75,
+     "layer": 1,
+     "cents": 3
+    }
+   ]
+  },
+  "archtop": {
+   "layers": 1,
+   "samples": [
+    {
+     "file": "archtop/40-1.mp3",
+     "midi": 40,
+     "layer": 0,
+     "cents": 3
+    },
+    {
+     "file": "archtop/45-1.mp3",
+     "midi": 45,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "archtop/48-1.mp3",
+     "midi": 48,
+     "layer": 0,
+     "cents": -5
+    },
+    {
+     "file": "archtop/51-1.mp3",
+     "midi": 51,
+     "layer": 0,
+     "cents": 0
+    },
+    {
+     "file": "archtop/54-1.mp3",
+     "midi": 54,
+     "layer": 0,
+     "cents": 2
+    },
+    {
+     "file": "archtop/57-1.mp3",
+     "midi": 57,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "archtop/60-1.mp3",
+     "midi": 60,
+     "layer": 0,
+     "cents": 0
+    },
+    {
+     "file": "archtop/63-1.mp3",
+     "midi": 63,
+     "layer": 0,
+     "cents": -1
+    },
+    {
+     "file": "archtop/66-1.mp3",
+     "midi": 66,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "archtop/69-1.mp3",
+     "midi": 69,
+     "layer": 0,
+     "cents": -2
+    },
+    {
+     "file": "archtop/72-1.mp3",
+     "midi": 72,
+     "layer": 0,
+     "cents": -1
+    },
+    {
+     "file": "archtop/75-1.mp3",
+     "midi": 75,
+     "layer": 0,
+     "cents": 3
+    }
+   ]
+  },
+  "rhodes": {
+   "layers": 2,
+   "samples": [
+    {
+     "file": "rhodes/40-1.mp3",
+     "midi": 40,
+     "layer": 0,
+     "cents": 8
+    },
+    {
+     "file": "rhodes/40-2.mp3",
+     "midi": 40,
+     "layer": 1,
+     "cents": 4
+    },
+    {
+     "file": "rhodes/45-1.mp3",
+     "midi": 45,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "rhodes/45-2.mp3",
+     "midi": 45,
+     "layer": 1,
+     "cents": 2
+    },
+    {
+     "file": "rhodes/50-1.mp3",
+     "midi": 50,
+     "layer": 0,
+     "cents": 7
+    },
+    {
+     "file": "rhodes/50-2.mp3",
+     "midi": 50,
+     "layer": 1,
+     "cents": 4
+    },
+    {
+     "file": "rhodes/55-1.mp3",
+     "midi": 55,
+     "layer": 0,
+     "cents": 3
+    },
+    {
+     "file": "rhodes/55-2.mp3",
+     "midi": 55,
+     "layer": 1,
+     "cents": 4
+    },
+    {
+     "file": "rhodes/59-1.mp3",
+     "midi": 59,
+     "layer": 0,
+     "cents": 2
+    },
+    {
+     "file": "rhodes/59-2.mp3",
+     "midi": 59,
+     "layer": 1,
+     "cents": 2
+    },
+    {
+     "file": "rhodes/62-1.mp3",
+     "midi": 62,
+     "layer": 0,
+     "cents": 5
+    },
+    {
+     "file": "rhodes/62-2.mp3",
+     "midi": 62,
+     "layer": 1,
+     "cents": 5
+    },
+    {
+     "file": "rhodes/65-1.mp3",
+     "midi": 65,
+     "layer": 0,
+     "cents": 0
+    },
+    {
+     "file": "rhodes/65-2.mp3",
+     "midi": 65,
+     "layer": 1,
+     "cents": 0
+    },
+    {
+     "file": "rhodes/71-1.mp3",
+     "midi": 71,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "rhodes/71-2.mp3",
+     "midi": 71,
+     "layer": 1,
+     "cents": 3
+    },
+    {
+     "file": "rhodes/76-1.mp3",
+     "midi": 76,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "rhodes/76-2.mp3",
+     "midi": 76,
+     "layer": 1,
+     "cents": 4
+    },
+    {
+     "file": "rhodes/81-1.mp3",
+     "midi": 81,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "rhodes/81-2.mp3",
+     "midi": 81,
+     "layer": 1,
+     "cents": 4
+    }
+   ]
+  },
+  "strings": {
+   "layers": 1,
+   "samples": [
+    {
+     "file": "strings/36-1.mp3",
+     "midi": 36,
+     "layer": 0,
+     "cents": 0
+    },
+    {
+     "file": "strings/40-1.mp3",
+     "midi": 40,
+     "layer": 0,
+     "cents": -11
+    },
+    {
+     "file": "strings/43-1.mp3",
+     "midi": 43,
+     "layer": 0,
+     "cents": -6
+    },
+    {
+     "file": "strings/47-1.mp3",
+     "midi": 47,
+     "layer": 0,
+     "cents": 1
+    },
+    {
+     "file": "strings/50-1.mp3",
+     "midi": 50,
+     "layer": 0,
+     "cents": 6
+    },
+    {
+     "file": "strings/53-1.mp3",
+     "midi": 53,
+     "layer": 0,
+     "cents": 0
+    },
+    {
+     "file": "strings/55-1.mp3",
+     "midi": 55,
+     "layer": 0,
+     "cents": 1
+    },
+    {
+     "file": "strings/59-1.mp3",
+     "midi": 59,
+     "layer": 0,
+     "cents": -3
+    },
+    {
+     "file": "strings/62-1.mp3",
+     "midi": 62,
+     "layer": 0,
+     "cents": -4
+    },
+    {
+     "file": "strings/65-1.mp3",
+     "midi": 65,
+     "layer": 0,
+     "cents": -3
+    },
+    {
+     "file": "strings/69-1.mp3",
+     "midi": 69,
+     "layer": 0,
+     "cents": -7
+    },
+    {
+     "file": "strings/72-1.mp3",
+     "midi": 72,
+     "layer": 0,
+     "cents": -3
+    },
+    {
+     "file": "strings/76-1.mp3",
+     "midi": 76,
+     "layer": 0,
+     "cents": 4
+    },
+    {
+     "file": "strings/79-1.mp3",
+     "midi": 79,
+     "layer": 0,
+     "cents": -1
+    },
+    {
+     "file": "strings/83-1.mp3",
+     "midi": 83,
+     "layer": 0,
+     "cents": 0
+    }
+   ]
+  }
+ }
+}
