@@ -11,7 +11,7 @@ import {
   type JamSettings,
 } from '../audio/jam/jamBand';
 import { say } from '../audio/phrases';
-import { MAX_SECONDS, Recorder, canRecord, formatSeconds, recordings } from '../audio/recorder';
+import { MAX_SECONDS, Recorder, canRecord, formatSeconds, prepareRecording, recordings } from '../audio/recorder';
 import { speak } from '../audio/speech';
 import { synth } from '../audio/synth';
 import { bus } from '../input/bus';
@@ -69,7 +69,9 @@ export function Jam({ onBack }: { onBack: () => void }) {
   useEffect(() => band.configure(jam), [band, jam]);
   useEffect(() => () => band.stop(), [band]);
   useEffect(() => {
-    if (!sound.suspended) band.prepare();
+    if (sound.suspended) return;
+    band.prepare();
+    prepareRecording();
   }, [band, sound.suspended]);
   useEffect(() => speak(say.jamIntro), []);
 
