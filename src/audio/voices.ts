@@ -168,6 +168,9 @@ export const VOICES: Record<VoiceId, VoiceDef> = {
 
 export const VOICE_IDS = Object.keys(VOICES) as VoiceId[];
 
+/** The sounds a player can pick for their own keyboard (in Settings and in the bar at the top). */
+export const PLAYER_VOICES: readonly VoiceId[] = ['piano', 'epiano', 'bells', 'organ', 'pluck'];
+
 export function isVoiceId(v: unknown): v is VoiceId {
   return typeof v === 'string' && v in VOICES;
 }

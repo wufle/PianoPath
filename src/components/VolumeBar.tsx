@@ -2,37 +2,60 @@ import { useApp } from '../AppContext';
 import { say } from '../audio/phrases';
 import { speak } from '../audio/speech';
 import { synth } from '../audio/synth';
+import { PLAYER_VOICES, VOICES, isVoiceId } from '../audio/voices';
 import { Icon } from './Icon';
 
-/** Piano and voice volume, always at the top of the screen. */
+/** Your instrument and its volume, and the voice volume, always at the top of the screen. */
 export function VolumeBar() {
   const { sound, settings } = useApp();
   const piano = sound.soundOn ? sound.volume : 0;
+  const preview = () => {
+    synth.unlock();
+    synth.stopScheduled();
+    synth.playChord([60, 64, 67], 0.7);
+  };
 
   return (
     <div className="volume-bar" role="group" aria-label="Volume">
-      <label className="vol" title="Piano volume">
+      <div className="vol">
         <Icon name="keyboard" size={18} />
-        <span>Piano</span>
+        <select
+          className="vol-voice"
+          value={sound.voice}
+          aria-label="Your instrument"
+          title="Your instrument"
+          onChange={(e) => {
+            if (!isVoiceId(e.target.value)) return;
+            sound.setVoice(e.target.value);
+            if (!sound.soundOn) {
+              sound.setSoundOn(true);
+              if (sound.volume === 0) sound.setVolume(0.7);
+            }
+            preview();
+          }}
+        >
+          {PLAYER_VOICES.map((id) => (
+            <option key={id} value={id}>
+              {VOICES[id].label}
+            </option>
+          ))}
+        </select>
         <input
           type="range"
           min={0}
           max={1}
           step={0.05}
           value={piano}
-          aria-label="Piano volume"
+          title={`${VOICES[sound.voice].label} volume`}
+          aria-label={`${VOICES[sound.voice].label} volume`}
           onChange={(e) => {
             const v = Number(e.target.value);
             sound.setVolume(v);
             sound.setSoundOn(v > 0);
           }}
-          onPointerUp={() => {
-            synth.unlock();
-            synth.stopScheduled();
-            synth.playChord([60, 64, 67], 0.7);
-          }}
+          onPointerUp={preview}
         />
-      </label>
+      </div>
       <label className="vol" title="Voice volume">
         <Icon name="sound" size={18} />
         <span>Voice</span>

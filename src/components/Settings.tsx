@@ -1,14 +1,11 @@
 import { useApp } from '../AppContext';
-import type { VoiceId } from '../audio/voices';
-import { VOICES } from '../audio/voices';
+import { PLAYER_VOICES, VOICES } from '../audio/voices';
 import { noteNameWithOctave } from '../music/notes';
 import { THEMES } from '../themes';
 import { say } from '../audio/phrases';
 import { NARRATORS, speak } from '../audio/speech';
 import { HAND_COLOURS } from './waterfall';
 import { Icon } from './Icon';
-
-const VOICE_CHOICES: VoiceId[] = ['piano', 'epiano', 'bells', 'organ', 'pluck'];
 
 export function Settings({
   onBack,
@@ -167,7 +164,7 @@ export function Settings({
           />
         </label>
         <div className="voices">
-          {VOICE_CHOICES.map((id) => (
+          {PLAYER_VOICES.map((id) => (
             <button key={id} className={`chip${sound.voice === id ? ' on' : ''}`} onClick={() => sound.setVoice(id)}>
               {VOICES[id].label}
             </button>
