@@ -297,9 +297,27 @@ export class Harmonizer {
 
   /** The style's chord pattern, in the key (or C major until there is one). */
   private pattern(): Decision {
+    const token = this.patternToken(this.slot);
+    const key = this.key ?? { tonic: 0, minor: false };
+    return {
+      chord: parseRoman(token, key),
+      numeral: token.replace(/maj7|ø|7/g, ''),
+      confidence: this.key ? 0.9 : 0.5,
+      reason: 'pattern',
+      tentative: false,
+    };
+  }
+
+  /** The pattern's chord for a slot (when the band picks the chords), so players can step into what's coming. */
+  patternChord(slot: number): Chord | null {
+    if (this.mode !== 'band') return null;
+    return parseRoman(this.patternToken(slot), this.key ?? { tonic: 0, minor: false });
+  }
+
+  private patternToken(slot: number): string {
     const key = this.key ?? { tonic: 0, minor: false };
     const list = key.minor ? this.style.progressions.minor : this.style.progressions.major;
-    const bar = Math.floor(this.slotStart / BAR_BEATS);
+    const bar = Math.floor((slot * SLOT_BEATS) / BAR_BEATS);
     const prog = list.map((p) => p.split('|').map((b) => b.trim().split(/\s+/)));
     // Sections of at least eight bars, each a whole number of passes through its pattern.
     let section = 0;
@@ -313,14 +331,7 @@ export class Harmonizer {
     }
     const bars = prog[section % prog.length]!;
     const tokens = bars[at % bars.length]!;
-    const token = tokens[tokens.length > 1 && this.slot % 2 === 1 ? 1 : 0]!;
-    return {
-      chord: parseRoman(token, key),
-      numeral: token.replace(/maj7|ø|7/g, ''),
-      confidence: this.key ? 0.9 : 0.5,
-      reason: 'pattern',
-      tentative: false,
-    };
+    return tokens[tokens.length > 1 && slot % 2 === 1 ? 1 : 0]!;
   }
 
   /**

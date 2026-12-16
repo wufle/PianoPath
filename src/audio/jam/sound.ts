@@ -135,6 +135,8 @@ type Side = 'C' | 'L' | 'R';
 export interface NoteOptions {
   /** A short, muted note (guitar and bass chops, horn stabs, staccato strings). */
   short?: boolean;
+  /** Seconds to fade in, instead of the instrument's own (string swells). */
+  attack?: number;
 }
 
 export class JamSound {
@@ -213,6 +215,20 @@ export class JamSound {
     for (const d of this.duckers) glide(d.gain, on ? DUCK_LEVEL : 1, now, on ? now : now + 0.5, on ? 0.05 : 0.6);
   }
 
+  /** How loud a part is right now (RMS of its output), for balancing the mix. */
+  meter(part: Part): () => number {
+    const a = this.ctx.createAnalyser();
+    a.fftSize = 2048;
+    this.partGain[part].connect(a);
+    const buf = new Float32Array(a.fftSize);
+    return () => {
+      a.getFloatTimeDomainData(buf);
+      let sum = 0;
+      for (const x of buf) sum += x * x;
+      return Math.sqrt(sum / buf.length);
+    };
+  }
+
   /** Organ speaker: fast for big moments, slow otherwise. */
   setLeslie(fast: boolean): void {
     this.input('leslie');
@@ -251,9 +267,9 @@ export class JamSound {
             t,
             dur,
             velocity,
-            this.input('horns', voice === 'trumpet' ? 'R' : 'L'),
+            this.dest(inst, voice === 'trumpet' ? 'R' : 'L'),
             {
-              level: getInstrument(voice).level,
+              level: 1,
               fade: 0.15,
               attack: o.short ? 0 : 0.02,
             },
@@ -302,13 +318,14 @@ export class JamSound {
     }
     if (kind === 'hat' || kind === 'pedal' || kind === 'open') this.chokeOpenHat(t);
     if (s.kit === 'perc') {
-      this.perc(kind, t, velocity);
+      this.perc(kind, t, velocity, getInstrument(id).level);
       return;
     }
     if (kind === 'clap') {
       // A few people clapping, a hair apart.
-      this.perc('clap', t, velocity * 0.9);
-      this.perc('clap2', t + 0.006, velocity * 0.8);
+      const level = getInstrument(id).level;
+      this.perc('clap', t, velocity * 0.9, level);
+      this.perc('clap2', t + 0.006, velocity * 0.8, level);
       return;
     }
     const kit = this.samples.kind(s.kit, kind) ? s.kit : 'studio';
@@ -320,7 +337,7 @@ export class JamSound {
     const src = this.ctx.createBufferSource();
     src.buffer = hit.buffer;
     const g = this.ctx.createGain();
-    g.gain.value = hit.gain * drumGain(kit, kind, this.samples.kind(kit, kind)!.rms);
+    g.gain.value = hit.gain * drumGain(kit, kind, this.samples.kind(kit, kind)!.rms) * getInstrument(id).level;
     let node: AudioNode = src.connect(g);
     if (s.machine) {
       // Drum-machine styles: thinner, brighter cymbals.
@@ -334,7 +351,7 @@ export class JamSound {
     if (kind === 'open') this.openHat = g;
   }
 
-  private perc(kind: string, t: number, velocity: number): void {
+  private perc(kind: string, t: number, velocity: number, level: number): void {
     const hit = this.samples.hit('perc', kind, velocity);
     if (!hit) return;
     const info = this.samples.kind('perc', kind)!;
@@ -343,7 +360,7 @@ export class JamSound {
     // Tiny tuning differences between hits, like a real player.
     src.playbackRate.value = 1 + (Math.random() - 0.5) * 0.015;
     const g = this.ctx.createGain();
-    g.gain.value = hit.gain * (PERC_TARGET / Math.max(0.005, info.rms)) * (PERC_TRIM[kind] ?? 1);
+    g.gain.value = hit.gain * (PERC_TARGET / Math.max(0.005, info.rms)) * (PERC_TRIM[kind] ?? 1) * level;
     const pan = this.ctx.createStereoPanner();
     pan.pan.value = PERC_PAN[kind] ?? 0;
     src.connect(g).connect(pan).connect(this.input('perc'));
@@ -365,13 +382,17 @@ export class JamSound {
     const set = short && s.short ? s.short : s.set;
     // Without muted recordings, a short note is the normal one, stopped quickly.
     const d = short ? Math.min(dur, s.short ? 0.25 : 0.12) : dur;
-    const opts = { level: inst.level, fade: short ? Math.min(0.05, s.fade) : s.fade, attack: short ? 0 : s.attack };
+    const opts = {
+      level: 1,
+      fade: short ? Math.min(0.05, s.fade) : s.fade,
+      attack: short ? 0 : (o.attack ?? s.attack),
+    };
     if (!s.double) {
-      const stop = this.note(set, midi, t, d, velocity, this.input(inst.chain), opts);
+      const stop = this.note(set, midi, t, d, velocity, this.dest(inst), opts);
       if (stop && s.release && !short && dur > 0.15) {
         // String noise as the note ends, cancelled if the note is cut short.
-        const rel = this.note(s.release, midi, t + d, 0.4, velocity * 0.7, this.input(inst.chain), {
-          level: inst.level * 0.3,
+        const rel = this.note(s.release, midi, t + d, 0.4, velocity * 0.7, this.dest(inst), {
+          level: 0.3,
           fade: 0.08,
         });
         return both(stop, rel);
@@ -380,13 +401,13 @@ export class JamSound {
     }
     // Two copies, left and right, a little apart in time and tuning.
     const spread = s.double / 2;
-    const left = this.note(set, midi, t, d, velocity, this.input(inst.chain, 'L'), {
+    const left = this.note(set, midi, t, d, velocity, this.dest(inst, 'L'), {
       ...opts,
       level: opts.level * 0.75,
       cents: s.honky ? 0 : -spread,
     });
     if (!left) return null;
-    const right = this.note(set, midi, t + 0.011, d, velocity * 0.96, this.input(inst.chain, 'R'), {
+    const right = this.note(set, midi, t + 0.011, d, velocity * 0.96, this.dest(inst, 'R'), {
       ...opts,
       level: opts.level * 0.75,
       cents: s.honky ? s.double : spread,
@@ -446,13 +467,13 @@ export class JamSound {
   /** Until an instrument's recordings arrive, a simple synth stands in. */
   private stand_in(inst: Instrument, midi: number, t: number, dur: number, velocity: number): Stop {
     const voice = inst.part === 'strings' || inst.part === 'singers' ? VOICES.strings : VOICES.pluck;
-    return synth.tone(voice, midi, t, dur, velocity, this.input(inst.chain));
+    return synth.tone(voice, midi, t, dur, velocity, this.dest(inst));
   }
 
   // ------------------------------------------------------------ synths
 
   private playSynth(id: SynthId, inst: Instrument, midi: number, t: number, dur: number, velocity: number): Stop {
-    const dest = this.input(inst.chain);
+    const dest = this.dest(inst);
     switch (id) {
       case 'grand':
         return synth.tone(VOICES.piano, midi, t, dur, velocity * 0.9, dest);
@@ -463,15 +484,15 @@ export class JamSound {
         return this.synthBass(id, midi, t, dur, velocity, dest);
       case 'pad':
         return both(
-          this.pad(midi, t, dur, velocity, this.input('strings', 'L'), -8),
-          this.pad(midi, t, dur, velocity, this.input('strings', 'R'), 8),
+          this.pad(midi, t, dur, velocity, this.dest(inst, 'L'), -8),
+          this.pad(midi, t, dur, velocity, this.dest(inst, 'R'), 8),
         );
       case 'pluck':
         return this.pluckSynth(midi, t, dur, velocity, dest);
       case 'choir':
         return both(
-          this.choir(midi, t, dur, velocity, this.input('voices', 'L'), -7),
-          this.choir(midi, t, dur, velocity, this.input('voices', 'R'), 7),
+          this.choir(midi, t, dur, velocity, this.dest(inst, 'L'), -7),
+          this.choir(midi, t, dur, velocity, this.dest(inst, 'R'), 7),
         );
     }
   }
@@ -795,6 +816,20 @@ export class JamSound {
 
   // ------------------------------------------------------------ effects
 
+  /** Where an instrument's notes go: through its own loudness trim to its effects chain. */
+  private dest(inst: Instrument, side: Side = 'C'): AudioNode {
+    const key = `trim:${inst.id}:${side}`;
+    let node = this.inputs.get(key);
+    if (!node) {
+      const g = this.ctx.createGain();
+      g.gain.value = inst.level;
+      g.connect(this.input(inst.chain, side));
+      this.inputs.set(key, g);
+      node = g;
+    }
+    return node;
+  }
+
   /** The input of an effects chain (built the first time it's needed). */
   private input(chain: Chain, side: Side = 'C'): AudioNode {
     const key = `${chain}:${side}`;
@@ -1049,7 +1084,8 @@ export class JamSound {
         filter('peaking', 900, 4, 0.8);
         filter('lowpass', 4200);
         filter('lowpass', 6000);
-        gain(0.22);
+        // Output level set by measuring (a trim before the distortion hardly changes how loud it comes out).
+        gain(0.147);
         break;
       case 'amp-drive':
         filter('highpass', 140);
@@ -1060,7 +1096,7 @@ export class JamSound {
         filter('lowpass', 5200);
         filter('peaking', 1800, 3);
         filter('highpass', 90);
-        gain(0.14);
+        gain(0.099);
         break;
       case 'acoustic':
         filter('highpass', 80);

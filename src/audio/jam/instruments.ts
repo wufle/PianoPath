@@ -85,7 +85,10 @@ export interface Instrument {
   blurb: string;
   source: Source;
   chain: Chain;
-  /** Loudness trim after the automatic balancing (1 = as measured). */
+  /**
+   * Loudness trim, so every instrument of a part sounds about as loud (set by
+   * measuring each one playing chords or a groove in the browser).
+   */
   level: number;
   /** The notes it sounds best in (MIDI), for demos and the band. */
   range: [number, number];
@@ -109,7 +112,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A real drum kit in a studio.',
     source: { type: 'kit', kit: 'studio' },
     chain: 'kit',
-    level: 1,
+    level: 0.98,
     range: [0, 0],
   },
   {
@@ -119,7 +122,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Dusty, chilled hip-hop drums.',
     source: { type: 'kit', kit: 'lofi' },
     chain: 'lofi',
-    level: 1,
+    level: 0.9,
     range: [0, 0],
   },
   {
@@ -129,7 +132,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Boom and clap for dancing.',
     source: { type: 'kit', kit: 'studio', machine: true },
     chain: 'kit',
-    level: 1,
+    level: 1.08,
     range: [0, 0],
   },
   // ---- percussion
@@ -140,7 +143,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Shakers, tambourine, bongos, claps and more.',
     source: { type: 'kit', kit: 'perc' },
     chain: 'perc',
-    level: 1,
+    level: 3.9,
     range: [0, 0],
   },
   // ---- bass
@@ -151,7 +154,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A warm, round bass guitar.',
     source: sampled('bass-growly', 0.07, { short: 'bass-growly-mute' }),
     chain: 'bass',
-    level: 1,
+    level: 1.47,
     range: [28, 52],
   },
   {
@@ -161,7 +164,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A punchy bass guitar.',
     source: sampled('bass-dark', 0.07, { short: 'bass-dark-mute' }),
     chain: 'bass',
-    level: 1,
+    level: 0.6,
     range: [28, 52],
   },
   {
@@ -171,7 +174,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'The big wooden bass in jazz bands.',
     source: sampled('bass-upright', 0.12),
     chain: 'bass',
-    level: 1,
+    level: 0.85,
     range: [28, 50],
   },
   {
@@ -181,7 +184,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A buzzy electronic bass.',
     source: { type: 'synth', synth: 'synthBass' },
     chain: 'bass',
-    level: 1,
+    level: 0.69,
     range: [33, 55],
   },
   {
@@ -191,7 +194,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A booming hip-hop bass.',
     source: { type: 'synth', synth: 'sub' },
     chain: 'bass',
-    level: 1,
+    level: 0.72,
     range: [28, 45],
   },
   // ---- guitar
@@ -202,7 +205,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Clean and bright (the green guitar).',
     source: sampled('gtr-green', 0.14, { short: 'gtr-green-mute', release: 'gtr-green-rel' }),
     chain: 'amp-clean',
-    level: 1,
+    level: 0.81,
     range: [40, 84],
     strum: true,
   },
@@ -213,7 +216,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Clean and bright (the black guitar).',
     source: sampled('gtr-black', 0.14, { short: 'gtr-black-mute', release: 'gtr-black-rel' }),
     chain: 'amp-clean',
-    level: 1,
+    level: 0.99,
     range: [40, 84],
     strum: true,
   },
@@ -246,7 +249,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Soft and smooth.',
     source: sampled('gtr-green', 0.2, { release: 'gtr-green-rel' }),
     chain: 'amp-jazz',
-    level: 1,
+    level: 1.06,
     range: [45, 79],
     strum: true,
   },
@@ -257,7 +260,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A wooden guitar, like around a campfire.',
     source: sampled('gtr-acoustic', 0.14, { release: 'gtr-acoustic-rel' }),
     chain: 'acoustic',
-    level: 1,
+    level: 0.93,
     range: [40, 84],
     strum: true,
   },
@@ -269,7 +272,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A big concert piano.',
     source: { type: 'synth', synth: 'grand' },
     chain: 'piano',
-    level: 1,
+    level: 1.57,
     range: [48, 84],
   },
   {
@@ -279,7 +282,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'An old saloon piano, a bit out of tune.',
     source: sampled('upright', 0.25, { double: 14, honky: true }),
     chain: 'piano',
-    level: 1,
+    level: 0.97,
     range: [36, 84],
   },
   {
@@ -289,7 +292,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Soft and bell-like, with a wobble.',
     source: sampled('rhodes', 0.3),
     chain: 'tremolo',
-    level: 1,
+    level: 1.06,
     range: [48, 84],
   },
   {
@@ -299,7 +302,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A buzzy little electric piano.',
     source: sampled('wurli', 0.2),
     chain: 'wurli',
-    level: 1,
+    level: 0.51,
     range: [48, 84],
   },
   {
@@ -309,7 +312,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A swirly band organ.',
     source: { type: 'synth', synth: 'organ' },
     chain: 'leslie',
-    level: 1,
+    level: 1.06,
     range: [48, 84],
   },
   // ---- strings
@@ -320,7 +323,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Violins, violas and cellos playing long notes.',
     source: sampled('strings', 0.6, { attack: 0.12, double: 7 }),
     chain: 'strings',
-    level: 1,
+    level: 0.51,
     range: [43, 88],
   },
   {
@@ -330,7 +333,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A warm electronic cloud of sound.',
     source: { type: 'synth', synth: 'pad' },
     chain: 'strings',
-    level: 1,
+    level: 0.8,
     range: [48, 84],
   },
   // ---- horns
@@ -341,7 +344,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Trumpet and trombone together.',
     source: { type: 'section' },
     chain: 'horns',
-    level: 1,
+    level: 0.73,
     range: [48, 82],
   },
   {
@@ -351,7 +354,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Bright and brassy.',
     source: sampled('trumpet', 0.15, { short: 'trumpet-short', attack: 0.02 }),
     chain: 'horns',
-    level: 1,
+    level: 1.02,
     range: [55, 82],
   },
   {
@@ -361,7 +364,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Low and brassy.',
     source: sampled('trombone', 0.15, { short: 'trombone-short', attack: 0.02 }),
     chain: 'horns',
-    level: 1,
+    level: 0.96,
     range: [40, 70],
   },
   // ---- sparkle
@@ -372,7 +375,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Tiny metal bells.',
     source: sampled('glock', 0.5),
     chain: 'sparkle',
-    level: 1,
+    level: 1.15,
     range: [79, 105],
   },
   {
@@ -382,7 +385,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Soft metal bars that ring.',
     source: sampled('vibes', 0.6),
     chain: 'sparkle',
-    level: 1,
+    level: 1.02,
     range: [53, 89],
   },
   {
@@ -392,7 +395,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Wooden bars, warm and bouncy.',
     source: sampled('marimba', 0.3),
     chain: 'sparkle',
-    level: 1,
+    level: 0.92,
     range: [48, 88],
   },
   {
@@ -402,7 +405,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A little mouth organ.',
     source: sampled('harmonica', 0.12, { attack: 0.03 }),
     chain: 'sparkle',
-    level: 1,
+    level: 0.65,
     range: [60, 88],
   },
   // ---- singers
@@ -413,7 +416,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'Low voices singing "aah".',
     source: sampled('aah', 0.4, { short: 'aah-short', attack: 0.08, double: 9 }),
     chain: 'voices',
-    level: 1,
+    level: 1.03,
     range: [40, 62],
   },
   {
@@ -423,7 +426,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     blurb: 'A soft computer choir, higher up.',
     source: { type: 'synth', synth: 'choir' },
     chain: 'voices',
-    level: 1,
+    level: 1.99,
     range: [55, 79],
   },
 ];

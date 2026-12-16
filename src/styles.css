@@ -3062,3 +3062,18 @@ input.text:focus {
 .jam-tempo.ft-tempo .bpm strong {
   color: var(--ink);
 }
+
+.bt-part h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bt-part h2 input[type='range'] {
+  width: 140px;
+}
+
+.bt-part .seg {
+  margin-bottom: 4px;
+}

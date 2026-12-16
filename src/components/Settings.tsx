@@ -14,12 +14,12 @@ export function Settings({
   onBack,
   onSetup,
   onSoundCheck,
-  onFollowTest,
+  onBandTest,
 }: {
   onBack: () => void;
   onSetup: () => void;
   onSoundCheck: () => void;
-  onFollowTest: () => void;
+  onBandTest: () => void;
 }) {
   const { settings, sound, midi, mic, theme, setTheme } = useApp();
 
@@ -203,10 +203,10 @@ export function Settings({
           <span className="muted">Listen to the new jam band instruments and mark the ones to keep.</span>
         </p>
         <p>
-          <button className="btn small ghost" onClick={onFollowTest}>
-            <Icon name="ear" size={16} /> Band follow test
+          <button className="btn small ghost" onClick={onBandTest}>
+            <Icon name="ear" size={16} /> Band test
           </button>{' '}
-          <span className="muted">Try the new band following whatever you play.</span>
+          <span className="muted">Try the new band: every style and band member, following whatever you play.</span>
         </p>
         <label className="chk">
           <input type="checkbox" checked={settings.fun} onChange={(e) => settings.setFun(e.target.checked)} />
