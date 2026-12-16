@@ -12,14 +12,6 @@ describe('drum balance', () => {
     expect(level('studio', 'snare')).toBeCloseTo(DRUM_LEVEL.snare!, 5);
     expect(level('studio', 'ride')).toBeCloseTo(DRUM_LEVEL.ride!, 5);
   });
-
-  it('keeps the brush cymbals well below the brush snare', () => {
-    for (const cymbal of ['ride', 'hat', 'open', 'crash']) {
-      expect(level('brush', cymbal) / level('brush', 'snare')).toBeLessThan(0.5);
-    }
-    // Before this balance the brush ride was as loud as its snare.
-    expect(level('brush', 'ride')).toBeLessThan(0.5 * 0.1301 * 0.75);
-  });
 });
 
 describe('instruments', () => {
@@ -35,7 +27,7 @@ describe('instruments', () => {
 
   it('sends horn notes to the horn that suits them', () => {
     expect(sectionVoice(72)).toBe('trumpet');
-    expect(sectionVoice(60)).toBe('sax');
+    expect(sectionVoice(60)).toBe('trombone');
     expect(sectionVoice(50)).toBe('trombone');
     expect(getInstrument('horns').part).toBe('horns');
   });

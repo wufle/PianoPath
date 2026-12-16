@@ -194,7 +194,7 @@ export class JamSound {
       } else if (s.type === 'sampled') {
         for (const set of [s.set, s.short, s.release]) if (set) loads.push(this.samples.loadSet(set));
       } else if (s.type === 'section') {
-        for (const set of ['trumpet', 'trumpet-short', 'sax', 'trombone', 'trombone-short'])
+        for (const set of ['trumpet', 'trumpet-short', 'trombone', 'trombone-short'])
           loads.push(this.samples.loadSet(set));
       }
     }
@@ -244,15 +244,20 @@ export class JamSound {
         return this.playSampled(inst, s, midi, t, dur, velocity, o) ?? this.stand_in(inst, midi, t, dur, velocity);
       case 'section': {
         const voice = sectionVoice(midi);
-        const pan = voice === 'trumpet' ? 'R' : voice === 'trombone' ? 'L' : 'C';
-        const set = o.short && voice !== 'sax' ? `${voice}-short` : voice;
-        const short = o.short && voice === 'sax';
         return (
-          this.note(set, midi, t, short ? Math.min(dur, 0.16) : dur, velocity, this.input('horns', pan), {
-            level: getInstrument(voice).level * (voice === 'sax' ? 0.85 : 1),
-            fade: short ? 0.06 : 0.15,
-            attack: set.endsWith('short') ? 0 : 0.02,
-          }) ?? NO_STOP
+          this.note(
+            o.short ? `${voice}-short` : voice,
+            midi,
+            t,
+            dur,
+            velocity,
+            this.input('horns', voice === 'trumpet' ? 'R' : 'L'),
+            {
+              level: getInstrument(voice).level,
+              fade: 0.15,
+              attack: o.short ? 0 : 0.02,
+            },
+          ) ?? NO_STOP
         );
       }
       case 'synth':

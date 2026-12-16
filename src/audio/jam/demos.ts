@@ -84,18 +84,6 @@ function kitDemo(inst: Instrument): Demo {
     line('kick', 'X...', 4, hits);
     return { tempo: 124, notes: [], hits, beats: 18 };
   }
-  if (kit?.kit === 'brush') {
-    for (let b = 0; b < 4; b++) {
-      line('stir', 'x... .... x... ....', b, hits);
-      line('ride', 'x... x.o. x... x.o.', b, hits, 0.25);
-      line('pedal', '.... x... .... x...', b, hits);
-      line('kick', 'o... .... o... ....', b, hits);
-      if (b === 3) line('snare', '.... .... ..o. .ox.', b, hits);
-    }
-    line('ride', 'x...', 4, hits);
-    line('crash', 'o...', 4, hits);
-    return { tempo: 96, notes: [], hits, beats: 18 };
-  }
   for (let b = 0; b < 4; b++) {
     line('kick', 'X... ..x. X.x. ....', b, hits);
     line(kit?.kit === 'lofi' ? 'snare' : b < 2 ? 'snare' : 'rimshot', '.... X... .... X...', b, hits);

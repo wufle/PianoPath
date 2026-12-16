@@ -113,16 +113,6 @@ export const INSTRUMENTS: readonly Instrument[] = [
     range: [0, 0],
   },
   {
-    id: 'kit-brush',
-    part: 'drums',
-    name: 'Brushes',
-    blurb: 'Soft swishy drums for jazz and slow songs.',
-    source: { type: 'kit', kit: 'brush' },
-    chain: 'kit',
-    level: 1,
-    range: [0, 0],
-  },
-  {
     id: 'kit-lofi',
     part: 'drums',
     name: 'Lo-fi drums',
@@ -283,16 +273,6 @@ export const INSTRUMENTS: readonly Instrument[] = [
     range: [48, 84],
   },
   {
-    id: 'upright',
-    part: 'keys',
-    name: 'Upright piano',
-    blurb: 'A piano like the one at school.',
-    source: sampled('upright', 0.25),
-    chain: 'piano',
-    level: 1,
-    range: [36, 84],
-  },
-  {
     id: 'honky',
     part: 'keys',
     name: 'Honky-tonk piano',
@@ -332,16 +312,6 @@ export const INSTRUMENTS: readonly Instrument[] = [
     level: 1,
     range: [48, 84],
   },
-  {
-    id: 'synth',
-    part: 'keys',
-    name: 'Synth',
-    blurb: 'Bright electronic plucks with an echo.',
-    source: { type: 'synth', synth: 'pluck' },
-    chain: 'echo',
-    level: 1,
-    range: [55, 84],
-  },
   // ---- strings
   {
     id: 'strings',
@@ -352,26 +322,6 @@ export const INSTRUMENTS: readonly Instrument[] = [
     chain: 'strings',
     level: 1,
     range: [43, 88],
-  },
-  {
-    id: 'strings-pizz',
-    part: 'strings',
-    name: 'Plucked strings',
-    blurb: 'Violins and cellos plucked with fingers.',
-    source: sampled('strings-pizz', 0.2),
-    chain: 'strings',
-    level: 1,
-    range: [36, 84],
-  },
-  {
-    id: 'strings-short',
-    part: 'strings',
-    name: 'Short strings',
-    blurb: 'Quick bouncy bow strokes.',
-    source: sampled('strings-short', 0.12),
-    chain: 'strings',
-    level: 1,
-    range: [36, 84],
   },
   {
     id: 'pad',
@@ -388,7 +338,7 @@ export const INSTRUMENTS: readonly Instrument[] = [
     id: 'horns',
     part: 'horns',
     name: 'Horn section',
-    blurb: 'Trumpet, sax and trombone together.',
+    blurb: 'Trumpet and trombone together.',
     source: { type: 'section' },
     chain: 'horns',
     level: 1,
@@ -413,16 +363,6 @@ export const INSTRUMENTS: readonly Instrument[] = [
     chain: 'horns',
     level: 1,
     range: [40, 70],
-  },
-  {
-    id: 'sax',
-    part: 'horns',
-    name: 'Saxophone',
-    blurb: 'Smooth and jazzy.',
-    source: sampled('sax', 0.15, { attack: 0.02 }),
-    chain: 'horns',
-    level: 1,
-    range: [49, 80],
   },
   // ---- sparkle
   {
@@ -454,16 +394,6 @@ export const INSTRUMENTS: readonly Instrument[] = [
     chain: 'sparkle',
     level: 1,
     range: [48, 88],
-  },
-  {
-    id: 'kalimba',
-    part: 'sparkle',
-    name: 'Kalimba',
-    blurb: 'A thumb piano from Africa.',
-    source: sampled('kalimba', 0.4),
-    chain: 'sparkle',
-    level: 1,
-    range: [59, 84],
   },
   {
     id: 'harmonica',
@@ -507,8 +437,8 @@ export function getInstrument(id: string): Instrument {
 export const isInstrumentId = (v: unknown): v is string => INSTRUMENTS.some((i) => i.id === v);
 
 /** Which horn plays a note in the horn section. */
-export function sectionVoice(midi: number): 'trumpet' | 'sax' | 'trombone' {
-  return midi >= 67 ? 'trumpet' : midi >= 55 ? 'sax' : 'trombone';
+export function sectionVoice(midi: number): 'trumpet' | 'trombone' {
+  return midi >= 62 ? 'trumpet' : 'trombone';
 }
 
 /** Drum kinds and what to call them (the percussion kit's kinds are listed separately). */
@@ -525,7 +455,6 @@ export const KIT_KINDS = [
   'crash',
   'tomHi',
   'tomLo',
-  'stir',
   'clap',
 ] as const;
 
@@ -579,16 +508,10 @@ export const DRUM_LEVEL: Record<string, number> = {
   crash: 0.085,
   tomHi: 0.171,
   tomLo: 0.223,
-  stir: 0.054,
 };
 
-/**
- * Changes to that balance for one kit. Brushes hit the snare much more softly
- * than sticks, so the cymbals stay a little louder next to it than in the
- * studio kit; the crash, foot hi-hat and toms stay gentle.
- */
+/** Changes to that balance for one kit. */
 export const KIT_TRIM: Record<string, Record<string, number>> = {
-  brush: { hat: 1.6, open: 1.5, ride: 1.4, crash: 0.55, pedal: 0.8, tomHi: 0.6, tomLo: 0.6 },
   // The lo-fi mic hears the hi-hats loudly: keep them as the old jam had them.
   lofi: { snare: 1.4, cross: 1.25, hat: 4, open: 3 },
 };

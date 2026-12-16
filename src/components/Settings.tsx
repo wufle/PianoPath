@@ -182,10 +182,9 @@ export function Settings({
           strings from VSCO 2 by Versilian Studios (all free to use, CC0).
         </p>
         <p className="muted credit">
-          New jam band (sound check): Wurlitzer electric piano by Greg Sullivan (CC-BY 3.0); percussion, upright piano,
-          mallets and harmonica from VCSL, strings and brass from VSCO 2, by Versilian Studios; guitars, basses, brushes
-          and saxophone by Karoryfer Samples; body percussion and sung voices from the SFZ Instruments project (all
-          CC0).
+          New jam band (sound check): Wurlitzer electric piano by Greg Sullivan (CC-BY 3.0); percussion, honky-tonk
+          piano, mallets and harmonica from VCSL, strings and brass from VSCO 2, by Versilian Studios; guitars and
+          basses by Karoryfer Samples; body percussion and sung voices from the SFZ Instruments project (all CC0).
         </p>
         <p className="muted credit">
           Jam background places: recordings from freesound.org by felix.blume, domasmo, huubjeroen, Noted451, Duophonic,

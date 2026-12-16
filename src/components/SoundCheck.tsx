@@ -55,7 +55,8 @@ const PERC_FROM = 48;
 
 function kitKind(inst: Instrument, midi: number): string {
   const kind = KIT_KEYS[midi % 12]!;
-  return inst.id === 'kit-brush' && kind === 'clap' ? 'stir' : kind;
+  void inst;
+  return kind;
 }
 
 function percKind(midi: number): string {

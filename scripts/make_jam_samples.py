@@ -13,7 +13,6 @@ Needs: pip install soundfile numpy
 
 Sources (all free for any use; CC-BY ones are credited in Settings and README):
   Virtuosity Drums       Versilian Studios & Karoryfer (CC0)  sfzinstruments/virtuosity_drums
-  Swirly Drums (brushes) Karoryfer (CC0)                      sfzinstruments/karoryfer.swirly-drums
   Body percussion        (CC0)                                sfzinstruments/body_percussion
   VCSL percussion, mallets, upright piano, harmonica (CC0)    sgossner/VCSL
   VSCO 2 CE strings + brass, Versilian Studios (CC0)          sgossner/VSCO-2-CE
@@ -22,7 +21,6 @@ Sources (all free for any use; CC-BY ones are credited in Settings and README):
   Growlybass, Karoryfer (CC0)                                 sfzinstruments/karoryfer.growlybass
   Black and Blue Basses, Karoryfer (CC0)                      sfzinstruments/karoryfer.black-and-blue-basses
   D. Smolken double bass (CC0)                                sfzinstruments/dsmolken.double-bass
-  Weresax (alto sax), Karoryfer (CC0)                         sfzinstruments/karoryfer.weresax
   Legato vocal tutorial, sung "ah" (CC0)                      sfzinstruments/legato_vocal_tutorial
   jRhodes3d by Jeff Learman (CC-BY 4.0)                       sfzinstruments/jlearman.jRhodes3d
   Wurlitzer EP200 by Greg Sullivan (CC-BY 3.0)                sfzinstruments/GregSullivan.E-Pianos
@@ -50,7 +48,6 @@ ONLY = set(sys.argv[2:])
 
 REPOS = {
     "vd": "sfzinstruments/virtuosity_drums",
-    "swirly": "sfzinstruments/karoryfer.swirly-drums",
     "body": "sfzinstruments/body_percussion",
     "vcsl": "sgossner/VCSL",
     "vsco": "sgossner/VSCO-2-CE",
@@ -59,7 +56,6 @@ REPOS = {
     "growly": "sfzinstruments/karoryfer.growlybass",
     "bnb": "sfzinstruments/karoryfer.black-and-blue-basses",
     "smolken": "sfzinstruments/dsmolken.double-bass",
-    "weresax": "sfzinstruments/karoryfer.weresax",
     "vocal": "sfzinstruments/legato_vocal_tutorial",
     "rhodes": "sfzinstruments/jlearman.jRhodes3d",
     "epianos": "sfzinstruments/GregSullivan.E-Pianos",
@@ -328,19 +324,6 @@ HITS: list[Hits] = [
     Hits("lofi", "cross", [Src("vd", vd("snare", "crossstick"))], ("pick", 2), 2, 0.5, LOFI_MICS),
     Hits("lofi", "hat", [Src("vd", vd("hh", "closed"))], ("pick", 3), 2, 0.6, LOFI_MICS),
     Hits("lofi", "open", [Src("vd", vd("hh", "open"))], ("pick", 2), 2, 1.8, LOFI_MICS),
-    # Brushes (Swirly Drums): jazz, ballads, soft moments. The kick comes from the studio kit.
-    Hits("brush", "snare", [Src("swirly", r"Samples/snare_main/snare_hit_vl(?P<layer>\d+)_rr\d_(?P<mic>top|btm)\.wav$")],
-         ("pick", 4), 3, 1.2, {"top": 1.0, "btm": 0.45}),
-    Hits("brush", "stir", [Src("swirly", r"Samples/snare_stir/stir_dl(?P<layer>\d+)_rr\d\.wav$")], ("pick", 2), 4, 1.6),
-    Hits("brush", "rimshot", [Src("swirly", r"Samples/snare_edge/snare_edge_vl(?P<layer>\d+)_rr\d_(?P<mic>top|btm)\.wav$")],
-         ("pick", 3), 2, 1.0, {"top": 1.0, "btm": 0.45}),
-    Hits("brush", "hat", [Src("swirly", r"Samples/hat_closed/hh_closed_vl(?P<layer>\d+)_rr\d\.wav$")], ("pick", 3), 3, 0.7),
-    Hits("brush", "pedal", [Src("swirly", r"Samples/hat_foot/hh_foot_vl(?P<layer>\d+)_rr\d\.wav$")], ("pick", 2), 3, 0.6),
-    Hits("brush", "open", [Src("swirly", r"Samples/hat_open/hh_open_vl(?P<layer>\d+)_rr\d\.wav$")], ("pick", 2), 2, 1.8),
-    Hits("brush", "ride", [Src("swirly", r"Samples/ride/ride_vl(?P<layer>\d+)_rr\d\.wav$")], ("pick", 3), 3, 3.0),
-    Hits("brush", "crash", [Src("swirly", r"Samples/crash/crash_vl(?P<layer>\d+)_rr\d\.wav$")], ("pick", 2), 2, 3.5),
-    Hits("brush", "tomLo", [Src("swirly", r"Samples/tom_floor/tom_floor_vl(?P<layer>\d+)_rr\d\.wav$")], ("pick", 2), 2, 1.5),
-    Hits("brush", "tomHi", [Src("swirly", r"Samples/tom_mhi/tom_mhi_vl(?P<layer>\d+)_rr\d\.wav$")], ("pick", 2), 2, 1.3),
     # Percussion: everything that isn't the drum kit.
     Hits("perc", "tambourine", [Src("vcsl", r"Tambourine [12]/Tamb[12]_Hit_v(?P<layer>\d)_rr\d_Mid\.wav$")], ["1", "2"], 4, 1.0),
     Hits("perc", "tambourineShake", [Src("vcsl", r"Tambourine 1/Tamb1_Roll_v\d_rr\d_Mid\.wav$")], None, 2, 1.2),
@@ -418,14 +401,6 @@ PITCHED: list[Pitched] = [
             ["pp", "mp", "f", "ff"], 1, every=1, max_len=4.0, fade=0.6),
     # ---- strings
     Pitched("strings", VSCO_STRINGS, None, 1, max_len=8.0, fade=1.0, loop=True, trim_threshold=0.05),
-    Pitched("strings-pizz", [
-        Src("vsco", r"Strings/Cello Section/pizzT/pizzT_(?P<note>[A-G]#?\d)_v(?P<layer>[12])_RR\d\.wav$", hi=47),
-        Src("vsco", r"Strings/Violin Section/Pizz/VlnEns_Pizz_(?P<note>[A-G]#?\d)_v(?P<layer>[12])_rr\d\.wav$", lo=48),
-    ], ["1", "2"], 2, every=1, max_len=1.5, fade=0.4),
-    Pitched("strings-short", [
-        Src("vsco", r"Strings/Cello Section/spic/spic_(?P<note>[A-G]#?\d)_v(?P<layer>[12])_RR\d\.wav$", hi=47),
-        Src("vsco", r"Strings/Violin Section/Spic/VlnEns_Spic_(?P<note>[A-G]#?\d)_v(?P<layer>[12])_rr\d\.wav$", lo=48),
-    ], ["1", "2"], 2, every=1, max_len=1.0, fade=0.3),
     # ---- horns
     Pitched("trumpet", [Src("vsco", r"Brass/Trumpet/sus/Sum_SHTrumpet_sus_(?P<note>[A-G]#?\d)_v(?P<layer>[13])_rr1\.wav$")],
             ["1", "3"], 1, every=1, max_len=6.0, fade=0.6, loop=True, group="trumpet"),
@@ -435,8 +410,6 @@ PITCHED: list[Pitched] = [
             ["1", "2"], 1, every=1, max_len=6.0, fade=0.6, loop=True, group="trombone"),
     Pitched("trombone-short", [Src("vsco", r"Brass/Tenor Trombone/stac/tenortbn_stac_(?P<note>[A-G]#?\d)_v(?P<layer>[12])_rr\d\.wav$")],
             ["1", "2"], 2, every=1, max_len=1.0, fade=0.3, group="trombone"),
-    Pitched("sax", [Src("weresax", r"Samples/alto/(?P<note>[a-g]b?\d)_(?P<layer>p|f)_rr\d_cnd\.wav$")],
-            ["p", "f"], 2, every=2, max_len=5.0, fade=0.5, loop=True),
     # ---- mallets and friends
     Pitched("glock", [Src("vcsl", r"/Glockenspiel/glock_(?P<layer>soft|medium|loud)_(?P<note>[A-G]#?\d)_0\d\.wav$")],
             ["soft", "medium", "loud"], 1, every=1, max_len=3.0, fade=0.8, method="peak"),
@@ -444,8 +417,6 @@ PITCHED: list[Pitched] = [
             ["1", "2"], 1, every=1, max_len=4.0, fade=1.0, method="peak"),
     Pitched("marimba", [Src("vcsl", r"Marimba/Marimba_hit_Outrigger_(?P<note>[A-G]#?\d)_(?P<layer>soft|med|loud)_01\.wav$")],
             ["soft", "med", "loud"], 1, every=1, max_len=2.5, fade=0.6, octave=12, method="peak"),
-    Pitched("kalimba", [Src("vcsl", r"Kalimba, Kenya/Mbira6_Normal_MainSpirit_(?P<note>[A-G]#?\d)_k\d+_vl3_rr2\.wav$")],
-            None, 1, every=1, max_len=3.0, fade=0.8, octave=12, method="peak"),
     Pitched("harmonica", [Src("vcsl", r"Harmonica-Hohner-Super64/Sustains/Normal/Hohner-Super64_Normal _(?P<note>[A-G]#?\d)\.wav$")],
             None, 1, every=1, max_len=5.0, fade=0.5, loop=True),
     # ---- singers: a sung "aah", held and short
