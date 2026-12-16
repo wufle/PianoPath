@@ -1,0 +1,10132 @@
+{
+ "version": 1,
+ "kits": {
+  "studio": {
+   "kick": {
+    "files": [
+     [
+      "studio/kick-1-1.mp3",
+      "studio/kick-1-2.mp3"
+     ],
+     [
+      "studio/kick-2-1.mp3",
+      "studio/kick-2-2.mp3"
+     ],
+     [
+      "studio/kick-3-1.mp3",
+      "studio/kick-3-2.mp3"
+     ],
+     [
+      "studio/kick-4-1.mp3",
+      "studio/kick-4-2.mp3"
+     ]
+    ],
+    "rms": 0.30426
+   },
+   "snare": {
+    "files": [
+     [
+      "studio/snare-1-1.mp3"
+     ],
+     [
+      "studio/snare-2-1.mp3"
+     ],
+     [
+      "studio/snare-3-1.mp3"
+     ],
+     [
+      "studio/snare-4-1.mp3"
+     ],
+     [
+      "studio/snare-5-1.mp3"
+     ]
+    ],
+    "rms": 0.12545
+   },
+   "rimshot": {
+    "files": [
+     [
+      "studio/rimshot-1-1.mp3"
+     ],
+     [
+      "studio/rimshot-2-1.mp3"
+     ],
+     [
+      "studio/rimshot-3-1.mp3"
+     ]
+    ],
+    "rms": 0.12507
+   },
+   "cross": {
+    "files": [
+     [
+      "studio/cross-1-1.mp3"
+     ],
+     [
+      "studio/cross-2-1.mp3"
+     ]
+    ],
+    "rms": 0.08956
+   },
+   "hat": {
+    "files": [
+     [
+      "studio/hat-1-1.mp3",
+      "studio/hat-1-2.mp3",
+      "studio/hat-1-3.mp3"
+     ],
+     [
+      "studio/hat-2-1.mp3",
+      "studio/hat-2-2.mp3",
+      "studio/hat-2-3.mp3"
+     ],
+     [
+      "studio/hat-3-1.mp3",
+      "studio/hat-3-2.mp3",
+      "studio/hat-3-3.mp3"
+     ],
+     [
+      "studio/hat-4-1.mp3",
+      "studio/hat-4-2.mp3",
+      "studio/hat-4-3.mp3"
+     ]
+    ],
+    "rms": 0.04365
+   },
+   "open": {
+    "files": [
+     [
+      "studio/open-1-1.mp3",
+      "studio/open-1-2.mp3"
+     ],
+     [
+      "studio/open-2-1.mp3",
+      "studio/open-2-2.mp3"
+     ],
+     [
+      "studio/open-3-1.mp3",
+      "studio/open-3-2.mp3"
+     ]
+    ],
+    "rms": 0.06972
+   },
+   "pedal": {
+    "files": [
+     [
+      "studio/pedal-1-1.mp3",
+      "studio/pedal-1-2.mp3"
+     ],
+     [
+      "studio/pedal-2-1.mp3",
+      "studio/pedal-2-2.mp3"
+     ]
+    ],
+    "rms": 0.10188
+   },
+   "ride": {
+    "files": [
+     [
+      "studio/ride-1-1.mp3",
+      "studio/ride-1-2.mp3",
+      "studio/ride-1-3.mp3"
+     ],
+     [
+      "studio/ride-2-1.mp3",
+      "studio/ride-2-2.mp3",
+      "studio/ride-2-3.mp3"
+     ],
+     [
+      "studio/ride-3-1.mp3",
+      "studio/ride-3-2.mp3",
+      "studio/ride-3-3.mp3"
+     ]
+    ],
+    "rms": 0.04135
+   },
+   "bell": {
+    "files": [
+     [
+      "studio/bell-1-1.mp3",
+      "studio/bell-1-2.mp3"
+     ],
+     [
+      "studio/bell-2-1.mp3",
+      "studio/bell-2-2.mp3"
+     ]
+    ],
+    "rms": 0.08519
+   },
+   "crash": {
+    "files": [
+     [
+      "studio/crash-1-1.mp3",
+      "studio/crash-1-2.mp3"
+     ],
+     [
+      "studio/crash-2-1.mp3",
+      "studio/crash-2-2.mp3"
+     ],
+     [
+      "studio/crash-3-1.mp3",
+      "studio/crash-3-2.mp3"
+     ]
+    ],
+    "rms": 0.16942
+   },
+   "tomHi": {
+    "files": [
+     [
+      "studio/tomHi-1-1.mp3"
+     ],
+     [
+      "studio/tomHi-2-1.mp3"
+     ],
+     [
+      "studio/tomHi-3-1.mp3"
+     ]
+    ],
+    "rms": 0.24415
+   },
+   "tomLo": {
+    "files": [
+     [
+      "studio/tomLo-1-1.mp3"
+     ],
+     [
+      "studio/tomLo-2-1.mp3"
+     ],
+     [
+      "studio/tomLo-3-1.mp3"
+     ]
+    ],
+    "rms": 0.29713
+   }
+  },
+  "lofi": {
+   "kick": {
+    "files": [
+     [
+      "lofi/kick-1-1.mp3",
+      "lofi/kick-1-2.mp3"
+     ],
+     [
+      "lofi/kick-2-1.mp3",
+      "lofi/kick-2-2.mp3"
+     ],
+     [
+      "lofi/kick-3-1.mp3",
+      "lofi/kick-3-2.mp3"
+     ]
+    ],
+    "rms": 0.28289
+   },
+   "snare": {
+    "files": [
+     [
+      "lofi/snare-1-1.mp3"
+     ],
+     [
+      "lofi/snare-2-1.mp3"
+     ],
+     [
+      "lofi/snare-3-1.mp3"
+     ],
+     [
+      "lofi/snare-4-1.mp3"
+     ]
+    ],
+    "rms": 0.17392
+   },
+   "cross": {
+    "files": [
+     [
+      "lofi/cross-1-1.mp3"
+     ],
+     [
+      "lofi/cross-2-1.mp3"
+     ]
+    ],
+    "rms": 0.11384
+   },
+   "hat": {
+    "files": [
+     [
+      "lofi/hat-1-1.mp3",
+      "lofi/hat-1-2.mp3"
+     ],
+     [
+      "lofi/hat-2-1.mp3",
+      "lofi/hat-2-2.mp3"
+     ],
+     [
+      "lofi/hat-3-1.mp3",
+      "lofi/hat-3-2.mp3"
+     ]
+    ],
+    "rms": 0.17559
+   },
+   "open": {
+    "files": [
+     [
+      "lofi/open-1-1.mp3",
+      "lofi/open-1-2.mp3"
+     ],
+     [
+      "lofi/open-2-1.mp3",
+      "lofi/open-2-2.mp3"
+     ]
+    ],
+    "rms": 0.214
+   }
+  },
+  "brush": {
+   "snare": {
+    "files": [
+     [
+      "brush/snare-1-1.mp3",
+      "brush/snare-1-2.mp3",
+      "brush/snare-1-3.mp3"
+     ],
+     [
+      "brush/snare-2-1.mp3",
+      "brush/snare-2-2.mp3",
+      "brush/snare-2-3.mp3"
+     ],
+     [
+      "brush/snare-3-1.mp3",
+      "brush/snare-3-2.mp3",
+      "brush/snare-3-3.mp3"
+     ],
+     [
+      "brush/snare-4-1.mp3",
+      "brush/snare-4-2.mp3",
+      "brush/snare-4-3.mp3"
+     ]
+    ],
+    "rms": 0.11796
+   },
+   "stir": {
+    "files": [
+     [
+      "brush/stir-1-1.mp3",
+      "brush/stir-1-2.mp3",
+      "brush/stir-1-3.mp3",
+      "brush/stir-1-4.mp3"
+     ],
+     [
+      "brush/stir-2-1.mp3",
+      "brush/stir-2-2.mp3",
+      "brush/stir-2-3.mp3",
+      "brush/stir-2-4.mp3"
+     ]
+    ],
+    "rms": 0.10856
+   },
+   "rimshot": {
+    "files": [
+     [
+      "brush/rimshot-1-1.mp3",
+      "brush/rimshot-1-2.mp3"
+     ],
+     [
+      "brush/rimshot-2-1.mp3",
+      "brush/rimshot-2-2.mp3"
+     ],
+     [
+      "brush/rimshot-3-1.mp3",
+      "brush/rimshot-3-2.mp3"
+     ]
+    ],
+    "rms": 0.15718
+   },
+   "hat": {
+    "files": [
+     [
+      "brush/hat-1-1.mp3",
+      "brush/hat-1-2.mp3",
+      "brush/hat-1-3.mp3"
+     ],
+     [
+      "brush/hat-2-1.mp3",
+      "brush/hat-2-2.mp3",
+      "brush/hat-2-3.mp3"
+     ],
+     [
+      "brush/hat-3-1.mp3",
+      "brush/hat-3-2.mp3",
+      "brush/hat-3-3.mp3"
+     ]
+    ],
+    "rms": 0.1668
+   },
+   "pedal": {
+    "files": [
+     [
+      "brush/pedal-1-1.mp3",
+      "brush/pedal-1-2.mp3",
+      "brush/pedal-1-3.mp3"
+     ],
+     [
+      "brush/pedal-2-1.mp3",
+      "brush/pedal-2-2.mp3",
+      "brush/pedal-2-3.mp3"
+     ]
+    ],
+    "rms": 0.11994
+   },
+   "open": {
+    "files": [
+     [
+      "brush/open-1-1.mp3",
+      "brush/open-1-2.mp3"
+     ],
+     [
+      "brush/open-2-1.mp3",
+      "brush/open-2-2.mp3"
+     ]
+    ],
+    "rms": 0.24076
+   },
+   "ride": {
+    "files": [
+     [
+      "brush/ride-1-1.mp3",
+      "brush/ride-1-2.mp3",
+      "brush/ride-1-3.mp3"
+     ],
+     [
+      "brush/ride-2-1.mp3",
+      "brush/ride-2-2.mp3",
+      "brush/ride-2-3.mp3"
+     ],
+     [
+      "brush/ride-3-1.mp3",
+      "brush/ride-3-2.mp3",
+      "brush/ride-3-3.mp3"
+     ]
+    ],
+    "rms": 0.1301
+   },
+   "crash": {
+    "files": [
+     [
+      "brush/crash-1-1.mp3",
+      "brush/crash-1-2.mp3"
+     ],
+     [
+      "brush/crash-2-1.mp3",
+      "brush/crash-2-2.mp3"
+     ]
+    ],
+    "rms": 0.13822
+   },
+   "tomLo": {
+    "files": [
+     [
+      "brush/tomLo-1-1.mp3",
+      "brush/tomLo-1-2.mp3"
+     ],
+     [
+      "brush/tomLo-2-1.mp3",
+      "brush/tomLo-2-2.mp3"
+     ]
+    ],
+    "rms": 0.15357
+   },
+   "tomHi": {
+    "files": [
+     [
+      "brush/tomHi-1-1.mp3",
+      "brush/tomHi-1-2.mp3"
+     ],
+     [
+      "brush/tomHi-2-1.mp3",
+      "brush/tomHi-2-2.mp3"
+     ]
+    ],
+    "rms": 0.13135
+   }
+  },
+  "perc": {
+   "tambourine": {
+    "files": [
+     [
+      "perc/tambourine-1-1.mp3",
+      "perc/tambourine-1-2.mp3"
+     ],
+     [
+      "perc/tambourine-2-1.mp3",
+      "perc/tambourine-2-2.mp3"
+     ]
+    ],
+    "rms": 0.10259
+   },
+   "shaker": {
+    "files": [
+     [
+      "perc/shaker-1-1.mp3",
+      "perc/shaker-1-2.mp3"
+     ]
+    ],
+    "rms": 0.08821
+   },
+   "shakerUp": {
+    "files": [
+     [
+      "perc/shakerUp-1-1.mp3",
+      "perc/shakerUp-1-2.mp3"
+     ]
+    ],
+    "rms": 0.1313
+   },
+   "cowbell": {
+    "files": [
+     [
+      "perc/cowbell-1-1.mp3"
+     ],
+     [
+      "perc/cowbell-2-1.mp3"
+     ],
+     [
+      "perc/cowbell-3-1.mp3"
+     ]
+    ],
+    "rms": 0.15592
+   },
+   "conga": {
+    "files": [
+     [
+      "perc/conga-1-1.mp3",
+      "perc/conga-1-2.mp3"
+     ],
+     [
+      "perc/conga-2-1.mp3",
+      "perc/conga-2-2.mp3"
+     ],
+     [
+      "perc/conga-3-1.mp3",
+      "perc/conga-3-2.mp3"
+     ]
+    ],
+    "rms": 0.08882
+   },
+   "congaHi": {
+    "files": [
+     [
+      "perc/congaHi-1-1.mp3",
+      "perc/congaHi-1-2.mp3"
+     ],
+     [
+      "perc/congaHi-2-1.mp3",
+      "perc/congaHi-2-2.mp3"
+     ],
+     [
+      "perc/congaHi-3-1.mp3",
+      "perc/congaHi-3-2.mp3"
+     ]
+    ],
+    "rms": 0.14034
+   },
+   "congaLo": {
+    "files": [
+     [
+      "perc/congaLo-1-1.mp3",
+      "perc/congaLo-1-2.mp3"
+     ],
+     [
+      "perc/congaLo-2-1.mp3",
+      "perc/congaLo-2-2.mp3"
+     ],
+     [
+      "perc/congaLo-3-1.mp3",
+      "perc/congaLo-3-2.mp3"
+     ]
+    ],
+    "rms": 0.06469
+   },
+   "congaMute": {
+    "files": [
+     [
+      "perc/congaMute-1-1.mp3",
+      "perc/congaMute-1-2.mp3"
+     ],
+     [
+      "perc/congaMute-2-1.mp3",
+      "perc/congaMute-2-2.mp3"
+     ]
+    ],
+    "rms": 0.12468
+   },
+   "bongoHi": {
+    "files": [
+     [
+      "perc/bongoHi-1-1.mp3",
+      "perc/bongoHi-1-2.mp3"
+     ],
+     [
+      "perc/bongoHi-2-1.mp3",
+      "perc/bongoHi-2-2.mp3"
+     ],
+     [
+      "perc/bongoHi-3-1.mp3",
+      "perc/bongoHi-3-2.mp3"
+     ]
+    ],
+    "rms": 0.11022
+   },
+   "bongoLo": {
+    "files": [
+     [
+      "perc/bongoLo-1-1.mp3",
+      "perc/bongoLo-1-2.mp3"
+     ],
+     [
+      "perc/bongoLo-2-1.mp3",
+      "perc/bongoLo-2-2.mp3"
+     ],
+     [
+      "perc/bongoLo-3-1.mp3",
+      "perc/bongoLo-3-2.mp3"
+     ]
+    ],
+    "rms": 0.16044
+   },
+   "cajon1": {
+    "files": [
+     [
+      "perc/cajon1-1-1.mp3",
+      "perc/cajon1-1-2.mp3"
+     ],
+     [
+      "perc/cajon1-2-1.mp3",
+      "perc/cajon1-2-2.mp3"
+     ],
+     [
+      "perc/cajon1-3-1.mp3",
+      "perc/cajon1-3-2.mp3"
+     ]
+    ],
+    "rms": 0.10881
+   },
+   "cajon2": {
+    "files": [
+     [
+      "perc/cajon2-1-1.mp3",
+      "perc/cajon2-1-2.mp3"
+     ],
+     [
+      "perc/cajon2-2-1.mp3",
+      "perc/cajon2-2-2.mp3"
+     ],
+     [
+      "perc/cajon2-3-1.mp3",
+      "perc/cajon2-3-2.mp3"
+     ]
+    ],
+    "rms": 0.1335
+   },
+   "cajon3": {
+    "files": [
+     [
+      "perc/cajon3-1-1.mp3",
+      "perc/cajon3-1-2.mp3"
+     ],
+     [
+      "perc/cajon3-2-1.mp3",
+      "perc/cajon3-2-2.mp3"
+     ],
+     [
+      "perc/cajon3-3-1.mp3",
+      "perc/cajon3-3-2.mp3"
+     ]
+    ],
+    "rms": 0.17433
+   },
+   "woodblock": {
+    "files": [
+     [
+      "perc/woodblock-1-1.mp3",
+      "perc/woodblock-1-2.mp3",
+      "perc/woodblock-1-3.mp3"
+     ],
+     [
+      "perc/woodblock-2-1.mp3"
+     ],
+     [
+      "perc/woodblock-3-1.mp3",
+      "perc/woodblock-3-2.mp3"
+     ],
+     [
+      "perc/woodblock-4-1.mp3"
+     ]
+    ],
+    "rms": 0.08483
+   },
+   "claves": {
+    "files": [
+     [
+      "perc/claves-1-1.mp3"
+     ],
+     [
+      "perc/claves-2-1.mp3"
+     ],
+     [
+      "perc/claves-3-1.mp3"
+     ]
+    ],
+    "rms": 0.06701
+   },
+   "triangle": {
+    "files": [
+     [
+      "perc/triangle-1-1.mp3",
+      "perc/triangle-1-2.mp3"
+     ],
+     [
+      "perc/triangle-2-1.mp3",
+      "perc/triangle-2-2.mp3"
+     ]
+    ],
+    "rms": 0.10102
+   },
+   "triangleMute": {
+    "files": [
+     [
+      "perc/triangleMute-1-1.mp3",
+      "perc/triangleMute-1-2.mp3"
+     ]
+    ],
+    "rms": 0.06538
+   },
+   "guiro": {
+    "files": [
+     [
+      "perc/guiro-1-1.mp3",
+      "perc/guiro-1-2.mp3"
+     ]
+    ],
+    "rms": 0.06127
+   },
+   "sleighbells": {
+    "files": [
+     [
+      "perc/sleighbells-1-1.mp3",
+      "perc/sleighbells-1-2.mp3"
+     ]
+    ],
+    "rms": 0.16398
+   },
+   "agogoHi": {
+    "files": [
+     [
+      "perc/agogoHi-1-1.mp3"
+     ],
+     [
+      "perc/agogoHi-2-1.mp3"
+     ],
+     [
+      "perc/agogoHi-3-1.mp3"
+     ]
+    ],
+    "rms": 0.09493
+   },
+   "agogoLo": {
+    "files": [
+     [
+      "perc/agogoLo-1-1.mp3"
+     ],
+     [
+      "perc/agogoLo-2-1.mp3"
+     ]
+    ],
+    "rms": 0.1585
+   },
+   "clap": {
+    "files": [
+     [
+      "perc/clap-1-1.mp3",
+      "perc/clap-1-2.mp3",
+      "perc/clap-1-3.mp3",
+      "perc/clap-1-4.mp3"
+     ],
+     [
+      "perc/clap-2-1.mp3",
+      "perc/clap-2-2.mp3",
+      "perc/clap-2-3.mp3",
+      "perc/clap-2-4.mp3",
+      "perc/clap-2-5.mp3",
+      "perc/clap-2-6.mp3"
+     ]
+    ],
+    "rms": 0.02767
+   },
+   "clap2": {
+    "files": [
+     [
+      "perc/clap2-1-1.mp3",
+      "perc/clap2-1-2.mp3",
+      "perc/clap2-1-3.mp3",
+      "perc/clap2-1-4.mp3",
+      "perc/clap2-1-5.mp3",
+      "perc/clap2-1-6.mp3"
+     ]
+    ],
+    "rms": 0.08649
+   },
+   "snap": {
+    "files": [
+     [
+      "perc/snap-1-1.mp3",
+      "perc/snap-1-2.mp3",
+      "perc/snap-1-3.mp3",
+      "perc/snap-1-4.mp3",
+      "perc/snap-1-5.mp3",
+      "perc/snap-1-6.mp3",
+      "perc/snap-1-7.mp3",
+      "perc/snap-1-8.mp3"
+     ]
+    ],
+    "rms": 0.00391
+   },
+   "stomp": {
+    "files": [
+     [
+      "perc/stomp-1-1.mp3",
+      "perc/stomp-1-2.mp3",
+      "perc/stomp-1-3.mp3",
+      "perc/stomp-1-4.mp3",
+      "perc/stomp-1-5.mp3",
+      "perc/stomp-1-6.mp3"
+     ],
+     [
+      "perc/stomp-2-1.mp3",
+      "perc/stomp-2-2.mp3",
+      "perc/stomp-2-3.mp3",
+      "perc/stomp-2-4.mp3",
+      "perc/stomp-2-5.mp3",
+      "perc/stomp-2-6.mp3"
+     ]
+    ],
+    "rms": 0.18644
+   },
+   "whistle": {
+    "files": [
+     [
+      "perc/whistle-1-1.mp3"
+     ]
+    ],
+    "rms": 0.08047
+   },
+   "slapstick": {
+    "files": [
+     [
+      "perc/slapstick-1-1.mp3",
+      "perc/slapstick-1-2.mp3"
+     ]
+    ],
+    "rms": 0.05051
+   },
+   "tambourineShake": {
+    "files": [
+     [
+      "perc/tambourineShake-1-1.mp3",
+      "perc/tambourineShake-1-2.mp3"
+     ]
+    ],
+    "rms": 0.06507
+   }
+  }
+ },
+ "sets": {
+  "gtr-green": {
+   "layers": 3,
+   "rms": 0.0406,
+   "samples": [
+    {
+     "f": "gtr-green/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/40-2-1.mp3",
+     "m": 40,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/40-2-2.mp3",
+     "m": 40,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/40-3-1.mp3",
+     "m": 40,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/40-3-2.mp3",
+     "m": 40,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 19
+    },
+    {
+     "f": "gtr-green/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 19
+    },
+    {
+     "f": "gtr-green/42-2-1.mp3",
+     "m": 42,
+     "l": 1,
+     "c": 19
+    },
+    {
+     "f": "gtr-green/42-2-2.mp3",
+     "m": 42,
+     "l": 1,
+     "c": 22
+    },
+    {
+     "f": "gtr-green/42-3-1.mp3",
+     "m": 42,
+     "l": 2,
+     "c": 26
+    },
+    {
+     "f": "gtr-green/42-3-2.mp3",
+     "m": 42,
+     "l": 2,
+     "c": 23
+    },
+    {
+     "f": "gtr-green/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 11
+    },
+    {
+     "f": "gtr-green/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 11
+    },
+    {
+     "f": "gtr-green/44-2-1.mp3",
+     "m": 44,
+     "l": 1,
+     "c": 13
+    },
+    {
+     "f": "gtr-green/44-2-2.mp3",
+     "m": 44,
+     "l": 1,
+     "c": 12
+    },
+    {
+     "f": "gtr-green/44-3-1.mp3",
+     "m": 44,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "gtr-green/44-3-2.mp3",
+     "m": 44,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "gtr-green/46-1-1.mp3",
+     "m": 46,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/46-1-2.mp3",
+     "m": 46,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/46-2-1.mp3",
+     "m": 46,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "gtr-green/46-2-2.mp3",
+     "m": 46,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "gtr-green/46-3-1.mp3",
+     "m": 46,
+     "l": 2,
+     "c": 15
+    },
+    {
+     "f": "gtr-green/46-3-2.mp3",
+     "m": 46,
+     "l": 2,
+     "c": 11
+    },
+    {
+     "f": "gtr-green/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/48-2-1.mp3",
+     "m": 48,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "gtr-green/48-2-2.mp3",
+     "m": 48,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/48-3-1.mp3",
+     "m": 48,
+     "l": 2,
+     "c": 9
+    },
+    {
+     "f": "gtr-green/48-3-2.mp3",
+     "m": 48,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-green/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/50-2-1.mp3",
+     "m": 50,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-green/50-2-2.mp3",
+     "m": 50,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-green/50-3-1.mp3",
+     "m": 50,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/50-3-2.mp3",
+     "m": 50,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/52-1-2.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/52-2-1.mp3",
+     "m": 52,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/52-2-2.mp3",
+     "m": 52,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "gtr-green/52-3-1.mp3",
+     "m": 52,
+     "l": 2,
+     "c": 10
+    },
+    {
+     "f": "gtr-green/52-3-2.mp3",
+     "m": 52,
+     "l": 2,
+     "c": 10
+    },
+    {
+     "f": "gtr-green/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/54-2-1.mp3",
+     "m": 54,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/54-2-2.mp3",
+     "m": 54,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/54-3-1.mp3",
+     "m": 54,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/54-3-2.mp3",
+     "m": 54,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "gtr-green/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "gtr-green/56-2-1.mp3",
+     "m": 56,
+     "l": 1,
+     "c": 11
+    },
+    {
+     "f": "gtr-green/56-2-2.mp3",
+     "m": 56,
+     "l": 1,
+     "c": 11
+    },
+    {
+     "f": "gtr-green/56-3-1.mp3",
+     "m": 56,
+     "l": 2,
+     "c": 14
+    },
+    {
+     "f": "gtr-green/56-3-2.mp3",
+     "m": 56,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "gtr-green/58-1-1.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 11
+    },
+    {
+     "f": "gtr-green/58-1-2.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "gtr-green/58-2-1.mp3",
+     "m": 58,
+     "l": 1,
+     "c": 11
+    },
+    {
+     "f": "gtr-green/58-2-2.mp3",
+     "m": 58,
+     "l": 1,
+     "c": 11
+    },
+    {
+     "f": "gtr-green/58-3-1.mp3",
+     "m": 58,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "gtr-green/58-3-2.mp3",
+     "m": 58,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "gtr-green/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/60-2-1.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/60-2-2.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/60-3-1.mp3",
+     "m": 60,
+     "l": 2,
+     "c": 9
+    },
+    {
+     "f": "gtr-green/60-3-2.mp3",
+     "m": 60,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "gtr-green/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/62-2-1.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/62-2-2.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/62-3-1.mp3",
+     "m": 62,
+     "l": 2,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/62-3-2.mp3",
+     "m": 62,
+     "l": 2,
+     "c": 7
+    },
+    {
+     "f": "gtr-green/64-1-1.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "gtr-green/64-1-2.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/64-2-1.mp3",
+     "m": 64,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/64-2-2.mp3",
+     "m": 64,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "gtr-green/64-3-1.mp3",
+     "m": 64,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/64-3-2.mp3",
+     "m": 64,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "gtr-green/66-1-2.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "gtr-green/66-2-1.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/66-2-2.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/66-3-1.mp3",
+     "m": 66,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/66-3-2.mp3",
+     "m": 66,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "gtr-green/68-1-1.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/68-1-2.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/68-2-1.mp3",
+     "m": 68,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/68-2-2.mp3",
+     "m": 68,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/68-3-1.mp3",
+     "m": 68,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/68-3-2.mp3",
+     "m": 68,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/70-1-1.mp3",
+     "m": 70,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/70-1-2.mp3",
+     "m": 70,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/70-2-1.mp3",
+     "m": 70,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "gtr-green/70-2-2.mp3",
+     "m": 70,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-green/70-3-1.mp3",
+     "m": 70,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-green/70-3-2.mp3",
+     "m": 70,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-green/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-green/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-green/72-2-1.mp3",
+     "m": 72,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-green/72-2-2.mp3",
+     "m": 72,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-green/72-3-1.mp3",
+     "m": 72,
+     "l": 2,
+     "c": -3
+    },
+    {
+     "f": "gtr-green/72-3-2.mp3",
+     "m": 72,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-green/74-1-1.mp3",
+     "m": 74,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-green/74-1-2.mp3",
+     "m": 74,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-green/74-2-1.mp3",
+     "m": 74,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-green/74-2-2.mp3",
+     "m": 74,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-green/74-3-1.mp3",
+     "m": 74,
+     "l": 2,
+     "c": -3
+    },
+    {
+     "f": "gtr-green/74-3-2.mp3",
+     "m": 74,
+     "l": 2,
+     "c": -3
+    },
+    {
+     "f": "gtr-green/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-green/76-1-2.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-green/76-2-1.mp3",
+     "m": 76,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-green/76-2-2.mp3",
+     "m": 76,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-green/76-3-1.mp3",
+     "m": 76,
+     "l": 2,
+     "c": -7
+    },
+    {
+     "f": "gtr-green/76-3-2.mp3",
+     "m": 76,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "gtr-green/78-1-1.mp3",
+     "m": 78,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-green/78-1-2.mp3",
+     "m": 78,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-green/78-2-1.mp3",
+     "m": 78,
+     "l": 1,
+     "c": -7
+    },
+    {
+     "f": "gtr-green/78-2-2.mp3",
+     "m": 78,
+     "l": 1,
+     "c": -7
+    },
+    {
+     "f": "gtr-green/78-3-1.mp3",
+     "m": 78,
+     "l": 2,
+     "c": -11
+    },
+    {
+     "f": "gtr-green/78-3-2.mp3",
+     "m": 78,
+     "l": 2,
+     "c": -11
+    },
+    {
+     "f": "gtr-green/80-1-1.mp3",
+     "m": 80,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-green/80-1-2.mp3",
+     "m": 80,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-green/80-2-1.mp3",
+     "m": 80,
+     "l": 1,
+     "c": -9
+    },
+    {
+     "f": "gtr-green/80-2-2.mp3",
+     "m": 80,
+     "l": 1,
+     "c": -9
+    },
+    {
+     "f": "gtr-green/80-3-1.mp3",
+     "m": 80,
+     "l": 2,
+     "c": -11
+    },
+    {
+     "f": "gtr-green/80-3-2.mp3",
+     "m": 80,
+     "l": 2,
+     "c": -10
+    },
+    {
+     "f": "gtr-green/82-1-1.mp3",
+     "m": 82,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-green/82-1-2.mp3",
+     "m": 82,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "gtr-green/82-2-1.mp3",
+     "m": 82,
+     "l": 1,
+     "c": -9
+    },
+    {
+     "f": "gtr-green/82-2-2.mp3",
+     "m": 82,
+     "l": 1,
+     "c": -9
+    },
+    {
+     "f": "gtr-green/82-3-1.mp3",
+     "m": 82,
+     "l": 2,
+     "c": -10
+    },
+    {
+     "f": "gtr-green/82-3-2.mp3",
+     "m": 82,
+     "l": 2,
+     "c": -9
+    },
+    {
+     "f": "gtr-green/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -10
+    },
+    {
+     "f": "gtr-green/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -11
+    },
+    {
+     "f": "gtr-green/84-2-1.mp3",
+     "m": 84,
+     "l": 1,
+     "c": -10
+    },
+    {
+     "f": "gtr-green/84-2-2.mp3",
+     "m": 84,
+     "l": 1,
+     "c": -10
+    },
+    {
+     "f": "gtr-green/84-3-1.mp3",
+     "m": 84,
+     "l": 2,
+     "c": -12
+    },
+    {
+     "f": "gtr-green/84-3-2.mp3",
+     "m": 84,
+     "l": 2,
+     "c": -11
+    },
+    {
+     "f": "gtr-green/86-1-1.mp3",
+     "m": 86,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green/86-1-2.mp3",
+     "m": 86,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green/86-2-1.mp3",
+     "m": 86,
+     "l": 1,
+     "c": -13
+    },
+    {
+     "f": "gtr-green/86-2-2.mp3",
+     "m": 86,
+     "l": 1,
+     "c": -12
+    },
+    {
+     "f": "gtr-green/86-3-1.mp3",
+     "m": 86,
+     "l": 2,
+     "c": -15
+    },
+    {
+     "f": "gtr-green/86-3-2.mp3",
+     "m": 86,
+     "l": 2,
+     "c": -14
+    }
+   ]
+  },
+  "gtr-green-mute": {
+   "layers": 1,
+   "rms": 0.03717,
+   "samples": [
+    {
+     "f": "gtr-green-mute/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 11
+    },
+    {
+     "f": "gtr-green-mute/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 12
+    },
+    {
+     "f": "gtr-green-mute/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-green-mute/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": -30
+    },
+    {
+     "f": "gtr-green-mute/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -14
+    },
+    {
+     "f": "gtr-green-mute/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-green-mute/46-1-1.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-green-mute/46-1-2.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "gtr-green-mute/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-green-mute/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "gtr-green-mute/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "gtr-green-mute/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-mute/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "gtr-green-mute/52-1-2.mp3",
+     "m": 52,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-green-mute/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-green-mute/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "gtr-green-mute/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "gtr-green-mute/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "gtr-green-mute/58-1-1.mp3",
+     "m": 58,
+     "l": 0,
+     "c": -13
+    },
+    {
+     "f": "gtr-green-mute/58-1-2.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-green-mute/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": -31
+    },
+    {
+     "f": "gtr-green-mute/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-green-mute/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": -11
+    },
+    {
+     "f": "gtr-green-mute/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-green-mute/64-1-1.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-green-mute/64-1-2.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-green-mute/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-green-mute/66-1-2.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-green-mute/68-1-1.mp3",
+     "m": 68,
+     "l": 0,
+     "c": -18
+    },
+    {
+     "f": "gtr-green-mute/68-1-2.mp3",
+     "m": 68,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-green-mute/70-1-1.mp3",
+     "m": 70,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-green-mute/70-1-2.mp3",
+     "m": 70,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "gtr-green-mute/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-green-mute/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-green-mute/74-1-1.mp3",
+     "m": 74,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-green-mute/74-1-2.mp3",
+     "m": 74,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-green-mute/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-green-mute/76-1-2.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-green-mute/78-1-1.mp3",
+     "m": 78,
+     "l": 0,
+     "c": -30
+    },
+    {
+     "f": "gtr-green-mute/78-1-2.mp3",
+     "m": 78,
+     "l": 0,
+     "c": -17
+    },
+    {
+     "f": "gtr-green-mute/80-1-1.mp3",
+     "m": 80,
+     "l": 0,
+     "c": -10
+    },
+    {
+     "f": "gtr-green-mute/80-1-2.mp3",
+     "m": 80,
+     "l": 0,
+     "c": -10
+    },
+    {
+     "f": "gtr-green-mute/82-1-1.mp3",
+     "m": 82,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-green-mute/82-1-2.mp3",
+     "m": 82,
+     "l": 0,
+     "c": -15
+    },
+    {
+     "f": "gtr-green-mute/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-mute/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-mute/86-1-1.mp3",
+     "m": 86,
+     "l": 0,
+     "c": -44
+    },
+    {
+     "f": "gtr-green-mute/86-1-2.mp3",
+     "m": 86,
+     "l": 0,
+     "c": 0
+    }
+   ]
+  },
+  "gtr-green-rel": {
+   "layers": 1,
+   "rms": 0.01466,
+   "samples": [
+    {
+     "f": "gtr-green-rel/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/52-1-2.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/64-1-1.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/64-1-2.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/68-1-1.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/68-1-2.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/76-1-2.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/80-1-1.mp3",
+     "m": 80,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/80-1-2.mp3",
+     "m": 80,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-green-rel/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    }
+   ]
+  },
+  "gtr-black": {
+   "layers": 3,
+   "rms": 0.05769,
+   "samples": [
+    {
+     "f": "gtr-black/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/40-2-1.mp3",
+     "m": 40,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "gtr-black/40-2-2.mp3",
+     "m": 40,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "gtr-black/40-3-1.mp3",
+     "m": 40,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-black/40-3-2.mp3",
+     "m": 40,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-black/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-black/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/42-2-1.mp3",
+     "m": 42,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "gtr-black/42-2-2.mp3",
+     "m": 42,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/42-3-1.mp3",
+     "m": 42,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "gtr-black/42-3-2.mp3",
+     "m": 42,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "gtr-black/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "gtr-black/44-2-1.mp3",
+     "m": 44,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "gtr-black/44-2-2.mp3",
+     "m": 44,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "gtr-black/44-3-1.mp3",
+     "m": 44,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "gtr-black/44-3-2.mp3",
+     "m": 44,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/46-1-1.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-black/46-1-2.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-black/46-2-1.mp3",
+     "m": 46,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "gtr-black/46-2-2.mp3",
+     "m": 46,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "gtr-black/46-3-1.mp3",
+     "m": 46,
+     "l": 2,
+     "c": 7
+    },
+    {
+     "f": "gtr-black/46-3-2.mp3",
+     "m": 46,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-black/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/48-2-1.mp3",
+     "m": 48,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/48-2-2.mp3",
+     "m": 48,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/48-3-1.mp3",
+     "m": 48,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/48-3-2.mp3",
+     "m": 48,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "gtr-black/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/50-2-1.mp3",
+     "m": 50,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "gtr-black/50-2-2.mp3",
+     "m": 50,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "gtr-black/50-3-1.mp3",
+     "m": 50,
+     "l": 2,
+     "c": 5
+    },
+    {
+     "f": "gtr-black/50-3-2.mp3",
+     "m": 50,
+     "l": 2,
+     "c": 5
+    },
+    {
+     "f": "gtr-black/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "gtr-black/52-1-2.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "gtr-black/52-2-1.mp3",
+     "m": 52,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "gtr-black/52-2-2.mp3",
+     "m": 52,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "gtr-black/52-3-1.mp3",
+     "m": 52,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "gtr-black/52-3-2.mp3",
+     "m": 52,
+     "l": 2,
+     "c": 10
+    },
+    {
+     "f": "gtr-black/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "gtr-black/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "gtr-black/54-2-1.mp3",
+     "m": 54,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "gtr-black/54-2-2.mp3",
+     "m": 54,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "gtr-black/54-3-1.mp3",
+     "m": 54,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "gtr-black/54-3-2.mp3",
+     "m": 54,
+     "l": 2,
+     "c": 6
+    },
+    {
+     "f": "gtr-black/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "gtr-black/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 9
+    },
+    {
+     "f": "gtr-black/56-2-1.mp3",
+     "m": 56,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "gtr-black/56-2-2.mp3",
+     "m": 56,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "gtr-black/56-3-1.mp3",
+     "m": 56,
+     "l": 2,
+     "c": 16
+    },
+    {
+     "f": "gtr-black/56-3-2.mp3",
+     "m": 56,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "gtr-black/58-1-1.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-black/58-1-2.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 9
+    },
+    {
+     "f": "gtr-black/58-2-1.mp3",
+     "m": 58,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "gtr-black/58-2-2.mp3",
+     "m": 58,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "gtr-black/58-3-1.mp3",
+     "m": 58,
+     "l": 2,
+     "c": 9
+    },
+    {
+     "f": "gtr-black/58-3-2.mp3",
+     "m": 58,
+     "l": 2,
+     "c": 9
+    },
+    {
+     "f": "gtr-black/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "gtr-black/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "gtr-black/60-2-1.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "gtr-black/60-2-2.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-black/60-3-1.mp3",
+     "m": 60,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "gtr-black/60-3-2.mp3",
+     "m": 60,
+     "l": 2,
+     "c": 6
+    },
+    {
+     "f": "gtr-black/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "gtr-black/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "gtr-black/62-2-1.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-black/62-2-2.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-black/62-3-1.mp3",
+     "m": 62,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-black/62-3-2.mp3",
+     "m": 62,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-black/64-1-1.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-black/64-1-2.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-black/64-2-1.mp3",
+     "m": 64,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "gtr-black/64-2-2.mp3",
+     "m": 64,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "gtr-black/64-3-1.mp3",
+     "m": 64,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/64-3-2.mp3",
+     "m": 64,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/66-1-2.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/66-2-1.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/66-2-2.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/66-3-1.mp3",
+     "m": 66,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/66-3-2.mp3",
+     "m": 66,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/68-1-1.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/68-1-2.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/68-2-1.mp3",
+     "m": 68,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/68-2-2.mp3",
+     "m": 68,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/68-3-1.mp3",
+     "m": 68,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/68-3-2.mp3",
+     "m": 68,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-black/70-1-1.mp3",
+     "m": 70,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/70-1-2.mp3",
+     "m": 70,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/70-2-1.mp3",
+     "m": 70,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/70-2-2.mp3",
+     "m": 70,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/70-3-1.mp3",
+     "m": 70,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/70-3-2.mp3",
+     "m": 70,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "gtr-black/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-black/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-black/72-2-1.mp3",
+     "m": 72,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-black/72-2-2.mp3",
+     "m": 72,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-black/72-3-1.mp3",
+     "m": 72,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/72-3-2.mp3",
+     "m": 72,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/74-1-1.mp3",
+     "m": 74,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/74-1-2.mp3",
+     "m": 74,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-black/74-2-1.mp3",
+     "m": 74,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/74-2-2.mp3",
+     "m": 74,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/74-3-1.mp3",
+     "m": 74,
+     "l": 2,
+     "c": -3
+    },
+    {
+     "f": "gtr-black/74-3-2.mp3",
+     "m": 74,
+     "l": 2,
+     "c": -4
+    },
+    {
+     "f": "gtr-black/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/76-1-2.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/76-2-1.mp3",
+     "m": 76,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-black/76-2-2.mp3",
+     "m": 76,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "gtr-black/76-3-1.mp3",
+     "m": 76,
+     "l": 2,
+     "c": -3
+    },
+    {
+     "f": "gtr-black/76-3-2.mp3",
+     "m": 76,
+     "l": 2,
+     "c": -3
+    },
+    {
+     "f": "gtr-black/78-1-1.mp3",
+     "m": 78,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/78-1-2.mp3",
+     "m": 78,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/78-2-1.mp3",
+     "m": 78,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/78-2-2.mp3",
+     "m": 78,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "gtr-black/78-3-1.mp3",
+     "m": 78,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/78-3-2.mp3",
+     "m": 78,
+     "l": 2,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/80-1-1.mp3",
+     "m": 80,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-black/80-1-2.mp3",
+     "m": 80,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "gtr-black/80-2-1.mp3",
+     "m": 80,
+     "l": 1,
+     "c": -8
+    },
+    {
+     "f": "gtr-black/80-2-2.mp3",
+     "m": 80,
+     "l": 1,
+     "c": -8
+    },
+    {
+     "f": "gtr-black/80-3-1.mp3",
+     "m": 80,
+     "l": 2,
+     "c": -12
+    },
+    {
+     "f": "gtr-black/80-3-2.mp3",
+     "m": 80,
+     "l": 2,
+     "c": -9
+    },
+    {
+     "f": "gtr-black/82-1-1.mp3",
+     "m": 82,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/82-1-2.mp3",
+     "m": 82,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/82-2-1.mp3",
+     "m": 82,
+     "l": 1,
+     "c": -7
+    },
+    {
+     "f": "gtr-black/82-2-2.mp3",
+     "m": 82,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/82-3-1.mp3",
+     "m": 82,
+     "l": 2,
+     "c": -9
+    },
+    {
+     "f": "gtr-black/82-3-2.mp3",
+     "m": 82,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/84-2-1.mp3",
+     "m": 84,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/84-2-2.mp3",
+     "m": 84,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/84-3-1.mp3",
+     "m": 84,
+     "l": 2,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/84-3-2.mp3",
+     "m": 84,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/86-1-1.mp3",
+     "m": 86,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/86-1-2.mp3",
+     "m": 86,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black/86-2-1.mp3",
+     "m": 86,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/86-2-2.mp3",
+     "m": 86,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/86-3-1.mp3",
+     "m": 86,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "gtr-black/86-3-2.mp3",
+     "m": 86,
+     "l": 2,
+     "c": -6
+    }
+   ]
+  },
+  "gtr-black-mute": {
+   "layers": 1,
+   "rms": 0.0375,
+   "samples": [
+    {
+     "f": "gtr-black-mute/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 13
+    },
+    {
+     "f": "gtr-black-mute/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 29
+    },
+    {
+     "f": "gtr-black-mute/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 11
+    },
+    {
+     "f": "gtr-black-mute/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-black-mute/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black-mute/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "gtr-black-mute/46-1-1.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "gtr-black-mute/46-1-2.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -17
+    },
+    {
+     "f": "gtr-black-mute/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -11
+    },
+    {
+     "f": "gtr-black-mute/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-black-mute/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 12
+    },
+    {
+     "f": "gtr-black-mute/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 18
+    },
+    {
+     "f": "gtr-black-mute/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-black-mute/52-1-2.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "gtr-black-mute/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black-mute/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-black-mute/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-black-mute/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black-mute/58-1-1.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black-mute/58-1-2.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "gtr-black-mute/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black-mute/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-black-mute/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-black-mute/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-black-mute/64-1-1.mp3",
+     "m": 64,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-black-mute/64-1-2.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-black-mute/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black-mute/66-1-2.mp3",
+     "m": 66,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black-mute/68-1-1.mp3",
+     "m": 68,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-black-mute/68-1-2.mp3",
+     "m": 68,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-black-mute/70-1-1.mp3",
+     "m": 70,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "gtr-black-mute/70-1-2.mp3",
+     "m": 70,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black-mute/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-black-mute/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-black-mute/74-1-1.mp3",
+     "m": 74,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-black-mute/74-1-2.mp3",
+     "m": 74,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black-mute/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-black-mute/76-1-2.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-black-mute/78-1-1.mp3",
+     "m": 78,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-black-mute/78-1-2.mp3",
+     "m": 78,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-black-mute/80-1-1.mp3",
+     "m": 80,
+     "l": 0,
+     "c": -16
+    },
+    {
+     "f": "gtr-black-mute/80-1-2.mp3",
+     "m": 80,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-black-mute/82-1-1.mp3",
+     "m": 82,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-black-mute/82-1-2.mp3",
+     "m": 82,
+     "l": 0,
+     "c": -14
+    },
+    {
+     "f": "gtr-black-mute/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-black-mute/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "gtr-black-mute/86-1-1.mp3",
+     "m": 86,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-black-mute/86-1-2.mp3",
+     "m": 86,
+     "l": 0,
+     "c": -18
+    }
+   ]
+  },
+  "gtr-black-rel": {
+   "layers": 1,
+   "rms": 0.01291,
+   "samples": [
+    {
+     "f": "gtr-black-rel/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/52-1-2.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/64-1-1.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/64-1-2.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/68-1-1.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/68-1-2.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/76-1-2.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/80-1-1.mp3",
+     "m": 80,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/80-1-2.mp3",
+     "m": 80,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-black-rel/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    }
+   ]
+  },
+  "gtr-acoustic": {
+   "layers": 4,
+   "rms": 0.08298,
+   "samples": [
+    {
+     "f": "gtr-acoustic/37-1-1.mp3",
+     "m": 37,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-acoustic/37-1-2.mp3",
+     "m": 37,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-acoustic/37-2-1.mp3",
+     "m": 37,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/37-2-2.mp3",
+     "m": 37,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/37-3-1.mp3",
+     "m": 37,
+     "l": 2,
+     "c": 6
+    },
+    {
+     "f": "gtr-acoustic/37-3-2.mp3",
+     "m": 37,
+     "l": 2,
+     "c": 5
+    },
+    {
+     "f": "gtr-acoustic/37-4-1.mp3",
+     "m": 37,
+     "l": 3,
+     "c": 11
+    },
+    {
+     "f": "gtr-acoustic/37-4-2.mp3",
+     "m": 37,
+     "l": 3,
+     "c": 9
+    },
+    {
+     "f": "gtr-acoustic/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/40-2-1.mp3",
+     "m": 40,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "gtr-acoustic/40-2-2.mp3",
+     "m": 40,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "gtr-acoustic/40-3-1.mp3",
+     "m": 40,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/40-3-2.mp3",
+     "m": 40,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/40-4-1.mp3",
+     "m": 40,
+     "l": 3,
+     "c": 7
+    },
+    {
+     "f": "gtr-acoustic/40-4-2.mp3",
+     "m": 40,
+     "l": 3,
+     "c": 7
+    },
+    {
+     "f": "gtr-acoustic/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-acoustic/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "gtr-acoustic/42-2-1.mp3",
+     "m": 42,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-acoustic/42-2-2.mp3",
+     "m": 42,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-acoustic/42-3-1.mp3",
+     "m": 42,
+     "l": 2,
+     "c": -5
+    },
+    {
+     "f": "gtr-acoustic/42-3-2.mp3",
+     "m": 42,
+     "l": 2,
+     "c": -4
+    },
+    {
+     "f": "gtr-acoustic/42-4-1.mp3",
+     "m": 42,
+     "l": 3,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/42-4-2.mp3",
+     "m": 42,
+     "l": 3,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/45-1-1.mp3",
+     "m": 45,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "gtr-acoustic/45-1-2.mp3",
+     "m": 45,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "gtr-acoustic/45-2-1.mp3",
+     "m": 45,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/45-2-2.mp3",
+     "m": 45,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "gtr-acoustic/45-3-1.mp3",
+     "m": 45,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/45-3-2.mp3",
+     "m": 45,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/45-4-1.mp3",
+     "m": 45,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/45-4-2.mp3",
+     "m": 45,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-acoustic/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "gtr-acoustic/48-2-1.mp3",
+     "m": 48,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-acoustic/48-2-2.mp3",
+     "m": 48,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "gtr-acoustic/48-3-1.mp3",
+     "m": 48,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "gtr-acoustic/48-3-2.mp3",
+     "m": 48,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "gtr-acoustic/48-4-1.mp3",
+     "m": 48,
+     "l": 3,
+     "c": -6
+    },
+    {
+     "f": "gtr-acoustic/48-4-2.mp3",
+     "m": 48,
+     "l": 3,
+     "c": -5
+    },
+    {
+     "f": "gtr-acoustic/51-1-1.mp3",
+     "m": 51,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/51-1-2.mp3",
+     "m": 51,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/51-2-1.mp3",
+     "m": 51,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/51-2-2.mp3",
+     "m": 51,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/51-3-1.mp3",
+     "m": 51,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/51-3-2.mp3",
+     "m": 51,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/51-4-1.mp3",
+     "m": 51,
+     "l": 3,
+     "c": -9
+    },
+    {
+     "f": "gtr-acoustic/51-4-2.mp3",
+     "m": 51,
+     "l": 3,
+     "c": -10
+    },
+    {
+     "f": "gtr-acoustic/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/54-2-1.mp3",
+     "m": 54,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "gtr-acoustic/54-2-2.mp3",
+     "m": 54,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "gtr-acoustic/54-3-1.mp3",
+     "m": 54,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/54-3-2.mp3",
+     "m": 54,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/54-4-1.mp3",
+     "m": 54,
+     "l": 3,
+     "c": 1
+    },
+    {
+     "f": "gtr-acoustic/54-4-2.mp3",
+     "m": 54,
+     "l": 3,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "gtr-acoustic/57-1-2.mp3",
+     "m": 57,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "gtr-acoustic/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/57-2-2.mp3",
+     "m": 57,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/57-3-1.mp3",
+     "m": 57,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/57-3-2.mp3",
+     "m": 57,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/57-4-1.mp3",
+     "m": 57,
+     "l": 3,
+     "c": -5
+    },
+    {
+     "f": "gtr-acoustic/57-4-2.mp3",
+     "m": 57,
+     "l": 3,
+     "c": -4
+    },
+    {
+     "f": "gtr-acoustic/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/60-2-1.mp3",
+     "m": 60,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/60-2-2.mp3",
+     "m": 60,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/60-3-1.mp3",
+     "m": 60,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/60-3-2.mp3",
+     "m": 60,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/60-4-1.mp3",
+     "m": 60,
+     "l": 3,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/60-4-2.mp3",
+     "m": 60,
+     "l": 3,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/63-1-1.mp3",
+     "m": 63,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/63-1-2.mp3",
+     "m": 63,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/63-2-1.mp3",
+     "m": 63,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/63-2-2.mp3",
+     "m": 63,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/63-3-1.mp3",
+     "m": 63,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/63-3-2.mp3",
+     "m": 63,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/63-4-1.mp3",
+     "m": 63,
+     "l": 3,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/63-4-2.mp3",
+     "m": 63,
+     "l": 3,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/66-1-2.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/66-2-1.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-acoustic/66-2-2.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "gtr-acoustic/66-3-1.mp3",
+     "m": 66,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "gtr-acoustic/66-3-2.mp3",
+     "m": 66,
+     "l": 2,
+     "c": 5
+    },
+    {
+     "f": "gtr-acoustic/66-4-1.mp3",
+     "m": 66,
+     "l": 3,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/66-4-2.mp3",
+     "m": 66,
+     "l": 3,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/69-1-1.mp3",
+     "m": 69,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/69-1-2.mp3",
+     "m": 69,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/69-2-1.mp3",
+     "m": 69,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/69-2-2.mp3",
+     "m": 69,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/69-3-1.mp3",
+     "m": 69,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/69-3-2.mp3",
+     "m": 69,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/69-4-1.mp3",
+     "m": 69,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/69-4-2.mp3",
+     "m": 69,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "gtr-acoustic/72-2-1.mp3",
+     "m": 72,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/72-2-2.mp3",
+     "m": 72,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/72-3-1.mp3",
+     "m": 72,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/72-3-2.mp3",
+     "m": 72,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/72-4-1.mp3",
+     "m": 72,
+     "l": 3,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/72-4-2.mp3",
+     "m": 72,
+     "l": 3,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/75-1-1.mp3",
+     "m": 75,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/75-1-2.mp3",
+     "m": 75,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-acoustic/75-2-1.mp3",
+     "m": 75,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/75-2-2.mp3",
+     "m": 75,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/75-3-1.mp3",
+     "m": 75,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/75-3-2.mp3",
+     "m": 75,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/75-4-1.mp3",
+     "m": 75,
+     "l": 3,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/75-4-2.mp3",
+     "m": 75,
+     "l": 3,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/78-1-1.mp3",
+     "m": 78,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-acoustic/78-1-2.mp3",
+     "m": 78,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-acoustic/78-2-1.mp3",
+     "m": 78,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/78-2-2.mp3",
+     "m": 78,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/78-3-1.mp3",
+     "m": 78,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "gtr-acoustic/78-3-2.mp3",
+     "m": 78,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/78-4-1.mp3",
+     "m": 78,
+     "l": 3,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/78-4-2.mp3",
+     "m": 78,
+     "l": 3,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/81-1-1.mp3",
+     "m": 81,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/81-1-2.mp3",
+     "m": 81,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "gtr-acoustic/81-2-1.mp3",
+     "m": 81,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/81-2-2.mp3",
+     "m": 81,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/81-3-1.mp3",
+     "m": 81,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/81-3-2.mp3",
+     "m": 81,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/81-4-1.mp3",
+     "m": 81,
+     "l": 3,
+     "c": 2
+    },
+    {
+     "f": "gtr-acoustic/81-4-2.mp3",
+     "m": 81,
+     "l": 3,
+     "c": 1
+    },
+    {
+     "f": "gtr-acoustic/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic/84-2-1.mp3",
+     "m": 84,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/84-2-2.mp3",
+     "m": 84,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "gtr-acoustic/84-3-1.mp3",
+     "m": 84,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/84-3-2.mp3",
+     "m": 84,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/84-4-1.mp3",
+     "m": 84,
+     "l": 3,
+     "c": -2
+    },
+    {
+     "f": "gtr-acoustic/84-4-2.mp3",
+     "m": 84,
+     "l": 3,
+     "c": -2
+    }
+   ]
+  },
+  "gtr-acoustic-rel": {
+   "layers": 1,
+   "rms": 0.01044,
+   "samples": [
+    {
+     "f": "gtr-acoustic-rel/37-1-1.mp3",
+     "m": 37,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/37-1-2.mp3",
+     "m": 37,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/66-1-2.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/78-1-1.mp3",
+     "m": 78,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/78-1-2.mp3",
+     "m": 78,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "gtr-acoustic-rel/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    }
+   ]
+  },
+  "bass-growly": {
+   "layers": 2,
+   "rms": 0.08729,
+   "samples": [
+    {
+     "f": "bass-growly/25-1-1.mp3",
+     "m": 25,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-growly/25-1-2.mp3",
+     "m": 25,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "bass-growly/25-2-1.mp3",
+     "m": 25,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "bass-growly/25-2-2.mp3",
+     "m": 25,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "bass-growly/28-1-1.mp3",
+     "m": 28,
+     "l": 0,
+     "c": 22
+    },
+    {
+     "f": "bass-growly/28-1-2.mp3",
+     "m": 28,
+     "l": 0,
+     "c": 20
+    },
+    {
+     "f": "bass-growly/28-2-1.mp3",
+     "m": 28,
+     "l": 1,
+     "c": 20
+    },
+    {
+     "f": "bass-growly/28-2-2.mp3",
+     "m": 28,
+     "l": 1,
+     "c": 19
+    },
+    {
+     "f": "bass-growly/33-1-1.mp3",
+     "m": 33,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "bass-growly/33-1-2.mp3",
+     "m": 33,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "bass-growly/33-2-1.mp3",
+     "m": 33,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "bass-growly/33-2-2.mp3",
+     "m": 33,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "bass-growly/36-1-1.mp3",
+     "m": 36,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "bass-growly/36-1-2.mp3",
+     "m": 36,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-growly/36-2-1.mp3",
+     "m": 36,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "bass-growly/36-2-2.mp3",
+     "m": 36,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "bass-growly/39-1-1.mp3",
+     "m": 39,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "bass-growly/39-1-2.mp3",
+     "m": 39,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "bass-growly/39-2-1.mp3",
+     "m": 39,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "bass-growly/39-2-2.mp3",
+     "m": 39,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "bass-growly/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "bass-growly/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "bass-growly/42-2-1.mp3",
+     "m": 42,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "bass-growly/42-2-2.mp3",
+     "m": 42,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "bass-growly/45-1-1.mp3",
+     "m": 45,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "bass-growly/45-1-2.mp3",
+     "m": 45,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "bass-growly/45-2-1.mp3",
+     "m": 45,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "bass-growly/45-2-2.mp3",
+     "m": 45,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "bass-growly/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "bass-growly/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "bass-growly/48-2-1.mp3",
+     "m": 48,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "bass-growly/48-2-2.mp3",
+     "m": 48,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "bass-growly/51-1-1.mp3",
+     "m": 51,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "bass-growly/51-1-2.mp3",
+     "m": 51,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "bass-growly/51-2-1.mp3",
+     "m": 51,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "bass-growly/51-2-2.mp3",
+     "m": 51,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "bass-growly/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "bass-growly/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "bass-growly/54-2-1.mp3",
+     "m": 54,
+     "l": 1,
+     "c": -8
+    },
+    {
+     "f": "bass-growly/54-2-2.mp3",
+     "m": 54,
+     "l": 1,
+     "c": -8
+    },
+    {
+     "f": "bass-growly/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "bass-growly/57-1-2.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "bass-growly/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "bass-growly/57-2-2.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "bass-growly/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "bass-growly/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "bass-growly/60-2-1.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "bass-growly/60-2-2.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "bass-growly/63-1-1.mp3",
+     "m": 63,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "bass-growly/63-1-2.mp3",
+     "m": 63,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "bass-growly/63-2-1.mp3",
+     "m": 63,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "bass-growly/63-2-2.mp3",
+     "m": 63,
+     "l": 1,
+     "c": 8
+    }
+   ]
+  },
+  "bass-growly-mute": {
+   "layers": 1,
+   "rms": 0.10484,
+   "samples": [
+    {
+     "f": "bass-growly-mute/25-1-1.mp3",
+     "m": 25,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/25-1-2.mp3",
+     "m": 25,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/28-1-1.mp3",
+     "m": 28,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/28-1-2.mp3",
+     "m": 28,
+     "l": 0,
+     "c": 29
+    },
+    {
+     "f": "bass-growly-mute/33-1-1.mp3",
+     "m": 33,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/33-1-2.mp3",
+     "m": 33,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/36-1-1.mp3",
+     "m": 36,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-growly-mute/36-1-2.mp3",
+     "m": 36,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "bass-growly-mute/39-1-1.mp3",
+     "m": 39,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/39-1-2.mp3",
+     "m": 39,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "bass-growly-mute/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "bass-growly-mute/45-1-1.mp3",
+     "m": 45,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/45-1-2.mp3",
+     "m": 45,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "bass-growly-mute/51-1-1.mp3",
+     "m": 51,
+     "l": 0,
+     "c": 26
+    },
+    {
+     "f": "bass-growly-mute/51-1-2.mp3",
+     "m": 51,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-growly-mute/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "bass-growly-mute/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "bass-growly-mute/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "bass-growly-mute/57-1-2.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "bass-growly-mute/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-growly-mute/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 24
+    },
+    {
+     "f": "bass-growly-mute/63-1-1.mp3",
+     "m": 63,
+     "l": 0,
+     "c": 16
+    },
+    {
+     "f": "bass-growly-mute/63-1-2.mp3",
+     "m": 63,
+     "l": 0,
+     "c": 21
+    }
+   ]
+  },
+  "bass-dark": {
+   "layers": 4,
+   "rms": 0.12365,
+   "samples": [
+    {
+     "f": "bass-dark/23-1-1.mp3",
+     "m": 23,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/23-1-2.mp3",
+     "m": 23,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/23-2-1.mp3",
+     "m": 23,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/23-2-2.mp3",
+     "m": 23,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/23-3-1.mp3",
+     "m": 23,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/23-3-2.mp3",
+     "m": 23,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/23-4-1.mp3",
+     "m": 23,
+     "l": 3,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/23-4-2.mp3",
+     "m": 23,
+     "l": 3,
+     "c": 5
+    },
+    {
+     "f": "bass-dark/26-1-1.mp3",
+     "m": 26,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/26-1-2.mp3",
+     "m": 26,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/26-2-1.mp3",
+     "m": 26,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/26-2-2.mp3",
+     "m": 26,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/26-3-1.mp3",
+     "m": 26,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/26-3-2.mp3",
+     "m": 26,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/26-4-1.mp3",
+     "m": 26,
+     "l": 3,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/26-4-2.mp3",
+     "m": 26,
+     "l": 3,
+     "c": 4
+    },
+    {
+     "f": "bass-dark/29-1-1.mp3",
+     "m": 29,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/29-1-2.mp3",
+     "m": 29,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/29-2-1.mp3",
+     "m": 29,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/29-2-2.mp3",
+     "m": 29,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/29-3-1.mp3",
+     "m": 29,
+     "l": 2,
+     "c": 5
+    },
+    {
+     "f": "bass-dark/29-3-2.mp3",
+     "m": 29,
+     "l": 2,
+     "c": 5
+    },
+    {
+     "f": "bass-dark/29-4-1.mp3",
+     "m": 29,
+     "l": 3,
+     "c": 8
+    },
+    {
+     "f": "bass-dark/29-4-2.mp3",
+     "m": 29,
+     "l": 3,
+     "c": 10
+    },
+    {
+     "f": "bass-dark/32-1-1.mp3",
+     "m": 32,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/32-1-2.mp3",
+     "m": 32,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/32-2-1.mp3",
+     "m": 32,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/32-2-2.mp3",
+     "m": 32,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/32-3-1.mp3",
+     "m": 32,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/32-3-2.mp3",
+     "m": 32,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/32-4-1.mp3",
+     "m": 32,
+     "l": 3,
+     "c": 4
+    },
+    {
+     "f": "bass-dark/32-4-2.mp3",
+     "m": 32,
+     "l": 3,
+     "c": 5
+    },
+    {
+     "f": "bass-dark/35-1-1.mp3",
+     "m": 35,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/35-1-2.mp3",
+     "m": 35,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "bass-dark/35-2-1.mp3",
+     "m": 35,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/35-2-2.mp3",
+     "m": 35,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "bass-dark/35-3-1.mp3",
+     "m": 35,
+     "l": 2,
+     "c": 5
+    },
+    {
+     "f": "bass-dark/35-3-2.mp3",
+     "m": 35,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "bass-dark/35-4-1.mp3",
+     "m": 35,
+     "l": 3,
+     "c": 7
+    },
+    {
+     "f": "bass-dark/35-4-2.mp3",
+     "m": 35,
+     "l": 3,
+     "c": 8
+    },
+    {
+     "f": "bass-dark/38-1-1.mp3",
+     "m": 38,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/38-1-2.mp3",
+     "m": 38,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/38-2-1.mp3",
+     "m": 38,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/38-2-2.mp3",
+     "m": 38,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/38-3-1.mp3",
+     "m": 38,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/38-3-2.mp3",
+     "m": 38,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/38-4-1.mp3",
+     "m": 38,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/38-4-2.mp3",
+     "m": 38,
+     "l": 3,
+     "c": -1
+    },
+    {
+     "f": "bass-dark/41-1-1.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "bass-dark/41-1-2.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "bass-dark/41-2-1.mp3",
+     "m": 41,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "bass-dark/41-2-2.mp3",
+     "m": 41,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "bass-dark/41-3-1.mp3",
+     "m": 41,
+     "l": 2,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/41-3-2.mp3",
+     "m": 41,
+     "l": 2,
+     "c": -4
+    },
+    {
+     "f": "bass-dark/41-4-1.mp3",
+     "m": 41,
+     "l": 3,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/41-4-2.mp3",
+     "m": 41,
+     "l": 3,
+     "c": -4
+    },
+    {
+     "f": "bass-dark/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "bass-dark/44-2-1.mp3",
+     "m": 44,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/44-2-2.mp3",
+     "m": 44,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/44-3-1.mp3",
+     "m": 44,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/44-3-2.mp3",
+     "m": 44,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/44-4-1.mp3",
+     "m": 44,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "bass-dark/44-4-2.mp3",
+     "m": 44,
+     "l": 3,
+     "c": 2
+    },
+    {
+     "f": "bass-dark/47-1-1.mp3",
+     "m": 47,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/47-1-2.mp3",
+     "m": 47,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/47-2-1.mp3",
+     "m": 47,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "bass-dark/47-2-2.mp3",
+     "m": 47,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/47-3-1.mp3",
+     "m": 47,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/47-3-2.mp3",
+     "m": 47,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/47-4-1.mp3",
+     "m": 47,
+     "l": 3,
+     "c": -2
+    },
+    {
+     "f": "bass-dark/47-4-2.mp3",
+     "m": 47,
+     "l": 3,
+     "c": -1
+    },
+    {
+     "f": "bass-dark/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "bass-dark/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "bass-dark/50-2-1.mp3",
+     "m": 50,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "bass-dark/50-2-2.mp3",
+     "m": 50,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "bass-dark/50-3-1.mp3",
+     "m": 50,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "bass-dark/50-3-2.mp3",
+     "m": 50,
+     "l": 2,
+     "c": -6
+    },
+    {
+     "f": "bass-dark/50-4-1.mp3",
+     "m": 50,
+     "l": 3,
+     "c": -5
+    },
+    {
+     "f": "bass-dark/50-4-2.mp3",
+     "m": 50,
+     "l": 3,
+     "c": -5
+    },
+    {
+     "f": "bass-dark/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "bass-dark/53-1-2.mp3",
+     "m": 53,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "bass-dark/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": -7
+    },
+    {
+     "f": "bass-dark/53-2-2.mp3",
+     "m": 53,
+     "l": 1,
+     "c": -7
+    },
+    {
+     "f": "bass-dark/53-3-1.mp3",
+     "m": 53,
+     "l": 2,
+     "c": -7
+    },
+    {
+     "f": "bass-dark/53-3-2.mp3",
+     "m": 53,
+     "l": 2,
+     "c": -7
+    },
+    {
+     "f": "bass-dark/53-4-1.mp3",
+     "m": 53,
+     "l": 3,
+     "c": -8
+    },
+    {
+     "f": "bass-dark/53-4-2.mp3",
+     "m": 53,
+     "l": 3,
+     "c": -7
+    },
+    {
+     "f": "bass-dark/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "bass-dark/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "bass-dark/56-2-1.mp3",
+     "m": 56,
+     "l": 1,
+     "c": -9
+    },
+    {
+     "f": "bass-dark/56-2-2.mp3",
+     "m": 56,
+     "l": 1,
+     "c": -9
+    },
+    {
+     "f": "bass-dark/56-3-1.mp3",
+     "m": 56,
+     "l": 2,
+     "c": -10
+    },
+    {
+     "f": "bass-dark/56-3-2.mp3",
+     "m": 56,
+     "l": 2,
+     "c": -11
+    },
+    {
+     "f": "bass-dark/56-4-1.mp3",
+     "m": 56,
+     "l": 3,
+     "c": -10
+    },
+    {
+     "f": "bass-dark/56-4-2.mp3",
+     "m": 56,
+     "l": 3,
+     "c": -10
+    },
+    {
+     "f": "bass-dark/59-1-1.mp3",
+     "m": 59,
+     "l": 0,
+     "c": -14
+    },
+    {
+     "f": "bass-dark/59-1-2.mp3",
+     "m": 59,
+     "l": 0,
+     "c": -14
+    },
+    {
+     "f": "bass-dark/59-2-1.mp3",
+     "m": 59,
+     "l": 1,
+     "c": -15
+    },
+    {
+     "f": "bass-dark/59-2-2.mp3",
+     "m": 59,
+     "l": 1,
+     "c": -14
+    },
+    {
+     "f": "bass-dark/59-3-1.mp3",
+     "m": 59,
+     "l": 2,
+     "c": -13
+    },
+    {
+     "f": "bass-dark/59-3-2.mp3",
+     "m": 59,
+     "l": 2,
+     "c": -13
+    },
+    {
+     "f": "bass-dark/59-4-1.mp3",
+     "m": 59,
+     "l": 3,
+     "c": -16
+    },
+    {
+     "f": "bass-dark/59-4-2.mp3",
+     "m": 59,
+     "l": 3,
+     "c": -14
+    },
+    {
+     "f": "bass-dark/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": -18
+    },
+    {
+     "f": "bass-dark/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": -19
+    },
+    {
+     "f": "bass-dark/62-2-1.mp3",
+     "m": 62,
+     "l": 1,
+     "c": -20
+    },
+    {
+     "f": "bass-dark/62-2-2.mp3",
+     "m": 62,
+     "l": 1,
+     "c": -19
+    },
+    {
+     "f": "bass-dark/62-3-1.mp3",
+     "m": 62,
+     "l": 2,
+     "c": -17
+    },
+    {
+     "f": "bass-dark/62-3-2.mp3",
+     "m": 62,
+     "l": 2,
+     "c": -19
+    },
+    {
+     "f": "bass-dark/62-4-1.mp3",
+     "m": 62,
+     "l": 3,
+     "c": -19
+    },
+    {
+     "f": "bass-dark/62-4-2.mp3",
+     "m": 62,
+     "l": 3,
+     "c": -20
+    }
+   ]
+  },
+  "bass-dark-mute": {
+   "layers": 1,
+   "rms": 0.10282,
+   "samples": [
+    {
+     "f": "bass-dark-mute/23-1-1.mp3",
+     "m": 23,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-dark-mute/23-1-2.mp3",
+     "m": 23,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-dark-mute/26-1-1.mp3",
+     "m": 26,
+     "l": 0,
+     "c": -18
+    },
+    {
+     "f": "bass-dark-mute/26-1-2.mp3",
+     "m": 26,
+     "l": 0,
+     "c": -16
+    },
+    {
+     "f": "bass-dark-mute/29-1-1.mp3",
+     "m": 29,
+     "l": 0,
+     "c": -32
+    },
+    {
+     "f": "bass-dark-mute/29-1-2.mp3",
+     "m": 29,
+     "l": 0,
+     "c": -22
+    },
+    {
+     "f": "bass-dark-mute/32-1-1.mp3",
+     "m": 32,
+     "l": 0,
+     "c": -12
+    },
+    {
+     "f": "bass-dark-mute/32-1-2.mp3",
+     "m": 32,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "bass-dark-mute/35-1-1.mp3",
+     "m": 35,
+     "l": 0,
+     "c": -11
+    },
+    {
+     "f": "bass-dark-mute/35-1-2.mp3",
+     "m": 35,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "bass-dark-mute/38-1-1.mp3",
+     "m": 38,
+     "l": 0,
+     "c": -27
+    },
+    {
+     "f": "bass-dark-mute/38-1-2.mp3",
+     "m": 38,
+     "l": 0,
+     "c": -20
+    },
+    {
+     "f": "bass-dark-mute/41-1-1.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -12
+    },
+    {
+     "f": "bass-dark-mute/41-1-2.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -12
+    },
+    {
+     "f": "bass-dark-mute/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "bass-dark-mute/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": -15
+    },
+    {
+     "f": "bass-dark-mute/47-1-1.mp3",
+     "m": 47,
+     "l": 0,
+     "c": -12
+    },
+    {
+     "f": "bass-dark-mute/47-1-2.mp3",
+     "m": 47,
+     "l": 0,
+     "c": -13
+    },
+    {
+     "f": "bass-dark-mute/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "bass-dark-mute/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "bass-dark-mute/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": -16
+    },
+    {
+     "f": "bass-dark-mute/53-1-2.mp3",
+     "m": 53,
+     "l": 0,
+     "c": -11
+    },
+    {
+     "f": "bass-dark-mute/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": -17
+    },
+    {
+     "f": "bass-dark-mute/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": -19
+    },
+    {
+     "f": "bass-dark-mute/59-1-1.mp3",
+     "m": 59,
+     "l": 0,
+     "c": -20
+    },
+    {
+     "f": "bass-dark-mute/59-1-2.mp3",
+     "m": 59,
+     "l": 0,
+     "c": -31
+    },
+    {
+     "f": "bass-dark-mute/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": -43
+    },
+    {
+     "f": "bass-dark-mute/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 0
+    }
+   ]
+  },
+  "bass-upright": {
+   "layers": 3,
+   "rms": 0.10532,
+   "samples": [
+    {
+     "f": "bass-upright/24-1-1.mp3",
+     "m": 24,
+     "l": 0,
+     "c": -12
+    },
+    {
+     "f": "bass-upright/24-1-2.mp3",
+     "m": 24,
+     "l": 0,
+     "c": -12
+    },
+    {
+     "f": "bass-upright/24-2-1.mp3",
+     "m": 24,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "bass-upright/24-2-2.mp3",
+     "m": 24,
+     "l": 1,
+     "c": -8
+    },
+    {
+     "f": "bass-upright/24-3-1.mp3",
+     "m": 24,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "bass-upright/24-3-2.mp3",
+     "m": 24,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "bass-upright/27-1-1.mp3",
+     "m": 27,
+     "l": 0,
+     "c": -17
+    },
+    {
+     "f": "bass-upright/27-1-2.mp3",
+     "m": 27,
+     "l": 0,
+     "c": -16
+    },
+    {
+     "f": "bass-upright/27-2-1.mp3",
+     "m": 27,
+     "l": 1,
+     "c": -18
+    },
+    {
+     "f": "bass-upright/27-2-2.mp3",
+     "m": 27,
+     "l": 1,
+     "c": -16
+    },
+    {
+     "f": "bass-upright/27-3-1.mp3",
+     "m": 27,
+     "l": 2,
+     "c": -20
+    },
+    {
+     "f": "bass-upright/27-3-2.mp3",
+     "m": 27,
+     "l": 2,
+     "c": -20
+    },
+    {
+     "f": "bass-upright/31-1-1.mp3",
+     "m": 31,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "bass-upright/31-1-2.mp3",
+     "m": 31,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "bass-upright/31-2-1.mp3",
+     "m": 31,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "bass-upright/31-2-2.mp3",
+     "m": 31,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "bass-upright/31-3-1.mp3",
+     "m": 31,
+     "l": 2,
+     "c": 7
+    },
+    {
+     "f": "bass-upright/31-3-2.mp3",
+     "m": 31,
+     "l": 2,
+     "c": 7
+    },
+    {
+     "f": "bass-upright/34-1-1.mp3",
+     "m": 34,
+     "l": 0,
+     "c": -14
+    },
+    {
+     "f": "bass-upright/34-1-2.mp3",
+     "m": 34,
+     "l": 0,
+     "c": -14
+    },
+    {
+     "f": "bass-upright/34-2-1.mp3",
+     "m": 34,
+     "l": 1,
+     "c": -18
+    },
+    {
+     "f": "bass-upright/34-2-2.mp3",
+     "m": 34,
+     "l": 1,
+     "c": -19
+    },
+    {
+     "f": "bass-upright/34-3-1.mp3",
+     "m": 34,
+     "l": 2,
+     "c": -11
+    },
+    {
+     "f": "bass-upright/34-3-2.mp3",
+     "m": 34,
+     "l": 2,
+     "c": -12
+    },
+    {
+     "f": "bass-upright/38-1-1.mp3",
+     "m": 38,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "bass-upright/38-1-2.mp3",
+     "m": 38,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-upright/38-2-1.mp3",
+     "m": 38,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "bass-upright/38-2-2.mp3",
+     "m": 38,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "bass-upright/38-3-1.mp3",
+     "m": 38,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "bass-upright/38-3-2.mp3",
+     "m": 38,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "bass-upright/41-1-1.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-upright/41-1-2.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-upright/41-2-1.mp3",
+     "m": 41,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "bass-upright/41-2-2.mp3",
+     "m": 41,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "bass-upright/41-3-1.mp3",
+     "m": 41,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "bass-upright/41-3-2.mp3",
+     "m": 41,
+     "l": 2,
+     "c": 1
+    },
+    {
+     "f": "bass-upright/45-1-1.mp3",
+     "m": 45,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-upright/45-1-2.mp3",
+     "m": 45,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "bass-upright/45-2-1.mp3",
+     "m": 45,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "bass-upright/45-2-2.mp3",
+     "m": 45,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "bass-upright/45-3-1.mp3",
+     "m": 45,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "bass-upright/45-3-2.mp3",
+     "m": 45,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "bass-upright/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "bass-upright/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-upright/48-2-1.mp3",
+     "m": 48,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "bass-upright/48-2-2.mp3",
+     "m": 48,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "bass-upright/48-3-1.mp3",
+     "m": 48,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "bass-upright/48-3-2.mp3",
+     "m": 48,
+     "l": 2,
+     "c": 1
+    },
+    {
+     "f": "bass-upright/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "bass-upright/52-1-2.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-upright/52-2-1.mp3",
+     "m": 52,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "bass-upright/52-2-2.mp3",
+     "m": 52,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "bass-upright/52-3-1.mp3",
+     "m": 52,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "bass-upright/52-3-2.mp3",
+     "m": 52,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "bass-upright/55-1-1.mp3",
+     "m": 55,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-upright/55-1-2.mp3",
+     "m": 55,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "bass-upright/55-2-1.mp3",
+     "m": 55,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "bass-upright/55-2-2.mp3",
+     "m": 55,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "bass-upright/55-3-1.mp3",
+     "m": 55,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "bass-upright/55-3-2.mp3",
+     "m": 55,
+     "l": 2,
+     "c": 3
+    }
+   ]
+  },
+  "upright": {
+   "layers": 2,
+   "rms": 0.12248,
+   "samples": [
+    {
+     "f": "upright/29-1-1.mp3",
+     "m": 29,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "upright/29-2-1.mp3",
+     "m": 29,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "upright/33-1-1.mp3",
+     "m": 33,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "upright/33-2-1.mp3",
+     "m": 33,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "upright/37-1-1.mp3",
+     "m": 37,
+     "l": 0,
+     "c": -10
+    },
+    {
+     "f": "upright/37-2-1.mp3",
+     "m": 37,
+     "l": 1,
+     "c": -11
+    },
+    {
+     "f": "upright/41-1-1.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "upright/41-2-1.mp3",
+     "m": 41,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "upright/45-1-1.mp3",
+     "m": 45,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "upright/45-2-1.mp3",
+     "m": 45,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "upright/49-1-1.mp3",
+     "m": 49,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "upright/49-2-1.mp3",
+     "m": 49,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "upright/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "upright/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "upright/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "upright/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "upright/61-1-1.mp3",
+     "m": 61,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "upright/61-2-1.mp3",
+     "m": 61,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "upright/65-1-1.mp3",
+     "m": 65,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "upright/65-2-1.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "upright/69-1-1.mp3",
+     "m": 69,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "upright/69-2-1.mp3",
+     "m": 69,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "upright/73-1-1.mp3",
+     "m": 73,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "upright/73-2-1.mp3",
+     "m": 73,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "upright/77-1-1.mp3",
+     "m": 77,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "upright/77-2-1.mp3",
+     "m": 77,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "upright/81-1-1.mp3",
+     "m": 81,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "upright/81-2-1.mp3",
+     "m": 81,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "upright/85-1-1.mp3",
+     "m": 85,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "upright/85-2-1.mp3",
+     "m": 85,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "upright/89-1-1.mp3",
+     "m": 89,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "upright/89-2-1.mp3",
+     "m": 89,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "upright/93-1-1.mp3",
+     "m": 93,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "upright/93-2-1.mp3",
+     "m": 93,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "upright/97-1-1.mp3",
+     "m": 97,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "upright/97-2-1.mp3",
+     "m": 97,
+     "l": 1,
+     "c": 0
+    }
+   ]
+  },
+  "rhodes": {
+   "layers": 3,
+   "rms": 0.19634,
+   "samples": [
+    {
+     "f": "rhodes/29-1-1.mp3",
+     "m": 29,
+     "l": 0,
+     "c": -17
+    },
+    {
+     "f": "rhodes/29-2-1.mp3",
+     "m": 29,
+     "l": 1,
+     "c": 10
+    },
+    {
+     "f": "rhodes/29-3-1.mp3",
+     "m": 29,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "rhodes/35-1-1.mp3",
+     "m": 35,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "rhodes/35-2-1.mp3",
+     "m": 35,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "rhodes/35-3-1.mp3",
+     "m": 35,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "rhodes/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "rhodes/40-2-1.mp3",
+     "m": 40,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "rhodes/40-3-1.mp3",
+     "m": 40,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "rhodes/45-1-1.mp3",
+     "m": 45,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "rhodes/45-2-1.mp3",
+     "m": 45,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "rhodes/45-3-1.mp3",
+     "m": 45,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "rhodes/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "rhodes/50-2-1.mp3",
+     "m": 50,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "rhodes/50-3-1.mp3",
+     "m": 50,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "rhodes/55-1-1.mp3",
+     "m": 55,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "rhodes/55-2-1.mp3",
+     "m": 55,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "rhodes/55-3-1.mp3",
+     "m": 55,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "rhodes/59-1-1.mp3",
+     "m": 59,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "rhodes/59-2-1.mp3",
+     "m": 59,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "rhodes/59-3-1.mp3",
+     "m": 59,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "rhodes/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "rhodes/62-2-1.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "rhodes/62-3-1.mp3",
+     "m": 62,
+     "l": 2,
+     "c": 5
+    },
+    {
+     "f": "rhodes/65-1-1.mp3",
+     "m": 65,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "rhodes/65-2-1.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "rhodes/65-3-1.mp3",
+     "m": 65,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "rhodes/71-1-1.mp3",
+     "m": 71,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "rhodes/71-3-1.mp3",
+     "m": 71,
+     "l": 2,
+     "c": 3
+    },
+    {
+     "f": "rhodes/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "rhodes/76-3-1.mp3",
+     "m": 76,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "rhodes/81-1-1.mp3",
+     "m": 81,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "rhodes/86-1-1.mp3",
+     "m": 86,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "rhodes/91-1-1.mp3",
+     "m": 91,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "rhodes/96-1-1.mp3",
+     "m": 96,
+     "l": 0,
+     "c": 0
+    }
+   ]
+  },
+  "wurli": {
+   "layers": 4,
+   "rms": 0.27043,
+   "samples": [
+    {
+     "f": "wurli/33-1-1.mp3",
+     "m": 33,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "wurli/33-2-1.mp3",
+     "m": 33,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "wurli/33-3-1.mp3",
+     "m": 33,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "wurli/33-4-1.mp3",
+     "m": 33,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "wurli/36-3-1.mp3",
+     "m": 36,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "wurli/36-4-1.mp3",
+     "m": 36,
+     "l": 3,
+     "c": 4
+    },
+    {
+     "f": "wurli/40-2-1.mp3",
+     "m": 40,
+     "l": 1,
+     "c": 12
+    },
+    {
+     "f": "wurli/41-3-1.mp3",
+     "m": 41,
+     "l": 2,
+     "c": 6
+    },
+    {
+     "f": "wurli/41-4-1.mp3",
+     "m": 41,
+     "l": 3,
+     "c": 1
+    },
+    {
+     "f": "wurli/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 9
+    },
+    {
+     "f": "wurli/45-2-1.mp3",
+     "m": 45,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "wurli/47-3-1.mp3",
+     "m": 47,
+     "l": 2,
+     "c": 8
+    },
+    {
+     "f": "wurli/47-4-1.mp3",
+     "m": 47,
+     "l": 3,
+     "c": 1
+    },
+    {
+     "f": "wurli/51-1-1.mp3",
+     "m": 51,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "wurli/51-2-1.mp3",
+     "m": 51,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "wurli/52-3-1.mp3",
+     "m": 52,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "wurli/52-4-1.mp3",
+     "m": 52,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "wurli/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 12
+    },
+    {
+     "f": "wurli/56-2-1.mp3",
+     "m": 56,
+     "l": 1,
+     "c": 12
+    },
+    {
+     "f": "wurli/56-3-1.mp3",
+     "m": 56,
+     "l": 2,
+     "c": 11
+    },
+    {
+     "f": "wurli/56-4-1.mp3",
+     "m": 56,
+     "l": 3,
+     "c": 4
+    },
+    {
+     "f": "wurli/61-1-1.mp3",
+     "m": 61,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "wurli/61-2-1.mp3",
+     "m": 61,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "wurli/61-3-1.mp3",
+     "m": 61,
+     "l": 2,
+     "c": 1
+    },
+    {
+     "f": "wurli/61-4-1.mp3",
+     "m": 61,
+     "l": 3,
+     "c": -5
+    },
+    {
+     "f": "wurli/64-4-1.mp3",
+     "m": 64,
+     "l": 3,
+     "c": 0
+    },
+    {
+     "f": "wurli/66-2-1.mp3",
+     "m": 66,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "wurli/67-1-1.mp3",
+     "m": 67,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "wurli/67-4-1.mp3",
+     "m": 67,
+     "l": 3,
+     "c": -2
+    },
+    {
+     "f": "wurli/68-3-1.mp3",
+     "m": 68,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "wurli/71-2-1.mp3",
+     "m": 71,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "wurli/73-1-1.mp3",
+     "m": 73,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "wurli/73-2-1.mp3",
+     "m": 73,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "wurli/73-3-1.mp3",
+     "m": 73,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "wurli/73-4-1.mp3",
+     "m": 73,
+     "l": 3,
+     "c": -2
+    },
+    {
+     "f": "wurli/79-2-1.mp3",
+     "m": 79,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "wurli/79-3-1.mp3",
+     "m": 79,
+     "l": 2,
+     "c": 6
+    },
+    {
+     "f": "wurli/79-4-1.mp3",
+     "m": 79,
+     "l": 3,
+     "c": 4
+    },
+    {
+     "f": "wurli/85-2-1.mp3",
+     "m": 85,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "wurli/85-3-1.mp3",
+     "m": 85,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "wurli/92-2-1.mp3",
+     "m": 92,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "wurli/92-3-1.mp3",
+     "m": 92,
+     "l": 2,
+     "c": 4
+    }
+   ]
+  },
+  "strings": {
+   "layers": 1,
+   "rms": 0.02865,
+   "samples": [
+    {
+     "f": "strings/36-1-1.mp3",
+     "m": 36,
+     "l": 0,
+     "c": -4,
+     "lp": [
+      3.45,
+      5.95
+     ]
+    },
+    {
+     "f": "strings/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": -11,
+     "lp": [
+      5.35,
+      7.85
+     ]
+    },
+    {
+     "f": "strings/43-1-1.mp3",
+     "m": 43,
+     "l": 0,
+     "c": -6,
+     "lp": [
+      1.8,
+      4.3
+     ]
+    },
+    {
+     "f": "strings/47-1-1.mp3",
+     "m": 47,
+     "l": 0,
+     "c": 1,
+     "lp": [
+      2.3,
+      4.8
+     ]
+    },
+    {
+     "f": "strings/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 6,
+     "lp": [
+      3.6,
+      6.1
+     ]
+    },
+    {
+     "f": "strings/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.45,
+      4.95
+     ]
+    },
+    {
+     "f": "strings/55-1-1.mp3",
+     "m": 55,
+     "l": 0,
+     "c": 1,
+     "lp": [
+      4.6,
+      7.1
+     ]
+    },
+    {
+     "f": "strings/59-1-1.mp3",
+     "m": 59,
+     "l": 0,
+     "c": -3,
+     "lp": [
+      4.05,
+      6.55
+     ]
+    },
+    {
+     "f": "strings/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": -4,
+     "lp": [
+      4.9,
+      7.4
+     ]
+    },
+    {
+     "f": "strings/65-1-1.mp3",
+     "m": 65,
+     "l": 0,
+     "c": -3,
+     "lp": [
+      4.35,
+      6.85
+     ]
+    },
+    {
+     "f": "strings/69-1-1.mp3",
+     "m": 69,
+     "l": 0,
+     "c": -7,
+     "lp": [
+      2.45,
+      4.95
+     ]
+    },
+    {
+     "f": "strings/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -6,
+     "lp": [
+      3.15,
+      5.65
+     ]
+    },
+    {
+     "f": "strings/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 4,
+     "lp": [
+      5.35,
+      7.85
+     ]
+    },
+    {
+     "f": "strings/79-1-1.mp3",
+     "m": 79,
+     "l": 0,
+     "c": -1,
+     "lp": [
+      5.1,
+      7.6
+     ]
+    },
+    {
+     "f": "strings/83-1-1.mp3",
+     "m": 83,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      5.35,
+      7.85
+     ]
+    }
+   ]
+  },
+  "strings-pizz": {
+   "layers": 2,
+   "rms": 0.06367,
+   "samples": [
+    {
+     "f": "strings-pizz/36-1-1.mp3",
+     "m": 36,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "strings-pizz/36-1-2.mp3",
+     "m": 36,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/36-2-1.mp3",
+     "m": 36,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "strings-pizz/36-2-2.mp3",
+     "m": 36,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "strings-pizz/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "strings-pizz/40-2-1.mp3",
+     "m": 40,
+     "l": 1,
+     "c": -10
+    },
+    {
+     "f": "strings-pizz/40-2-2.mp3",
+     "m": 40,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "strings-pizz/43-1-1.mp3",
+     "m": 43,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "strings-pizz/43-1-2.mp3",
+     "m": 43,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/43-2-1.mp3",
+     "m": 43,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "strings-pizz/43-2-2.mp3",
+     "m": 43,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "strings-pizz/47-1-1.mp3",
+     "m": 47,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "strings-pizz/47-1-2.mp3",
+     "m": 47,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "strings-pizz/47-2-1.mp3",
+     "m": 47,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "strings-pizz/47-2-2.mp3",
+     "m": 47,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "strings-pizz/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "strings-pizz/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "strings-pizz/50-2-1.mp3",
+     "m": 50,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "strings-pizz/50-2-2.mp3",
+     "m": 50,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "strings-pizz/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "strings-pizz/53-1-2.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 13
+    },
+    {
+     "f": "strings-pizz/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "strings-pizz/53-2-2.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 10
+    },
+    {
+     "f": "strings-pizz/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "strings-pizz/57-1-2.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "strings-pizz/57-2-2.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "strings-pizz/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "strings-pizz/62-2-1.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 10
+    },
+    {
+     "f": "strings-pizz/62-2-2.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "strings-pizz/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": -17
+    },
+    {
+     "f": "strings-pizz/66-1-2.mp3",
+     "m": 66,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "strings-pizz/66-2-1.mp3",
+     "m": 66,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "strings-pizz/66-2-2.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/69-1-1.mp3",
+     "m": 69,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "strings-pizz/69-1-2.mp3",
+     "m": 69,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "strings-pizz/69-2-1.mp3",
+     "m": 69,
+     "l": 1,
+     "c": 17
+    },
+    {
+     "f": "strings-pizz/69-2-2.mp3",
+     "m": 69,
+     "l": 1,
+     "c": 10
+    },
+    {
+     "f": "strings-pizz/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 13
+    },
+    {
+     "f": "strings-pizz/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "strings-pizz/72-2-1.mp3",
+     "m": 72,
+     "l": 1,
+     "c": -8
+    },
+    {
+     "f": "strings-pizz/72-2-2.mp3",
+     "m": 72,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -18
+    },
+    {
+     "f": "strings-pizz/76-1-2.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "strings-pizz/76-2-1.mp3",
+     "m": 76,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "strings-pizz/76-2-2.mp3",
+     "m": 76,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "strings-pizz/79-1-1.mp3",
+     "m": 79,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "strings-pizz/79-1-2.mp3",
+     "m": 79,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/79-2-1.mp3",
+     "m": 79,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/79-2-2.mp3",
+     "m": 79,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "strings-pizz/83-1-1.mp3",
+     "m": 83,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "strings-pizz/83-1-2.mp3",
+     "m": 83,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "strings-pizz/83-2-1.mp3",
+     "m": 83,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "strings-pizz/83-2-2.mp3",
+     "m": 83,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "strings-pizz/86-1-1.mp3",
+     "m": 86,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "strings-pizz/86-1-2.mp3",
+     "m": 86,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "strings-pizz/86-2-1.mp3",
+     "m": 86,
+     "l": 1,
+     "c": 12
+    },
+    {
+     "f": "strings-pizz/86-2-2.mp3",
+     "m": 86,
+     "l": 1,
+     "c": 8
+    }
+   ]
+  },
+  "strings-short": {
+   "layers": 2,
+   "rms": 0.09715,
+   "samples": [
+    {
+     "f": "strings-short/36-1-1.mp3",
+     "m": 36,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "strings-short/36-1-2.mp3",
+     "m": 36,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "strings-short/36-2-1.mp3",
+     "m": 36,
+     "l": 1,
+     "c": 11
+    },
+    {
+     "f": "strings-short/36-2-2.mp3",
+     "m": 36,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "strings-short/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "strings-short/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "strings-short/40-2-1.mp3",
+     "m": 40,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "strings-short/40-2-2.mp3",
+     "m": 40,
+     "l": 1,
+     "c": 15
+    },
+    {
+     "f": "strings-short/43-1-1.mp3",
+     "m": 43,
+     "l": 0,
+     "c": -10
+    },
+    {
+     "f": "strings-short/43-1-2.mp3",
+     "m": 43,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "strings-short/43-2-1.mp3",
+     "m": 43,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "strings-short/43-2-2.mp3",
+     "m": 43,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "strings-short/47-1-1.mp3",
+     "m": 47,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "strings-short/47-1-2.mp3",
+     "m": 47,
+     "l": 0,
+     "c": 11
+    },
+    {
+     "f": "strings-short/47-2-1.mp3",
+     "m": 47,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "strings-short/47-2-2.mp3",
+     "m": 47,
+     "l": 1,
+     "c": 12
+    },
+    {
+     "f": "strings-short/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "strings-short/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "strings-short/50-2-1.mp3",
+     "m": 50,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "strings-short/50-2-2.mp3",
+     "m": 50,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "strings-short/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "strings-short/53-1-2.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 13
+    },
+    {
+     "f": "strings-short/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "strings-short/53-2-2.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "strings-short/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "strings-short/57-1-2.mp3",
+     "m": 57,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "strings-short/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "strings-short/57-2-2.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "strings-short/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "strings-short/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 16
+    },
+    {
+     "f": "strings-short/62-2-1.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "strings-short/62-2-2.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "strings-short/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "strings-short/66-1-2.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 16
+    },
+    {
+     "f": "strings-short/66-2-1.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 7
+    },
+    {
+     "f": "strings-short/66-2-2.mp3",
+     "m": 66,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "strings-short/69-1-1.mp3",
+     "m": 69,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "strings-short/69-1-2.mp3",
+     "m": 69,
+     "l": 0,
+     "c": 6
+    },
+    {
+     "f": "strings-short/69-2-1.mp3",
+     "m": 69,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "strings-short/69-2-2.mp3",
+     "m": 69,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "strings-short/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": -1
+    },
+    {
+     "f": "strings-short/72-1-2.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "strings-short/72-2-1.mp3",
+     "m": 72,
+     "l": 1,
+     "c": -6
+    },
+    {
+     "f": "strings-short/72-2-2.mp3",
+     "m": 72,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "strings-short/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "strings-short/76-1-2.mp3",
+     "m": 76,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "strings-short/76-2-1.mp3",
+     "m": 76,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "strings-short/76-2-2.mp3",
+     "m": 76,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "strings-short/79-1-1.mp3",
+     "m": 79,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "strings-short/79-1-2.mp3",
+     "m": 79,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "strings-short/79-2-1.mp3",
+     "m": 79,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "strings-short/79-2-2.mp3",
+     "m": 79,
+     "l": 1,
+     "c": -8
+    },
+    {
+     "f": "strings-short/83-1-1.mp3",
+     "m": 83,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "strings-short/83-1-2.mp3",
+     "m": 83,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "strings-short/83-2-1.mp3",
+     "m": 83,
+     "l": 1,
+     "c": -5
+    },
+    {
+     "f": "strings-short/83-2-2.mp3",
+     "m": 83,
+     "l": 1,
+     "c": 23
+    },
+    {
+     "f": "strings-short/86-1-1.mp3",
+     "m": 86,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "strings-short/86-1-2.mp3",
+     "m": 86,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "strings-short/86-2-1.mp3",
+     "m": 86,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "strings-short/86-2-2.mp3",
+     "m": 86,
+     "l": 1,
+     "c": -18
+    }
+   ]
+  },
+  "trumpet": {
+   "layers": 2,
+   "rms": 0.1775,
+   "samples": [
+    {
+     "f": "trumpet/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 3,
+     "lp": [
+      1.15,
+      3.65
+     ]
+    },
+    {
+     "f": "trumpet/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": -4,
+     "lp": [
+      1.0,
+      3.5
+     ]
+    },
+    {
+     "f": "trumpet/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": -1,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "trumpet/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": -3,
+     "lp": [
+      2.8,
+      5.3
+     ]
+    },
+    {
+     "f": "trumpet/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": -4,
+     "lp": [
+      1.15,
+      3.65
+     ]
+    },
+    {
+     "f": "trumpet/60-2-1.mp3",
+     "m": 60,
+     "l": 1,
+     "c": -1,
+     "lp": [
+      2.8,
+      5.3
+     ]
+    },
+    {
+     "f": "trumpet/63-1-1.mp3",
+     "m": 63,
+     "l": 0,
+     "c": -1,
+     "lp": [
+      1.3,
+      3.8
+     ]
+    },
+    {
+     "f": "trumpet/63-2-1.mp3",
+     "m": 63,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.05,
+      3.55
+     ]
+    },
+    {
+     "f": "trumpet/67-1-1.mp3",
+     "m": 67,
+     "l": 0,
+     "c": 8,
+     "lp": [
+      1.1,
+      3.6
+     ]
+    },
+    {
+     "f": "trumpet/67-2-1.mp3",
+     "m": 67,
+     "l": 1,
+     "c": 5,
+     "lp": [
+      1.0,
+      3.5
+     ]
+    },
+    {
+     "f": "trumpet/70-1-1.mp3",
+     "m": 70,
+     "l": 0,
+     "c": 9,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "trumpet/70-2-1.mp3",
+     "m": 70,
+     "l": 1,
+     "c": 3,
+     "lp": [
+      2.9,
+      5.4
+     ]
+    },
+    {
+     "f": "trumpet/74-1-1.mp3",
+     "m": 74,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "trumpet/74-2-1.mp3",
+     "m": 74,
+     "l": 1,
+     "c": 3,
+     "lp": [
+      3.15,
+      5.65
+     ]
+    },
+    {
+     "f": "trumpet/77-1-1.mp3",
+     "m": 77,
+     "l": 0,
+     "c": 6,
+     "lp": [
+      3.2,
+      5.7
+     ]
+    },
+    {
+     "f": "trumpet/77-2-1.mp3",
+     "m": 77,
+     "l": 1,
+     "c": -4,
+     "lp": [
+      2.55,
+      5.05
+     ]
+    },
+    {
+     "f": "trumpet/81-1-1.mp3",
+     "m": 81,
+     "l": 0,
+     "c": -4,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "trumpet/81-2-1.mp3",
+     "m": 81,
+     "l": 1,
+     "c": -1,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "trumpet/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.9,
+      3.4
+     ]
+    },
+    {
+     "f": "trumpet/84-2-1.mp3",
+     "m": 84,
+     "l": 1,
+     "c": -5,
+     "lp": [
+      2.65,
+      5.15
+     ]
+    }
+   ]
+  },
+  "trumpet-short": {
+   "layers": 2,
+   "rms": 0.01186,
+   "samples": [
+    {
+     "f": "trumpet-short/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "trumpet-short/53-1-2.mp3",
+     "m": 53,
+     "l": 0,
+     "c": -7
+    },
+    {
+     "f": "trumpet-short/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 44
+    },
+    {
+     "f": "trumpet-short/53-2-2.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 21
+    },
+    {
+     "f": "trumpet-short/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "trumpet-short/57-1-2.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 9
+    },
+    {
+     "f": "trumpet-short/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "trumpet-short/57-2-2.mp3",
+     "m": 57,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "trumpet-short/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "trumpet-short/60-1-2.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 10
+    },
+    {
+     "f": "trumpet-short/60-2-1.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 18
+    },
+    {
+     "f": "trumpet-short/60-2-2.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "trumpet-short/63-1-1.mp3",
+     "m": 63,
+     "l": 0,
+     "c": -14
+    },
+    {
+     "f": "trumpet-short/63-1-2.mp3",
+     "m": 63,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "trumpet-short/63-2-1.mp3",
+     "m": 63,
+     "l": 1,
+     "c": -3
+    },
+    {
+     "f": "trumpet-short/63-2-2.mp3",
+     "m": 63,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "trumpet-short/65-1-1.mp3",
+     "m": 65,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "trumpet-short/65-1-2.mp3",
+     "m": 65,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "trumpet-short/65-2-1.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 4
+    },
+    {
+     "f": "trumpet-short/65-2-2.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "trumpet-short/67-1-1.mp3",
+     "m": 67,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "trumpet-short/67-1-2.mp3",
+     "m": 67,
+     "l": 0,
+     "c": -6
+    },
+    {
+     "f": "trumpet-short/67-2-1.mp3",
+     "m": 67,
+     "l": 1,
+     "c": 9
+    },
+    {
+     "f": "trumpet-short/67-2-2.mp3",
+     "m": 67,
+     "l": 1,
+     "c": 6
+    },
+    {
+     "f": "trumpet-short/70-1-1.mp3",
+     "m": 70,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "trumpet-short/70-1-2.mp3",
+     "m": 70,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "trumpet-short/70-2-1.mp3",
+     "m": 70,
+     "l": 1,
+     "c": -1
+    },
+    {
+     "f": "trumpet-short/70-2-2.mp3",
+     "m": 70,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "trumpet-short/74-1-1.mp3",
+     "m": 74,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "trumpet-short/74-1-2.mp3",
+     "m": 74,
+     "l": 0,
+     "c": -10
+    },
+    {
+     "f": "trumpet-short/74-2-1.mp3",
+     "m": 74,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "trumpet-short/74-2-2.mp3",
+     "m": 74,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "trumpet-short/77-1-1.mp3",
+     "m": 77,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "trumpet-short/77-1-2.mp3",
+     "m": 77,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "trumpet-short/77-2-1.mp3",
+     "m": 77,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "trumpet-short/77-2-2.mp3",
+     "m": 77,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "trumpet-short/81-1-1.mp3",
+     "m": 81,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "trumpet-short/81-1-2.mp3",
+     "m": 81,
+     "l": 0,
+     "c": 2
+    },
+    {
+     "f": "trumpet-short/81-2-1.mp3",
+     "m": 81,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "trumpet-short/81-2-2.mp3",
+     "m": 81,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "trumpet-short/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "trumpet-short/84-1-2.mp3",
+     "m": 84,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "trumpet-short/84-2-1.mp3",
+     "m": 84,
+     "l": 1,
+     "c": -9
+    },
+    {
+     "f": "trumpet-short/84-2-2.mp3",
+     "m": 84,
+     "l": 1,
+     "c": 9
+    }
+   ]
+  },
+  "trombone": {
+   "layers": 2,
+   "rms": 0.05014,
+   "samples": [
+    {
+     "f": "trombone/34-1-1.mp3",
+     "m": 34,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.55,
+      4.65
+     ]
+    },
+    {
+     "f": "trombone/34-2-1.mp3",
+     "m": 34,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.25,
+      3.95
+     ]
+    },
+    {
+     "f": "trombone/37-1-1.mp3",
+     "m": 37,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "trombone/37-2-1.mp3",
+     "m": 37,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.15,
+      3.65
+     ]
+    },
+    {
+     "f": "trombone/39-1-1.mp3",
+     "m": 39,
+     "l": 0,
+     "c": 1,
+     "lp": [
+      1.15,
+      3.65
+     ]
+    },
+    {
+     "f": "trombone/39-2-1.mp3",
+     "m": 39,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.6,
+      5.1
+     ]
+    },
+    {
+     "f": "trombone/41-1-1.mp3",
+     "m": 41,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.5,
+      4.0
+     ]
+    },
+    {
+     "f": "trombone/41-2-1.mp3",
+     "m": 41,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.95,
+      4.45
+     ]
+    },
+    {
+     "f": "trombone/46-1-1.mp3",
+     "m": 46,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.75,
+      5.25
+     ]
+    },
+    {
+     "f": "trombone/46-2-1.mp3",
+     "m": 46,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      3.25,
+      5.75
+     ]
+    },
+    {
+     "f": "trombone/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.0,
+      3.5
+     ]
+    },
+    {
+     "f": "trombone/50-2-1.mp3",
+     "m": 50,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "trombone/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.1,
+      4.6
+     ]
+    },
+    {
+     "f": "trombone/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      3.05,
+      5.55
+     ]
+    },
+    {
+     "f": "trombone/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      3.15,
+      5.65
+     ]
+    },
+    {
+     "f": "trombone/60-2-1.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.75,
+      5.25
+     ]
+    },
+    {
+     "f": "trombone/61-1-1.mp3",
+     "m": 61,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.6,
+      4.1
+     ]
+    },
+    {
+     "f": "trombone/61-2-1.mp3",
+     "m": 61,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.9,
+      5.4
+     ]
+    },
+    {
+     "f": "trombone/63-1-1.mp3",
+     "m": 63,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      3.25,
+      5.75
+     ]
+    },
+    {
+     "f": "trombone/63-2-1.mp3",
+     "m": 63,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.25,
+      4.75
+     ]
+    },
+    {
+     "f": "trombone/65-1-1.mp3",
+     "m": 65,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.25,
+      3.75
+     ]
+    },
+    {
+     "f": "trombone/65-2-1.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      3.1,
+      5.6
+     ]
+    }
+   ]
+  },
+  "trombone-short": {
+   "layers": 2,
+   "rms": 0.0558,
+   "samples": [
+    {
+     "f": "trombone-short/34-1-1.mp3",
+     "m": 34,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "trombone-short/34-1-2.mp3",
+     "m": 34,
+     "l": 0,
+     "c": -17
+    },
+    {
+     "f": "trombone-short/34-2-1.mp3",
+     "m": 34,
+     "l": 1,
+     "c": -28
+    },
+    {
+     "f": "trombone-short/34-2-2.mp3",
+     "m": 34,
+     "l": 1,
+     "c": -23
+    },
+    {
+     "f": "trombone-short/41-1-1.mp3",
+     "m": 41,
+     "l": 0,
+     "c": 18
+    },
+    {
+     "f": "trombone-short/41-1-2.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "trombone-short/41-2-1.mp3",
+     "m": 41,
+     "l": 1,
+     "c": -7
+    },
+    {
+     "f": "trombone-short/41-2-2.mp3",
+     "m": 41,
+     "l": 1,
+     "c": -8
+    },
+    {
+     "f": "trombone-short/46-1-1.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "trombone-short/46-1-2.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -4
+    },
+    {
+     "f": "trombone-short/46-2-1.mp3",
+     "m": 46,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "trombone-short/46-2-2.mp3",
+     "m": 46,
+     "l": 1,
+     "c": -4
+    },
+    {
+     "f": "trombone-short/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": -12
+    },
+    {
+     "f": "trombone-short/53-1-2.mp3",
+     "m": 53,
+     "l": 0,
+     "c": -5
+    },
+    {
+     "f": "trombone-short/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 3
+    },
+    {
+     "f": "trombone-short/53-2-2.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 10
+    },
+    {
+     "f": "trombone-short/58-1-1.mp3",
+     "m": 58,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "trombone-short/58-1-2.mp3",
+     "m": 58,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "trombone-short/58-2-1.mp3",
+     "m": 58,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "trombone-short/58-2-2.mp3",
+     "m": 58,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "trombone-short/62-1-1.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "trombone-short/62-1-2.mp3",
+     "m": 62,
+     "l": 0,
+     "c": 4
+    },
+    {
+     "f": "trombone-short/62-2-1.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "trombone-short/62-2-2.mp3",
+     "m": 62,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "trombone-short/65-1-1.mp3",
+     "m": 65,
+     "l": 0,
+     "c": 11
+    },
+    {
+     "f": "trombone-short/65-1-2.mp3",
+     "m": 65,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "trombone-short/65-2-1.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 1
+    },
+    {
+     "f": "trombone-short/65-2-2.mp3",
+     "m": 65,
+     "l": 1,
+     "c": -2
+    }
+   ]
+  },
+  "sax": {
+   "layers": 2,
+   "rms": 0.24835,
+   "samples": [
+    {
+     "f": "sax/49-1-1.mp3",
+     "m": 49,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.3,
+      4.8
+     ]
+    },
+    {
+     "f": "sax/49-1-2.mp3",
+     "m": 49,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "sax/49-2-1.mp3",
+     "m": 49,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.0,
+      4.5
+     ]
+    },
+    {
+     "f": "sax/49-2-2.mp3",
+     "m": 49,
+     "l": 1,
+     "c": -1,
+     "lp": [
+      1.15,
+      3.65
+     ]
+    },
+    {
+     "f": "sax/51-1-1.mp3",
+     "m": 51,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.6,
+      4.1
+     ]
+    },
+    {
+     "f": "sax/51-1-2.mp3",
+     "m": 51,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.6,
+      3.1
+     ]
+    },
+    {
+     "f": "sax/51-2-1.mp3",
+     "m": 51,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.45,
+      3.95
+     ]
+    },
+    {
+     "f": "sax/51-2-2.mp3",
+     "m": 51,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.3,
+      4.8
+     ]
+    },
+    {
+     "f": "sax/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "sax/53-1-2.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.15,
+      4.65
+     ]
+    },
+    {
+     "f": "sax/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.2,
+      3.7
+     ]
+    },
+    {
+     "f": "sax/53-2-2.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.6,
+      4.1
+     ]
+    },
+    {
+     "f": "sax/55-1-1.mp3",
+     "m": 55,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.3,
+      4.8
+     ]
+    },
+    {
+     "f": "sax/55-1-2.mp3",
+     "m": 55,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.9,
+      4.4
+     ]
+    },
+    {
+     "f": "sax/55-2-1.mp3",
+     "m": 55,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.25,
+      4.35
+     ]
+    },
+    {
+     "f": "sax/55-2-2.mp3",
+     "m": 55,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.45,
+      4.3
+     ]
+    },
+    {
+     "f": "sax/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.5,
+      3.0
+     ]
+    },
+    {
+     "f": "sax/57-1-2.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.85,
+      4.35
+     ]
+    },
+    {
+     "f": "sax/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.55,
+      4.05
+     ]
+    },
+    {
+     "f": "sax/57-2-2.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.5,
+      4.0
+     ]
+    },
+    {
+     "f": "sax/59-1-1.mp3",
+     "m": 59,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "sax/59-1-2.mp3",
+     "m": 59,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.5,
+      3.0
+     ]
+    },
+    {
+     "f": "sax/59-2-1.mp3",
+     "m": 59,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      0.9,
+      3.4
+     ]
+    },
+    {
+     "f": "sax/59-2-2.mp3",
+     "m": 59,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.0,
+      4.5
+     ]
+    },
+    {
+     "f": "sax/61-1-1.mp3",
+     "m": 61,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.5,
+      3.0
+     ]
+    },
+    {
+     "f": "sax/61-1-2.mp3",
+     "m": 61,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.7,
+      4.2
+     ]
+    },
+    {
+     "f": "sax/61-2-1.mp3",
+     "m": 61,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "sax/61-2-2.mp3",
+     "m": 61,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.05,
+      3.55
+     ]
+    },
+    {
+     "f": "sax/63-1-1.mp3",
+     "m": 63,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.5,
+      3.0
+     ]
+    },
+    {
+     "f": "sax/63-1-2.mp3",
+     "m": 63,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.05,
+      3.55
+     ]
+    },
+    {
+     "f": "sax/63-2-1.mp3",
+     "m": 63,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.2,
+      4.7
+     ]
+    },
+    {
+     "f": "sax/63-2-2.mp3",
+     "m": 63,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.5,
+      4.0
+     ]
+    },
+    {
+     "f": "sax/65-1-1.mp3",
+     "m": 65,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.2,
+      4.7
+     ]
+    },
+    {
+     "f": "sax/65-1-2.mp3",
+     "m": 65,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "sax/65-2-1.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 1,
+     "lp": [
+      1.25,
+      3.75
+     ]
+    },
+    {
+     "f": "sax/65-2-2.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "sax/67-1-1.mp3",
+     "m": 67,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.1,
+      4.6
+     ]
+    },
+    {
+     "f": "sax/67-1-2.mp3",
+     "m": 67,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.6,
+      4.1
+     ]
+    },
+    {
+     "f": "sax/67-2-1.mp3",
+     "m": 67,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.85,
+      4.35
+     ]
+    },
+    {
+     "f": "sax/67-2-2.mp3",
+     "m": 67,
+     "l": 1,
+     "c": -1,
+     "lp": [
+      1.15,
+      3.65
+     ]
+    },
+    {
+     "f": "sax/69-1-1.mp3",
+     "m": 69,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.65,
+      3.15
+     ]
+    },
+    {
+     "f": "sax/69-1-2.mp3",
+     "m": 69,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.5,
+      3.0
+     ]
+    },
+    {
+     "f": "sax/69-2-1.mp3",
+     "m": 69,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.65,
+      4.15
+     ]
+    },
+    {
+     "f": "sax/69-2-2.mp3",
+     "m": 69,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.85,
+      4.35
+     ]
+    },
+    {
+     "f": "sax/71-1-1.mp3",
+     "m": 71,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.2,
+      4.7
+     ]
+    },
+    {
+     "f": "sax/71-1-2.mp3",
+     "m": 71,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "sax/71-2-1.mp3",
+     "m": 71,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.6,
+      4.1
+     ]
+    },
+    {
+     "f": "sax/71-2-2.mp3",
+     "m": 71,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      0.5,
+      3.0
+     ]
+    },
+    {
+     "f": "sax/73-1-1.mp3",
+     "m": 73,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      0.6,
+      3.1
+     ]
+    },
+    {
+     "f": "sax/73-1-2.mp3",
+     "m": 73,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.75,
+      4.25
+     ]
+    },
+    {
+     "f": "sax/73-2-1.mp3",
+     "m": 73,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.35,
+      3.85
+     ]
+    },
+    {
+     "f": "sax/73-2-2.mp3",
+     "m": 73,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      0.5,
+      3.0
+     ]
+    },
+    {
+     "f": "sax/75-1-1.mp3",
+     "m": 75,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.05,
+      4.55
+     ]
+    },
+    {
+     "f": "sax/75-1-2.mp3",
+     "m": 75,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.35,
+      3.85
+     ]
+    },
+    {
+     "f": "sax/75-2-1.mp3",
+     "m": 75,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.65,
+      4.15
+     ]
+    },
+    {
+     "f": "sax/75-2-2.mp3",
+     "m": 75,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      2.0,
+      4.5
+     ]
+    },
+    {
+     "f": "sax/77-1-1.mp3",
+     "m": 77,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.95,
+      4.45
+     ]
+    },
+    {
+     "f": "sax/77-1-2.mp3",
+     "m": 77,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.95,
+      4.45
+     ]
+    },
+    {
+     "f": "sax/77-2-1.mp3",
+     "m": 77,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      0.8,
+      3.3
+     ]
+    },
+    {
+     "f": "sax/77-2-2.mp3",
+     "m": 77,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.75,
+      4.25
+     ]
+    },
+    {
+     "f": "sax/79-1-1.mp3",
+     "m": 79,
+     "l": 0,
+     "c": 1,
+     "lp": [
+      2.45,
+      4.85
+     ]
+    },
+    {
+     "f": "sax/79-1-2.mp3",
+     "m": 79,
+     "l": 0,
+     "c": -1,
+     "lp": [
+      2.25,
+      4.75
+     ]
+    },
+    {
+     "f": "sax/79-2-1.mp3",
+     "m": 79,
+     "l": 1,
+     "c": 0,
+     "lp": [
+      1.15,
+      3.65
+     ]
+    },
+    {
+     "f": "sax/79-2-2.mp3",
+     "m": 79,
+     "l": 1,
+     "c": 2,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    }
+   ]
+  },
+  "glock": {
+   "layers": 3,
+   "rms": 0.11071,
+   "samples": [
+    {
+     "f": "glock/79-1-1.mp3",
+     "m": 79,
+     "l": 0,
+     "c": 8
+    },
+    {
+     "f": "glock/79-2-1.mp3",
+     "m": 79,
+     "l": 1,
+     "c": 8
+    },
+    {
+     "f": "glock/79-3-1.mp3",
+     "m": 79,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "glock/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 12
+    },
+    {
+     "f": "glock/84-2-1.mp3",
+     "m": 84,
+     "l": 1,
+     "c": 12
+    },
+    {
+     "f": "glock/84-3-1.mp3",
+     "m": 84,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "glock/91-1-1.mp3",
+     "m": 91,
+     "l": 0,
+     "c": 12
+    },
+    {
+     "f": "glock/91-2-1.mp3",
+     "m": 91,
+     "l": 1,
+     "c": 12
+    },
+    {
+     "f": "glock/91-3-1.mp3",
+     "m": 91,
+     "l": 2,
+     "c": 12
+    },
+    {
+     "f": "glock/96-1-1.mp3",
+     "m": 96,
+     "l": 0,
+     "c": 16
+    },
+    {
+     "f": "glock/96-2-1.mp3",
+     "m": 96,
+     "l": 1,
+     "c": 15
+    },
+    {
+     "f": "glock/96-3-1.mp3",
+     "m": 96,
+     "l": 2,
+     "c": 15
+    },
+    {
+     "f": "glock/103-1-1.mp3",
+     "m": 103,
+     "l": 0,
+     "c": 16
+    },
+    {
+     "f": "glock/103-2-1.mp3",
+     "m": 103,
+     "l": 1,
+     "c": 16
+    },
+    {
+     "f": "glock/104-3-1.mp3",
+     "m": 104,
+     "l": 2,
+     "c": 16
+    },
+    {
+     "f": "glock/108-1-1.mp3",
+     "m": 108,
+     "l": 0,
+     "c": 24
+    },
+    {
+     "f": "glock/108-2-1.mp3",
+     "m": 108,
+     "l": 1,
+     "c": 24
+    },
+    {
+     "f": "glock/108-3-1.mp3",
+     "m": 108,
+     "l": 2,
+     "c": 24
+    }
+   ]
+  },
+  "vibes": {
+   "layers": 2,
+   "rms": 0.17788,
+   "samples": [
+    {
+     "f": "vibes/53-1-1.mp3",
+     "m": 53,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/53-2-1.mp3",
+     "m": 53,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/57-1-1.mp3",
+     "m": 57,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/57-2-1.mp3",
+     "m": 57,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/60-2-1.mp3",
+     "m": 60,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/64-1-1.mp3",
+     "m": 64,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/64-2-1.mp3",
+     "m": 64,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/67-1-1.mp3",
+     "m": 67,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/67-2-1.mp3",
+     "m": 67,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/71-1-1.mp3",
+     "m": 71,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/71-2-1.mp3",
+     "m": 71,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/74-1-1.mp3",
+     "m": 74,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/74-2-1.mp3",
+     "m": 74,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/77-1-1.mp3",
+     "m": 77,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/77-2-1.mp3",
+     "m": 77,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/81-1-1.mp3",
+     "m": 81,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/81-2-1.mp3",
+     "m": 81,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/84-2-1.mp3",
+     "m": 84,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "vibes/88-1-1.mp3",
+     "m": 88,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "vibes/88-2-1.mp3",
+     "m": 88,
+     "l": 1,
+     "c": 0
+    }
+   ]
+  },
+  "marimba": {
+   "layers": 3,
+   "rms": 0.06978,
+   "samples": [
+    {
+     "f": "marimba/41-1-1.mp3",
+     "m": 41,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "marimba/41-2-1.mp3",
+     "m": 41,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "marimba/41-3-1.mp3",
+     "m": 41,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "marimba/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "marimba/48-2-1.mp3",
+     "m": 48,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "marimba/48-3-1.mp3",
+     "m": 48,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "marimba/55-1-1.mp3",
+     "m": 55,
+     "l": 0,
+     "c": 1
+    },
+    {
+     "f": "marimba/55-2-1.mp3",
+     "m": 55,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "marimba/55-3-1.mp3",
+     "m": 55,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "marimba/59-1-1.mp3",
+     "m": 59,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "marimba/59-2-1.mp3",
+     "m": 59,
+     "l": 1,
+     "c": 2
+    },
+    {
+     "f": "marimba/59-3-1.mp3",
+     "m": 59,
+     "l": 2,
+     "c": 2
+    },
+    {
+     "f": "marimba/65-1-1.mp3",
+     "m": 65,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "marimba/65-2-1.mp3",
+     "m": 65,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "marimba/65-3-1.mp3",
+     "m": 65,
+     "l": 2,
+     "c": -1
+    },
+    {
+     "f": "marimba/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 5
+    },
+    {
+     "f": "marimba/72-2-1.mp3",
+     "m": 72,
+     "l": 1,
+     "c": 5
+    },
+    {
+     "f": "marimba/72-3-1.mp3",
+     "m": 72,
+     "l": 2,
+     "c": 4
+    },
+    {
+     "f": "marimba/79-1-1.mp3",
+     "m": 79,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "marimba/79-2-1.mp3",
+     "m": 79,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "marimba/79-3-1.mp3",
+     "m": 79,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "marimba/83-1-1.mp3",
+     "m": 83,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "marimba/83-2-1.mp3",
+     "m": 83,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "marimba/83-3-1.mp3",
+     "m": 83,
+     "l": 2,
+     "c": 0
+    },
+    {
+     "f": "marimba/89-1-1.mp3",
+     "m": 89,
+     "l": 0,
+     "c": -2
+    },
+    {
+     "f": "marimba/89-2-1.mp3",
+     "m": 89,
+     "l": 1,
+     "c": -2
+    },
+    {
+     "f": "marimba/89-3-1.mp3",
+     "m": 89,
+     "l": 2,
+     "c": -2
+    },
+    {
+     "f": "marimba/96-1-1.mp3",
+     "m": 96,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "marimba/96-2-1.mp3",
+     "m": 96,
+     "l": 1,
+     "c": 0
+    },
+    {
+     "f": "marimba/96-3-1.mp3",
+     "m": 96,
+     "l": 2,
+     "c": 0
+    }
+   ]
+  },
+  "kalimba": {
+   "layers": 1,
+   "rms": 0.063,
+   "samples": [
+    {
+     "f": "kalimba/59-1-1.mp3",
+     "m": 59,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "kalimba/61-1-1.mp3",
+     "m": 61,
+     "l": 0,
+     "c": 20
+    },
+    {
+     "f": "kalimba/63-1-1.mp3",
+     "m": 63,
+     "l": 0,
+     "c": -3
+    },
+    {
+     "f": "kalimba/66-1-1.mp3",
+     "m": 66,
+     "l": 0,
+     "c": 7
+    },
+    {
+     "f": "kalimba/68-1-1.mp3",
+     "m": 68,
+     "l": 0,
+     "c": 42
+    },
+    {
+     "f": "kalimba/71-1-1.mp3",
+     "m": 71,
+     "l": 0,
+     "c": 17
+    },
+    {
+     "f": "kalimba/73-1-1.mp3",
+     "m": 73,
+     "l": 0,
+     "c": 20
+    },
+    {
+     "f": "kalimba/75-1-1.mp3",
+     "m": 75,
+     "l": 0,
+     "c": 27
+    },
+    {
+     "f": "kalimba/78-1-1.mp3",
+     "m": 78,
+     "l": 0,
+     "c": 36
+    },
+    {
+     "f": "kalimba/81-1-1.mp3",
+     "m": 81,
+     "l": 0,
+     "c": -37
+    },
+    {
+     "f": "kalimba/83-1-1.mp3",
+     "m": 83,
+     "l": 0,
+     "c": 19
+    }
+   ]
+  },
+  "harmonica": {
+   "layers": 1,
+   "rms": 0.18217,
+   "samples": [
+    {
+     "f": "harmonica/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -1,
+     "lp": [
+      2.1,
+      3.85
+     ]
+    },
+    {
+     "f": "harmonica/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": -5,
+     "lp": [
+      2.6,
+      4.65
+     ]
+    },
+    {
+     "f": "harmonica/55-1-1.mp3",
+     "m": 55,
+     "l": 0,
+     "c": 3,
+     "lp": [
+      2.5,
+      4.65
+     ]
+    },
+    {
+     "f": "harmonica/60-1-1.mp3",
+     "m": 60,
+     "l": 0,
+     "c": 2,
+     "lp": [
+      2.35,
+      4.5
+     ]
+    },
+    {
+     "f": "harmonica/64-1-1.mp3",
+     "m": 64,
+     "l": 0,
+     "c": -3,
+     "lp": [
+      2.45,
+      4.85
+     ]
+    },
+    {
+     "f": "harmonica/67-1-1.mp3",
+     "m": 67,
+     "l": 0,
+     "c": 1,
+     "lp": [
+      2.35,
+      4.85
+     ]
+    },
+    {
+     "f": "harmonica/72-1-1.mp3",
+     "m": 72,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.15,
+      4.55
+     ]
+    },
+    {
+     "f": "harmonica/76-1-1.mp3",
+     "m": 76,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.7,
+      4.85
+     ]
+    },
+    {
+     "f": "harmonica/79-1-1.mp3",
+     "m": 79,
+     "l": 0,
+     "c": 1,
+     "lp": [
+      0.55,
+      3.05
+     ]
+    },
+    {
+     "f": "harmonica/84-1-1.mp3",
+     "m": 84,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.0,
+      4.45
+     ]
+    },
+    {
+     "f": "harmonica/88-1-1.mp3",
+     "m": 88,
+     "l": 0,
+     "c": 1,
+     "lp": [
+      2.7,
+      4.85
+     ]
+    },
+    {
+     "f": "harmonica/91-1-1.mp3",
+     "m": 91,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.05,
+      4.55
+     ]
+    },
+    {
+     "f": "harmonica/96-1-1.mp3",
+     "m": 96,
+     "l": 0,
+     "c": 1,
+     "lp": [
+      1.2,
+      3.7
+     ]
+    }
+   ]
+  },
+  "aah": {
+   "layers": 1,
+   "rms": 0.21748,
+   "samples": [
+    {
+     "f": "aah/36-1-1.mp3",
+     "m": 36,
+     "l": 0,
+     "c": 41,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "aah/38-1-1.mp3",
+     "m": 38,
+     "l": 0,
+     "c": 2,
+     "lp": [
+      2.6,
+      5.1
+     ]
+    },
+    {
+     "f": "aah/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": -10,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "aah/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": -11,
+     "lp": [
+      0.7,
+      3.2
+     ]
+    },
+    {
+     "f": "aah/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 25,
+     "lp": [
+      0.8,
+      3.3
+     ]
+    },
+    {
+     "f": "aah/46-1-1.mp3",
+     "m": 46,
+     "l": 0,
+     "c": -37,
+     "lp": [
+      1.3,
+      3.8
+     ]
+    },
+    {
+     "f": "aah/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": -11,
+     "lp": [
+      2.5,
+      5.0
+     ]
+    },
+    {
+     "f": "aah/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      2.75,
+      5.25
+     ]
+    },
+    {
+     "f": "aah/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      3.35,
+      5.85
+     ]
+    },
+    {
+     "f": "aah/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": 0,
+     "lp": [
+      1.05,
+      3.55
+     ]
+    },
+    {
+     "f": "aah/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": -21,
+     "lp": [
+      0.7,
+      3.2
+     ]
+    },
+    {
+     "f": "aah/58-1-1.mp3",
+     "m": 58,
+     "l": 0,
+     "c": -44,
+     "lp": [
+      2.7,
+      5.2
+     ]
+    }
+   ]
+  },
+  "aah-short": {
+   "layers": 1,
+   "rms": 0.14227,
+   "samples": [
+    {
+     "f": "aah-short/36-1-1.mp3",
+     "m": 36,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/36-1-2.mp3",
+     "m": 36,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/38-1-1.mp3",
+     "m": 38,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/38-1-2.mp3",
+     "m": 38,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/40-1-1.mp3",
+     "m": 40,
+     "l": 0,
+     "c": -9
+    },
+    {
+     "f": "aah-short/40-1-2.mp3",
+     "m": 40,
+     "l": 0,
+     "c": -37
+    },
+    {
+     "f": "aah-short/42-1-1.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/42-1-2.mp3",
+     "m": 42,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/44-1-1.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 21
+    },
+    {
+     "f": "aah-short/44-1-2.mp3",
+     "m": 44,
+     "l": 0,
+     "c": 34
+    },
+    {
+     "f": "aah-short/46-1-1.mp3",
+     "m": 46,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/46-1-2.mp3",
+     "m": 46,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/48-1-1.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/48-1-2.mp3",
+     "m": 48,
+     "l": 0,
+     "c": 3
+    },
+    {
+     "f": "aah-short/50-1-1.mp3",
+     "m": 50,
+     "l": 0,
+     "c": 24
+    },
+    {
+     "f": "aah-short/50-1-2.mp3",
+     "m": 50,
+     "l": 0,
+     "c": -8
+    },
+    {
+     "f": "aah-short/52-1-1.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 19
+    },
+    {
+     "f": "aah-short/52-1-2.mp3",
+     "m": 52,
+     "l": 0,
+     "c": 29
+    },
+    {
+     "f": "aah-short/54-1-1.mp3",
+     "m": 54,
+     "l": 0,
+     "c": -22
+    },
+    {
+     "f": "aah-short/54-1-2.mp3",
+     "m": 54,
+     "l": 0,
+     "c": -22
+    },
+    {
+     "f": "aah-short/56-1-1.mp3",
+     "m": 56,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/56-1-2.mp3",
+     "m": 56,
+     "l": 0,
+     "c": -18
+    },
+    {
+     "f": "aah-short/58-1-1.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 0
+    },
+    {
+     "f": "aah-short/58-1-2.mp3",
+     "m": 58,
+     "l": 0,
+     "c": 0
+    }
+   ]
+  }
+ }
+}

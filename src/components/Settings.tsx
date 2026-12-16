@@ -10,7 +10,15 @@ import { Icon } from './Icon';
 
 const VOICE_CHOICES: VoiceId[] = ['piano', 'epiano', 'bells', 'organ', 'pluck'];
 
-export function Settings({ onBack, onSetup }: { onBack: () => void; onSetup: () => void }) {
+export function Settings({
+  onBack,
+  onSetup,
+  onSoundCheck,
+}: {
+  onBack: () => void;
+  onSetup: () => void;
+  onSoundCheck: () => void;
+}) {
   const { settings, sound, midi, mic, theme, setTheme } = useApp();
 
   const midiText =
@@ -172,6 +180,12 @@ export function Settings({ onBack, onSetup }: { onBack: () => void; onSetup: () 
           strings from VSCO 2 by Versilian Studios (all free to use, CC0).
         </p>
         <p className="muted credit">
+          New jam band (sound check): Wurlitzer electric piano by Greg Sullivan (CC-BY 3.0); percussion, upright piano,
+          mallets and harmonica from VCSL, strings and brass from VSCO 2, by Versilian Studios; guitars, basses, brushes
+          and saxophone by Karoryfer Samples; body percussion and sung voices from the SFZ Instruments project (all
+          CC0).
+        </p>
+        <p className="muted credit">
           Jam background places: recordings from freesound.org by felix.blume, domasmo, huubjeroen, Noted451, Duophonic,
           Breviceps, nervousneal, misjoc, jessepash, benfree and FoolBoyMedia (all CC0).
         </p>
@@ -181,6 +195,12 @@ export function Settings({ onBack, onSetup }: { onBack: () => void; onSetup: () 
         <h2>
           <Icon name="user" size={22} /> For grown-ups
         </h2>
+        <p>
+          <button className="btn small ghost" onClick={onSoundCheck}>
+            <Icon name="sound" size={16} /> Band sound check
+          </button>{' '}
+          <span className="muted">Listen to the new jam band instruments and mark the ones to keep.</span>
+        </p>
         <label className="chk">
           <input type="checkbox" checked={settings.fun} onChange={(e) => settings.setFun(e.target.checked)} />
           Fun mode: slang, jokes and streak shout-outs (turn off for plain wording)
