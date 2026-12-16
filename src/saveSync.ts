@@ -55,8 +55,23 @@ function push(): void {
   }
 }
 
+/** The save server only exists when PianoPath runs on this computer (or the home network). */
+function localHost(): boolean {
+  if (typeof location === 'undefined') return false;
+  const h = location.hostname;
+  return (
+    h === 'localhost' ||
+    h === '127.0.0.1' ||
+    h === '[::1]' ||
+    h.endsWith('.local') ||
+    /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(h)
+  );
+}
+
 /** Call before the app renders. Restores from the save file if it is newer. */
 export async function restoreFromFile(): Promise<void> {
+  // On a website (GitHub Pages) there's no save server: don't even ask.
+  if (!localHost()) return;
   try {
     const res = await fetch(URL, { cache: 'no-store' });
     // Only PianoPath's own save server (the dev or preview server on this computer) says it's there;
