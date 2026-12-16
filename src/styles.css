@@ -3030,3 +3030,35 @@ input.text:focus {
   background: var(--card);
   color: var(--ink);
 }
+
+/* ------------------------------------------------------------ band follow test */
+
+.ft-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.jam-chord.ft-tentative .now {
+  opacity: 0.55;
+}
+
+/* In the settings panel the speed control sits in the flow, on the page colours. */
+.jam-tempo.ft-tempo {
+  position: static;
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.jam-tempo.ft-tempo button {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.jam-tempo.ft-tempo .bpm {
+  color: var(--muted);
+}
+
+.jam-tempo.ft-tempo .bpm strong {
+  color: var(--ink);
+}
