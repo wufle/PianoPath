@@ -17,6 +17,8 @@ function saveFile(): Plugin {
 
   const handler: Connect.NextHandleFunction = (req, res, next) => {
     if (req.url !== '/api/save') return next();
+    // Lets the app tell this save server apart from any other site's "not found" page.
+    res.setHeader('X-PianoPath-Save', '1');
     if (req.method === 'GET') {
       if (!fs.existsSync(file)) {
         res.statusCode = 404;

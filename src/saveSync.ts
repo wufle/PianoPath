@@ -59,6 +59,9 @@ function push(): void {
 export async function restoreFromFile(): Promise<void> {
   try {
     const res = await fetch(URL, { cache: 'no-store' });
+    // Only PianoPath's own save server (the dev or preview server on this computer) says it's there;
+    // anywhere else (a website such as GitHub Pages) nothing is ever sent.
+    if (res.headers.get('X-PianoPath-Save') !== '1') return;
     if (res.status === 404) {
       available = true;
       push(); // first run: save what this browser already has
