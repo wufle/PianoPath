@@ -559,3 +559,41 @@ export const PERC_KINDS = [
   'whistle',
   'slapstick',
 ] as const;
+
+/**
+ * How loud each drum sits in a kit (RMS of its loudest hits, after the gain).
+ * Taken from the studio kit as the old jam balanced it; every kit is brought to
+ * the same balance, so a kit recorded with close mics (hot cymbals) doesn't
+ * drown its snare.
+ */
+export const DRUM_LEVEL: Record<string, number> = {
+  kick: 0.304,
+  snare: 0.107,
+  rimshot: 0.078,
+  cross: 0.072,
+  hat: 0.018,
+  open: 0.028,
+  pedal: 0.051,
+  ride: 0.031,
+  bell: 0.038,
+  crash: 0.085,
+  tomHi: 0.171,
+  tomLo: 0.223,
+  stir: 0.054,
+};
+
+/**
+ * Changes to that balance for one kit. Brushes hit the snare much more softly
+ * than sticks, so the cymbals stay a little louder next to it than in the
+ * studio kit; the crash, foot hi-hat and toms stay gentle.
+ */
+export const KIT_TRIM: Record<string, Record<string, number>> = {
+  brush: { hat: 1.6, open: 1.5, ride: 1.4, crash: 0.55, pedal: 0.8, tomHi: 0.6, tomLo: 0.6 },
+  // The lo-fi mic hears the hi-hats loudly: keep them as the old jam had them.
+  lofi: { snare: 1.4, cross: 1.25, hat: 4, open: 3 },
+};
+
+/** Gain for a drum recording whose loudest hits measure `rms`. */
+export function drumGain(kit: string, kind: string, rms: number): number {
+  return ((DRUM_LEVEL[kind] ?? 0.07) / Math.max(0.005, rms)) * (KIT_TRIM[kit]?.[kind] ?? 1);
+}

@@ -11,6 +11,7 @@
 import { synth } from '../synth';
 import { VOICES } from '../voices';
 import {
+  drumGain,
   getInstrument,
   PARTS,
   sectionVoice,
@@ -49,23 +50,6 @@ const DUCK_LEVEL = 0.63;
 /** The whole band, below the player's piano. */
 export const BAND_LEVEL = 0.5;
 
-/** Each drum's level relative to the kick (recordings are normalised per drum). */
-const DRUM_TRIM: Record<string, number> = {
-  kick: 1,
-  snare: 0.85,
-  rimshot: 0.62,
-  cross: 0.8,
-  clap: 0.8,
-  hat: 0.42,
-  open: 0.4,
-  pedal: 0.5,
-  ride: 0.75,
-  bell: 0.45,
-  crash: 0.5,
-  tomHi: 0.7,
-  tomLo: 0.75,
-  stir: 0.5,
-};
 /** Percussion sits around this loudness, then a trim per instrument. */
 const PERC_TARGET = 0.06;
 const PERC_TRIM: Record<string, number> = { whistle: 0.6, sleighbells: 0.8, triangle: 0.8, shaker: 0.8, shakerUp: 0.7 };
@@ -331,7 +315,7 @@ export class JamSound {
     const src = this.ctx.createBufferSource();
     src.buffer = hit.buffer;
     const g = this.ctx.createGain();
-    g.gain.value = hit.gain * (DRUM_TRIM[kind] ?? 0.7);
+    g.gain.value = hit.gain * drumGain(kit, kind, this.samples.kind(kit, kind)!.rms);
     let node: AudioNode = src.connect(g);
     if (s.machine) {
       // Drum-machine styles: thinner, brighter cymbals.
