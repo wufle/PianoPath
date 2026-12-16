@@ -13,7 +13,6 @@ import { FreePlay } from './components/FreePlay';
 import { Home } from './components/Home';
 import { Jam } from './components/Jam';
 import { SoundCheck } from './components/SoundCheck';
-import { BandTest } from './components/BandTest';
 import { Icon } from './components/Icon';
 import { ImportSong } from './components/ImportSong';
 import { PlayAlong } from './components/PlayAlong';
@@ -41,7 +40,6 @@ type Screen =
   | { name: 'free' }
   | { name: 'jam' }
   | { name: 'soundcheck' }
-  | { name: 'bandtest' }
   | { name: 'lesson'; id: string }
   | { name: 'import' }
   | { name: 'setup' }
@@ -212,13 +210,10 @@ export function App() {
         onBack={goHome}
         onSetup={() => setScreen({ name: 'setup' })}
         onSoundCheck={() => setScreen({ name: 'soundcheck' })}
-        onBandTest={() => setScreen({ name: 'bandtest' })}
       />
     );
   } else if (screen.name === 'soundcheck') {
     content = <SoundCheck onBack={() => setScreen({ name: 'settings' })} />;
-  } else if (screen.name === 'bandtest') {
-    content = <BandTest onBack={() => setScreen({ name: 'settings' })} />;
   } else if (screen.name === 'free') {
     content = <FreePlay onBack={goHome} />;
   } else if (screen.name === 'jam') {

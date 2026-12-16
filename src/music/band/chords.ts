@@ -144,3 +144,10 @@ export function recognizeChord(midis: readonly number[], key: Key | null): Chord
   // A bare fifth doesn't say major or minor: let the key decide.
   return best.quality === '5' ? diatonicChord(best.root, key) : best;
 }
+
+/** Notes that always sound good in a key: its five-note (pentatonic) scale, plus the blue note in the blues. */
+export function safeNotes(key: Key, blues: boolean): number[] {
+  const steps = key.minor ? [0, 3, 5, 7, 10] : [0, 2, 4, 7, 9];
+  if (blues) steps.push(key.minor ? 6 : 3);
+  return steps.map((s) => pc(key.tonic + s));
+}

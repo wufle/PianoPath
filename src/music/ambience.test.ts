@@ -11,7 +11,7 @@ import {
   wavePlan,
   whoopPlan,
 } from './ambience';
-import { seeded } from './arranger';
+import { seeded } from './band/arranger';
 
 describe('venues', () => {
   it('have unique ids and can be looked up', () => {

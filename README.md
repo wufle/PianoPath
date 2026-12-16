@@ -24,7 +24,7 @@ A free, play-along piano course for complete beginners. Notes fall towards the k
 - **Stars and unlocking**: 1–3 stars per lesson; the next lesson opens once you have a star. Day streaks.
 - **Players**: a profile for each learner, with their own stars. Saved in the browser and copied to `saves/pianopath.json` on this computer (daily backups in `saves/backups`), so progress survives cleared browser data or a different browser.
 - **Free play**: just play, with each note shown as a coloured bubble.
-- **Jam with the band**: pick a style (pop, rock, blues, funk, reggae, hip-hop, dance, jazz, country, ballad) and a band (drums, bass, guitar, keys, strings), then just play. The band listens, works out the key, and joins in with recorded instruments. It plays gentler or bigger with you, has verses, choruses and fills, and finishes on a last chord when you press Stop. Or lead it: low notes with the left hand pick the chord. Keys that always sound good glow green.
+- **Jam with the band**: just play, and a band follows you. It listens to your notes and finds chords that fit (or follows chords from your left hand straight away), plays bigger or gentler with you, leaves room while you play and answers back when you stop. Ten styles (pop, rock, blues, funk, reggae, hip-hop, dance, jazz, country, ballad) and nine band members (drums, percussion, bass, guitar, keys, strings, horns, bells, singers), each with its own instrument and way of playing; or let the band pick the chords and watch the chord strip. Recorded instruments, a drum-stick count-in, background places with a crowd, recording, and a proper last chord when you press Stop. Keys that always sound good glow green.
 
 ## Ways to play
 
@@ -81,18 +81,12 @@ See the top of `scripts/make_voice.py` for the model files. `npm test` fails if 
 ## Credits
 
 - Grand piano sound: [Salamander Grand Piano](https://archive.org/details/SalamanderGrandPianoV3) by Alexander Holm, licensed [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/). MP3 versions from the Tone.js project, in `public/samples/piano/`.
-- Jam band recordings, in `public/samples/band/` (built by `scripts/make_band_samples.py`, which downloads, trims and mixes them):
-  - Rhodes: [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) by Jeff Learman, licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-  - Drums and shaker: [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples (CC0).
-  - Bass guitar: [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass); electric guitar: [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar); acoustic and archtop guitar: [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar), all by Karoryfer Samples (CC0).
-  - Double bass: [D. Smolken's double bass](https://github.com/sfzinstruments/dsmolken.double-bass) (CC0).
-  - Strings: [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (CC0).
-- New jam band recordings (being built; try them in Settings, Band sound check), in `public/samples/jam/` (built by `scripts/make_jam_samples.py`, which downloads, trims, loops, tunes and levels them):
-  - Electric piano: [Wurlitzer EP200](https://github.com/sfzinstruments/GregSullivan.E-Pianos) by Greg Sullivan, licensed [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/); Rhodes: jRhodes3d by Jeff Learman (CC-BY 4.0, above).
-  - Drums: Virtuosity Drums (above); [body percussion](https://github.com/sfzinstruments/body_percussion) (claps, snaps, stomps) (CC0).
+- Jam band recordings, in `public/samples/jam/` (built by `scripts/make_jam_samples.py`, which downloads only what it needs, then trims, loops, tunes and levels them):
+  - Rhodes: [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) by Jeff Learman, licensed [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/); Wurlitzer: [E-Pianos](https://github.com/sfzinstruments/GregSullivan.E-Pianos) by Greg Sullivan, licensed [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+  - Drums: [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) by Versilian Studios and Karoryfer Samples; claps, snaps and stomps: [body percussion](https://github.com/sfzinstruments/body_percussion) (CC0).
   - Percussion, honky-tonk piano, glockenspiel, vibraphone, marimba and harmonica: [VCSL](https://github.com/sgossner/VCSL) by Versilian Studios (CC0).
   - Strings, trumpet and trombone: [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios (CC0).
-  - Guitars: [Black and Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) and Shinyguitar; basses: Growlybass and [Black and Blue Basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses), all by Karoryfer Samples; double bass by D. Smolken (all CC0).
+  - Guitars: [Black and Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) and [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar); basses: [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass) and [Black and Blue Basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses), all by Karoryfer Samples; double bass: [D. Smolken's double bass](https://github.com/sfzinstruments/dsmolken.double-bass) (all CC0).
   - Singers: the [legato vocal tutorial](https://github.com/sfzinstruments/legato_vocal_tutorial) recordings (CC0).
 - Jam background places and crowd reactions, in `public/samples/ambience/` (built by `scripts/make_ambience.py`, which checks each is CC0, downloads, loops and levels them), all from [Freesound](https://freesound.org) and [CC0](https://creativecommons.org/publicdomain/zero/1.0/):
   - Restaurant: [Restaurant Atmosphere (crowded)](https://freesound.org/s/422097/) by felix.blume; pub: [Pub in Cambridge](https://freesound.org/s/376456/) by domasmo; stadium: [crowd at a Feyenoord game](https://freesound.org/s/39733/) by huubjeroen; beach: [Ocean Waves](https://freesound.org/s/531015/) by Noted451; campfire: [campfire in a forest at night](https://freesound.org/s/248303/) by Duophonic.

@@ -146,6 +146,27 @@ const PATHS = {
       <path d="M19 5v4h-4" />
     </>
   ),
+  trumpet: (
+    <>
+      <path d="M3 10.5v3M3 12h11" />
+      <path d="M14 9.5l6.5-3v11l-6.5-3z" />
+      <path d="M6.5 12v-2.5M9 12v-2.5M11.5 12v-2.5" />
+      <path d="M5 12v2.5a2 2 0 0 0 2 2h5a2 2 0 0 0 2-2V12" />
+    </>
+  ),
+  shaker: (
+    <>
+      <ellipse cx="9" cy="9" rx="5" ry="5.5" transform="rotate(-40 9 9)" />
+      <path d="M12.6 12.6l6.9 6.9" />
+      <path d="M7.5 7.5h.01M10 9.5h.01M8 10.5h.01" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" />
+      <path d="M10 20.5a2 2 0 0 0 4 0" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof PATHS;

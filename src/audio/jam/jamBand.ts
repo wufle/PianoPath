@@ -10,9 +10,10 @@
  */
 import { markAppSounding } from '../../input/bus';
 import { Arranger, EnergyMeter, type BandNote, type BarPlan, type Energy } from '../../music/band/arranger';
-import { chordName, keyName, parseRoman, type Chord } from '../../music/band/chords';
+import { chordName, chordPcs, keyName, parseRoman, type Chord, type Key } from '../../music/band/chords';
 import { Harmonizer, SLOT_BEATS, type Decision, type Mode } from '../../music/band/harmonizer';
 import { PARTS, getStyle, isPlayStyle, isStyle, type Part, type Style, type StyleId } from '../../music/band/styles';
+import { MAX_TEMPO, MIN_TEMPO } from '../../music/band/tempo';
 import { synth } from '../synth';
 import { getInstrument, isInstrumentId } from './instruments';
 import { BAND_LEVEL, JamSound, type Stop } from './sound';
@@ -42,8 +43,7 @@ export interface BandSettings {
   parts: Record<Part, PartSetting>;
 }
 
-export const MIN_TEMPO = 50;
-export const MAX_TEMPO = 180;
+export { MAX_TEMPO, MIN_TEMPO };
 
 const part = (on: boolean, volume = 0.8): PartSetting => ({ on, volume, play: 'band', sound: 'style' });
 
@@ -144,6 +144,16 @@ export interface BandSnapshot {
   ending: boolean;
   /** The last few chords, oldest first. */
   history: string[];
+  /** The next few chords, when the band picks them. */
+  upcoming: string[];
+  keyInfo: Key | null;
+  /** Pitch classes of the chord now (for lighting up keys). */
+  tones: number[];
+}
+
+/** Loudness of the player's piano in the jam, from their "You" slider (0–1): turned up to sit on top of the band. */
+export function liveGainFor(me = 0.8): number {
+  return 2.5 * me * me;
 }
 
 const IDLE: BandSnapshot = {
@@ -160,6 +170,9 @@ const IDLE: BandSnapshot = {
   hits: [],
   ending: false,
   history: [],
+  upcoming: [],
+  keyInfo: null,
+  tones: [],
 };
 
 const LOOKAHEAD = 0.12;
@@ -471,9 +484,31 @@ export class JamBand {
       hits: [...new Set(events.map((e) => e.part))],
       ending: false,
       history: this.history,
+      upcoming: this.upcoming(step),
+      keyInfo: h.key,
+      tones: cur.chord ? chordPcs(cur.chord) : [],
       time: at,
     });
   }
+
+  /** The next few chord changes when the band picks the chords (once per half bar, so it's cheap). */
+  private upcoming(step: number): string[] {
+    const h = this.harmonizer;
+    if (this.settings.mode !== 'band') return [];
+    const slot = Math.floor(step / (SLOT_BEATS * 4));
+    if (this.upcomingAt?.slot === slot) return this.upcomingAt.list;
+    const out: string[] = [];
+    let last = h.current.chord ? chordName(h.current.chord, h.key) : '';
+    for (let s = slot + 1; s < slot + 16 && out.length < 3; s++) {
+      const c = h.patternChord(s);
+      const name = c ? chordName(c, h.key) : '';
+      if (name && name !== last) out.push(name);
+      last = name;
+    }
+    this.upcomingAt = { slot, list: out };
+    return out;
+  }
+  private upcomingAt: { slot: number; list: string[] } | null = null;
 
   /** The last chord: home (the key's first chord), or the chord playing if the key isn't known. */
   private bookEnding(at: number): void {
@@ -487,6 +522,8 @@ export class JamBand {
       ...IDLE,
       playing: true,
       key: h.key ? keyName(h.key) : '',
+      keyInfo: h.key,
+      tones: chord ? chordPcs(chord) : [],
       chord: chord ? chordName(chord, h.key) : '',
       energy: this.energy,
       ending: true,
@@ -526,4 +563,24 @@ export class JamBand {
     for (const v of this.voices.get(p) ?? []) v.stop(at);
     this.voices.set(p, []);
   }
+}
+
+// ---------------------------------------------------------------- the jam screen's settings
+
+/** Everything the jam screen remembers for a player: the band, plus their own piano and the place. */
+export interface JamSettings extends BandSettings {
+  /** Loudness of the player's own piano, 0–1. */
+  me: number;
+  /** Background place (venue id from music/ambience.ts), or null for none. */
+  venue: string | null;
+  /** Loudness of the background, 0–1. */
+  venueVolume: number;
+}
+
+export const DEFAULT_JAM: JamSettings = { ...DEFAULT_BAND, me: 0.8, venue: null, venueVolume: 0.5 };
+
+export function isJamSettings(v: unknown, isVenue: (x: unknown) => boolean): v is JamSettings {
+  if (!isBandSettings(v)) return false;
+  const s = v as JamSettings;
+  return isUnit(s.me) && isUnit(s.venueVolume) && (s.venue === null || isVenue(s.venue));
 }

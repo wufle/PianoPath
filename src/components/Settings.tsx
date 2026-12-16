@@ -14,12 +14,10 @@ export function Settings({
   onBack,
   onSetup,
   onSoundCheck,
-  onBandTest,
 }: {
   onBack: () => void;
   onSetup: () => void;
   onSoundCheck: () => void;
-  onBandTest: () => void;
 }) {
   const { settings, sound, midi, mic, theme, setTheme } = useApp();
 
@@ -177,14 +175,10 @@ export function Settings({
         </div>
         <p className="muted credit">Grand piano recordings: Salamander Grand Piano by Alexander Holm (CC-BY 3.0).</p>
         <p className="muted credit">
-          Jam band recordings: Rhodes from jRhodes3d by Jeff Learman (CC-BY 4.0); drums from Virtuosity Drums by
-          Versilian Studios and Karoryfer Samples; bass, guitars and double bass by Karoryfer Samples and D. Smolken;
-          strings from VSCO 2 by Versilian Studios (all free to use, CC0).
-        </p>
-        <p className="muted credit">
-          New jam band (sound check): Wurlitzer electric piano by Greg Sullivan (CC-BY 3.0); percussion, honky-tonk
-          piano, mallets and harmonica from VCSL, strings and brass from VSCO 2, by Versilian Studios; guitars and
-          basses by Karoryfer Samples; body percussion and sung voices from the SFZ Instruments project (all CC0).
+          Jam band recordings: Rhodes from jRhodes3d by Jeff Learman (CC-BY 4.0); Wurlitzer by Greg Sullivan (CC-BY
+          3.0); drums from Virtuosity Drums, percussion, honky-tonk piano, mallets and harmonica from VCSL, strings and
+          brass from VSCO 2, by Versilian Studios and Karoryfer Samples; guitars and basses by Karoryfer Samples and D.
+          Smolken; claps and sung voices from the SFZ Instruments project (all free to use, CC0).
         </p>
         <p className="muted credit">
           Jam background places: recordings from freesound.org by felix.blume, domasmo, huubjeroen, Noted451, Duophonic,
@@ -200,13 +194,7 @@ export function Settings({
           <button className="btn small ghost" onClick={onSoundCheck}>
             <Icon name="sound" size={16} /> Band sound check
           </button>{' '}
-          <span className="muted">Listen to the new jam band instruments and mark the ones to keep.</span>
-        </p>
-        <p>
-          <button className="btn small ghost" onClick={onBandTest}>
-            <Icon name="ear" size={16} /> Band test
-          </button>{' '}
-          <span className="muted">Try the new band: every style and band member, following whatever you play.</span>
+          <span className="muted">Hear each jam band instrument on its own, and mark the ones to keep.</span>
         </p>
         <label className="chk">
           <input type="checkbox" checked={settings.fun} onChange={(e) => settings.setFun(e.target.checked)} />

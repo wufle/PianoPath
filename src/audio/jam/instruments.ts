@@ -26,7 +26,7 @@ export const PART_NAMES: Record<Part, string> = {
   keys: 'Keys',
   strings: 'Strings',
   horns: 'Horns',
-  sparkle: 'Sparkle',
+  sparkle: 'Bells',
   singers: 'Singers',
 };
 

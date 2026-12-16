@@ -32,7 +32,7 @@ import {
   type Venue,
   type VenueId,
 } from '../music/ambience';
-import { seeded } from '../music/arranger';
+import { seeded } from '../music/band/arranger';
 import { synth } from './synth';
 
 const BED_RATE = 22050;
