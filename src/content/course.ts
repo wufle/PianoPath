@@ -11,8 +11,12 @@ export interface Card {
   keys?: { low: number; high: number; highlight: number[]; labels?: boolean };
   /** Show the finger-number hands picture. */
   hands?: boolean;
-  /** Notes drawn on a staff (MIDI), with optional lengths in beats. */
-  staff?: { notes: number[]; durs?: number[] };
+  /**
+   * Notes drawn on a staff (MIDI, or null for a rest), with optional lengths in
+   * beats. `flats` writes black keys as flats; `time` adds a time signature
+   * (beats per bar, over 4) and bar lines.
+   */
+  staff?: { notes: (number | null)[]; durs?: number[]; flats?: boolean; time?: number };
 }
 
 export interface FindPrompt {
@@ -36,7 +40,7 @@ export type Step =
   | { kind: 'cards'; cards: Card[] }
   | { kind: 'find'; prompts: FindPrompt[] }
   | { kind: 'play'; song: string; practice?: Practice; intro?: string; names?: boolean }
-  | { kind: 'rhythm'; game: 'beat' | 'copy'; patterns: string[]; bpm: number }
+  | { kind: 'rhythm'; game: 'beat' | 'copy'; patterns: string[]; bpm: number; beatsPerBar?: number }
   | { kind: 'ear'; game: 'higher' | 'copy'; rounds: number; pool: number[]; length?: number; minGap?: number };
 
 export interface Lesson {
@@ -1157,6 +1161,392 @@ export const COURSE: Unit[] = [
             song: 'four-chord-jam',
             practice: 'R',
             intro: 'C, G, A minor, F. Turn on the Pop beat and jam!',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rhythms',
+    title: 'New Rhythms',
+    blurb: 'Count to three like a waltz, hold dotted notes, and listen to the quiet bits.',
+    lessons: [
+      {
+        id: 'three-beats',
+        title: 'Three Beats in a Bar',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'Some music counts to three',
+                text: 'Most songs so far counted 1, 2, 3, 4. A waltz counts 1, 2, 3, 1, 2, 3. The first beat is the strongest: ONE, two, three!',
+                staff: { notes: [60, 64, 67, 60, 64, 67], time: 3 },
+              },
+              {
+                title: 'The numbers at the start',
+                text: 'The two numbers at the start of the music are called the time signature. The top number tells you how many beats are in each bar. A 3 means count to three.',
+                staff: { notes: [67, 65, 64, 62, 64, 60], time: 3 },
+              },
+              {
+                title: 'A note with a dot',
+                text: 'A hollow note with a stick lasts two beats. Put a dot after it and it lasts three beats. That fills a whole bar of a waltz! Say “too-oo-oo”.',
+                staff: { notes: [64, 64], durs: [3, 3], time: 3 },
+              },
+            ],
+          },
+          {
+            kind: 'rhythm',
+            game: 'copy',
+            patterns: ['q q q | h q', 'h q | h.', 'q q q | q h', 'h. | q q q'],
+            bpm: 92,
+            beatsPerBar: 3,
+          },
+        ],
+      },
+      {
+        id: 'merry-go-round',
+        title: 'Merry-Go-Round',
+        emoji: '',
+        steps: [
+          {
+            kind: 'play',
+            song: 'merry-go-round',
+            intro: 'A waltz! Count 1, 2, 3 and lean on beat one. Your left hand plays one long note in every bar.',
+          },
+        ],
+      },
+      {
+        id: 'dotted-notes',
+        title: 'Dotted Notes',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'A dot adds half',
+                text: 'A dot after a note makes it longer by half. A two-beat note with a dot lasts three beats.',
+                staff: { notes: [64, 64], durs: [2, 3] },
+              },
+              {
+                title: 'Long, short',
+                text: 'A one-beat note with a dot lasts one and a half beats. A quick note comes after it to finish the beat. Say “ta-i ti”: long, short!',
+                staff: { notes: [64, 64, 62, 60], durs: [1.5, 0.5, 1, 1] },
+              },
+              {
+                title: 'You know one already',
+                text: 'Ode to Joy has a dotted note near the end of each line: E, D, D. Long, short, long.',
+                staff: { notes: [64, 62, 62], durs: [1.5, 0.5, 2] },
+              },
+            ],
+          },
+          { kind: 'rhythm', game: 'copy', patterns: ['q. e q q', 'q q q. e', 'q. e h', 'q. e q. e'], bpm: 80 },
+        ],
+      },
+      {
+        id: 'marching-band',
+        title: 'Marching Band',
+        emoji: '',
+        steps: [
+          {
+            kind: 'play',
+            song: 'marching-band',
+            intro: 'Long, short, long, short, like marching feet! Try it with the Classic beat.',
+          },
+        ],
+      },
+      {
+        id: 'rests',
+        title: 'Rests',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'Shh! A rest',
+                text: 'A rest is a beat of silence. Lift your fingers off the keys, but keep counting in your head.',
+                staff: { notes: [64, 64, null, 64], durs: [1, 1, 1, 1] },
+              },
+              {
+                title: 'Rests have lengths too',
+                text: 'The squiggle is a one-beat rest. A little block sitting on the middle line is a two-beat rest. A block hanging down from a line is a whole bar of rest.',
+                staff: { notes: [null, null, null], durs: [1, 2, 4] },
+              },
+            ],
+          },
+          { kind: 'rhythm', game: 'copy', patterns: ['q _q q _q', 'q q _h', 'h _q q', 'e e q _q q'], bpm: 84 },
+        ],
+      },
+      {
+        id: 'hide-and-seek',
+        title: 'Hide and Seek',
+        emoji: '',
+        steps: [
+          {
+            kind: 'play',
+            song: 'hide-and-seek',
+            intro: 'Every rest is a hiding place. Lift your hand and stay quiet until it’s time to play again!',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'positions',
+    title: 'New Hand Places',
+    blurb: 'Move your hands to new places on the piano, and meet sharps and flats.',
+    lessons: [
+      {
+        id: 'g-position',
+        title: 'G Position',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'Move up to G',
+                text: 'Your hand doesn’t have to stay on C. Put your right thumb on the G above Middle C. Then A, B, C and D go under fingers 2, 3, 4 and 5. This is G position.',
+                keys: { low: 60, high: 76, highlight: [67, 69, 71, 72, 74], labels: true },
+              },
+              {
+                title: 'Same song, new place',
+                text: 'A song can move to a new place and still sound like itself, just a little higher. Let’s play Ode to Joy in G position!',
+                keys: { low: 60, high: 76, highlight: [67, 69, 71, 72, 74], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'find',
+            prompts: [
+              {
+                text: 'Put your right thumb on the G above Middle C and press it',
+                accept: [67],
+                exact: true,
+                hint: 'Find Middle C, then count up the white keys: C, D, E, F, G.',
+              },
+              {
+                text: 'Press B with finger 3',
+                accept: [71],
+                exact: true,
+                hint: 'B is two white keys up from G: G, A, B.',
+              },
+              {
+                text: 'Press D with finger 5',
+                accept: [74],
+                exact: true,
+                hint: 'D is under your little finger: G, A, B, C, D.',
+              },
+            ],
+          },
+          { kind: 'play', song: 'ode-in-g', intro: 'Thumb on G. The tune starts on B with finger 3.' },
+        ],
+      },
+      {
+        id: 'mary-in-g',
+        title: 'Mary Moves to G',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'Left hand G position',
+                text: 'Put your left little finger (5) on the G just below Middle C. Your thumb lands on the D just above Middle C.',
+                keys: { low: 53, high: 76, highlight: [55, 57, 59, 60, 62], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'mary-in-g',
+            intro: 'Both hands in G position. Your left hand plays G with finger 5 and D with your thumb.',
+          },
+        ],
+      },
+      {
+        id: 'sharps-flats',
+        title: 'Sharps and Flats',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'Sharp means one step up',
+                text: 'A sharp sign (♯) means play the very next key to the RIGHT. F sharp is the black key just right of F.',
+                keys: { low: 60, high: 72, highlight: [65, 66], labels: true },
+              },
+              {
+                title: 'Flat means one step down',
+                text: 'A flat sign (♭) means play the very next key to the LEFT. B flat is the black key just left of B.',
+                keys: { low: 60, high: 72, highlight: [71, 70], labels: true },
+              },
+              {
+                title: 'Sharps on the staff',
+                text: 'On the staff, the sharp sign sits just before the note. Here are F, F sharp and G.',
+                staff: { notes: [65, 66, 67] },
+              },
+              {
+                title: 'Flats on the staff',
+                text: 'A flat sign looks like a little b. Here are B, B flat and A.',
+                staff: { notes: [71, 70, 69], flats: true },
+              },
+              {
+                title: 'Two names, one key',
+                text: 'Every black key has two names. The black key between F and G is F sharp AND G flat. Same key, two names!',
+                keys: { low: 60, high: 72, highlight: [66], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'find',
+            prompts: [
+              { text: 'Press F sharp', accept: [6], hint: 'Find F, then go to the very next key on the right.' },
+              { text: 'Press B flat', accept: [10], hint: 'Find B, then go to the very next key on the left.' },
+              { text: 'Press C sharp', accept: [1], hint: 'Find C, then go to the very next key on the right.' },
+              { text: 'Press E flat', accept: [3], hint: 'Find E, then go to the very next key on the left.' },
+              { text: 'Press G sharp', accept: [8], hint: 'Find G, then go to the very next key on the right.' },
+              {
+                text: 'Press A flat',
+                accept: [8],
+                hint: 'Find A, then go one key to the left. It’s the same key as G sharp!',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'd-position',
+        title: 'Mary Goes to D',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'D position',
+                text: 'Put your right thumb on D. Then E, F sharp, G and A. Your middle finger (3) plays a black key: F sharp!',
+                keys: { low: 60, high: 72, highlight: [62, 64, 66, 67, 69], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'mary-in-d',
+            intro: 'Thumb on D. The tune starts on F sharp, the black key under finger 3.',
+          },
+        ],
+      },
+      {
+        id: 'middle-c-position',
+        title: 'Middle C Position',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'Thumbs share Middle C',
+                text: 'Put BOTH thumbs on Middle C. Your left fingers rest on B, A, G and F below it. Your right fingers rest on D, E, F and G above it.',
+                keys: { low: 53, high: 67, highlight: [53, 55, 57, 59, 60, 62, 64, 65, 67], labels: true },
+              },
+              {
+                title: 'Taking turns',
+                text: 'In this song the tune goes from hand to hand, like a seesaw. When the notes go below Middle C, your left hand plays them.',
+                keys: { low: 53, high: 67, highlight: [53, 55, 57, 59, 60], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'seesaw',
+            intro: 'Right hand goes up, left hand comes down. Up and down, like a seesaw!',
+          },
+        ],
+      },
+      {
+        id: 'moving-hand',
+        title: 'Moving Your Hand',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'Time to move',
+                text: 'Some songs need more than five notes, so your hand has to move. Look ahead! Move during a long note or a rest, so you’re ready in time.',
+                keys: { low: 60, high: 76, highlight: [60, 62, 64, 65, 67, 69, 71, 72, 74], labels: true },
+              },
+              {
+                title: 'Watch the finger numbers',
+                text: 'Finger numbers tell you when to move. When your thumb (1) has to play G, your whole hand moves up to G position.',
+                keys: { low: 60, high: 76, highlight: [67], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'elevator',
+            intro: 'Going up! Start in C position. In each rest, move your whole hand to the next floor.',
+          },
+        ],
+      },
+      {
+        id: 'minuet',
+        title: 'Minuet in G',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'A dance from long ago',
+                text: 'This minuet is about 300 years old! People danced to it in grand palaces. It’s in waltz time, so count 1, 2, 3.',
+                keys: { low: 64, high: 81, highlight: [67, 69, 71, 72, 74], labels: true },
+              },
+              {
+                title: 'F sharp in G',
+                text: 'Songs in G use F sharp instead of F. In printed music, a sharp at the start of each line reminds you: every F is F sharp!',
+                keys: { low: 64, high: 81, highlight: [66, 78], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'minuet-g',
+            practice: 'R',
+            intro: 'Start in G position with your thumb on G. Learn the right hand first, then add the left hand.',
+          },
+        ],
+      },
+      {
+        id: 'greensleeves',
+        title: 'Greensleeves',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'A song over 400 years old',
+                text: 'Greensleeves is a very old English song. It’s in waltz time, with lots of dotted notes: long, short, long.',
+                staff: { notes: [72, 74, 76, 77, 76], durs: [2, 1, 1.5, 0.5, 1], time: 3 },
+              },
+              {
+                title: 'G sharp',
+                text: 'Watch out for G sharp, the black key just right of G. It makes the tune sound old and mysterious.',
+                keys: { low: 64, high: 76, highlight: [67, 68], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'greensleeves',
+            intro: 'It starts on beat three with a single A. Count 1, 2, then play!',
           },
         ],
       },

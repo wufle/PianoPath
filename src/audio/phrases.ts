@@ -20,6 +20,8 @@ export function spoken(text: string): string {
       .replace(/([A-G])♭/g, '$1 flat')
       // "D sharp (D sharp)" would be read twice.
       .replace(/\b([A-G] (?:sharp|flat)) \(\1\)/g, '$1')
+      // "A sharp sign (♯)": the sign is there to look at, not to read out.
+      .replace(/\s*\((?:♯|♭)\)/g, '')
       .replace(/–/g, ' to ')
       .replace(/…/g, '...')
       .replace(/\s+/g, ' ')

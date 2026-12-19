@@ -7,7 +7,7 @@ import { buildSong, type Song, type SongDef } from '../music/song';
 const RH_C = { hand: 'R', position: 'C4' } as const;
 const LH_C = { hand: 'L', position: 'C3' } as const;
 
-const defs: SongDef[] = [
+export const SONG_DEFS: SongDef[] = [
   // Unit 1
   { id: 'thumb-c', title: 'Thumb on C', bpm: 72, parts: [{ ...RH_C, notes: 'C C C C | C- C- | C C C C | C---' }] },
   {
@@ -524,6 +524,140 @@ const defs: SongDef[] = [
     ],
   },
 
+  // New rhythms: waltz time, dotted notes and rests. Originals for PianoPath.
+  {
+    id: 'merry-go-round',
+    title: 'Merry-Go-Round',
+    bpm: 116,
+    beatsPerBar: 3,
+    parts: [
+      {
+        ...RH_C,
+        notes:
+          'C E G | G-- | F E D | E-- | C E G | G-- | F E D | C-- | ' +
+          'E F G | E-- | D E F | D-- | C E G | G F E | D E D | C--',
+      },
+      {
+        ...LH_C,
+        notes: 'C-- | C-- | G-- | C-- | C-- | C-- | G-- | C-- | C-- | C-- | G-- | G-- | C-- | C-- | G-- | C--',
+      },
+    ],
+  },
+  {
+    id: 'marching-band',
+    title: 'Marching Band',
+    bpm: 96,
+    parts: [{ ...RH_C, notes: 'C. D/ E C | E. F/ G- | G. F/ E C | D--- | C. D/ E C | E. F/ G- | F. E/ D E | C---' }],
+  },
+  {
+    id: 'hide-and-seek',
+    title: 'Hide and Seek',
+    bpm: 92,
+    parts: [{ ...RH_C, notes: 'C D E r | E D C r | E F G r | G F E r | C E G- | G r G r | F E D r | C- r-' }],
+  },
+
+  // New hand places.
+  {
+    id: 'ode-in-g',
+    title: 'Ode to Joy in G',
+    bpm: 88,
+    parts: [
+      {
+        hand: 'R',
+        position: 'G4',
+        notes: 'B B C5 D5 | D5 C5 B A | G G A B | B. A/ A- | B B C5 D5 | D5 C5 B A | G G A B | A. G/ G-',
+      },
+    ],
+  },
+  {
+    id: 'mary-in-g',
+    title: 'Mary in G (both hands)',
+    bpm: 80,
+    parts: [
+      { hand: 'R', position: 'G4', notes: 'B A G A | B B B- | A A A- | B D5 D5- | B A G A | B B B B | A A B A | G---' },
+      // Left hand G position: little finger on the G below Middle C, thumb on the D above it.
+      { hand: 'L', position: 'G3', notes: 'G--- | G--- | D4--- | G--- | G--- | G--- | D4--- | G---' },
+    ],
+  },
+  {
+    id: 'mary-in-d',
+    title: 'Mary in D',
+    bpm: 84,
+    parts: [
+      {
+        hand: 'R',
+        position: 'D4',
+        notes:
+          'F#@3 E D E | F#@3 F#@3 F#@3- | E E E- | F#@3 A A- | ' +
+          'F#@3 E D E | F#@3 F#@3 F#@3 F#@3 | E E F#@3 E | D---',
+      },
+    ],
+  },
+  {
+    // Original for PianoPath. Both thumbs share Middle C, and the tune goes from hand to hand.
+    id: 'seesaw',
+    title: 'Seesaw',
+    bpm: 88,
+    parts: [
+      { hand: 'R', position: 'C4', notes: 'C D E F | G- E- | r--- | r--- | E F G E | D- C- | r--- | C---' },
+      { hand: 'L', position: 'F3', notes: 'r--- | r--- | C4 B3 A3 G3 | F3- A3- | r--- | r--- | B3 A3 G3 B3 | r---' },
+    ],
+  },
+  {
+    // Original for PianoPath: up from C position to G position, and back down.
+    id: 'elevator',
+    title: 'Elevator',
+    bpm: 88,
+    parts: [
+      {
+        hand: 'R',
+        notes:
+          'C@1 D@2 E@3 F@4 | G@5- r- | G@1 A@2 B@3 C5@4 | D5@5--- | ' +
+          'D5@5 C5@4 B@3 A@2 | G@1- r- | G@5 F@4 E@3 D@2 | C@1---',
+      },
+    ],
+  },
+  {
+    // Minuet in G (Christian Petzold, once thought to be by Bach), with a simple left hand.
+    id: 'minuet-g',
+    title: 'Minuet in G',
+    bpm: 96,
+    beatsPerBar: 3,
+    key: 'G major',
+    parts: [
+      {
+        hand: 'R',
+        notes:
+          'D5 G/ A/ B/ C5/ | D5 G G | E5 C5/ D5/ E5/ F#5/ | G5 G G | ' +
+          'C5 D5/ C5/ B/ A/ | B C5/ B/ A/ G/ | F# G/ A/ B/ G/ | A-- | ' +
+          'D5 G/ A/ B/ C5/ | D5 G G | E5 C5/ D5/ E5/ F#5/ | G5 G G | ' +
+          'C5 D5/ C5/ B/ A/ | B C5/ B/ A/ G/ | A B/ A/ G/ F#/ | G--',
+      },
+      {
+        hand: 'L',
+        notes:
+          'G3-- | B3-- | C4-- | B3-- | A3-- | G3-- | D3-- | D3-- | ' +
+          'G3-- | B3-- | C4-- | B3-- | A3-- | G3-- | D3-- | G2--',
+      },
+    ],
+  },
+  {
+    id: 'greensleeves',
+    title: 'Greensleeves',
+    bpm: 100,
+    beatsPerBar: 3,
+    pickup: 1,
+    key: 'A minor',
+    parts: [
+      {
+        hand: 'R',
+        notes:
+          'A | C5- D5 | E5. F5/ E5 | D5- B | G. A/ B | C5- A | A. G#/ A | B- G# | E- A | ' +
+          'C5- D5 | E5. F5/ E5 | D5- B | G. A/ B | C5. B/ A | G#. F#/ G# | A--',
+      },
+    ],
+  },
+
   // Famous tunes: black keys and quicker notes.
   {
     id: 'mountain-king',
@@ -558,7 +692,7 @@ const defs: SongDef[] = [
   },
 ];
 
-export const SONGS: Record<string, Song> = Object.fromEntries(defs.map((d) => [d.id, buildSong(d)]));
+export const SONGS: Record<string, Song> = Object.fromEntries(SONG_DEFS.map((d) => [d.id, buildSong(d)]));
 
 export function getSong(id: string): Song {
   const s = SONGS[id];

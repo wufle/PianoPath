@@ -20,7 +20,15 @@ interface Props {
   onNextLesson: () => void;
 }
 
-export function LessonView({ lesson, nextLesson, bestStars, mustPass = true, onComplete, onExit, onNextLesson }: Props) {
+export function LessonView({
+  lesson,
+  nextLesson,
+  bestStars,
+  mustPass = true,
+  onComplete,
+  onExit,
+  onNextLesson,
+}: Props) {
   const [stepIndex, setStepIndex] = useState(0);
   const playStars = useRef<number[]>([]);
   const step = lesson.steps[stepIndex]!;
@@ -86,6 +94,7 @@ export function LessonView({ lesson, nextLesson, bestStars, mustPass = true, onC
             game={step.game}
             patterns={step.patterns}
             bpm={step.bpm}
+            beatsPerBar={step.beatsPerBar}
             onDone={() => {
               finishStep();
               advance();

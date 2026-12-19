@@ -16,6 +16,16 @@ export interface StaffNote {
   colour?: string;
   /** Which hand plays it: decides the staff in a grand staff. */
   hand?: 'L' | 'R';
+  /** Write a black key as a flat (B♭) instead of a sharp (A♯). */
+  flat?: boolean;
+}
+
+export interface StaffRest {
+  start: number;
+  /** 2, 1 or ½ beats; with `bar`, a whole-bar rest. */
+  dur: number;
+  hand?: 'L' | 'R';
+  bar?: boolean;
 }
 
 export interface StaffColours {
@@ -35,6 +45,9 @@ export interface StaffOptions {
   colours: StaffColours;
   /** Draw the playhead line (scrolling strip). */
   playhead: boolean;
+  rests?: readonly StaffRest[];
+  /** Beats per bar, drawn as a time signature (over 4) just after the clef. */
+  time?: number;
 }
 
 const C4 = whiteIndex(60);
@@ -117,7 +130,9 @@ export function drawStaff(canvas: HTMLCanvasElement, o: StaffOptions): void {
   for (const n of o.notes) {
     const x = xOf(n.start);
     if (x < clefW - s || x > w + s * 2) continue;
-    const step = stepOf(n.midi);
+    // A flat sits on the line or space of the white key above it.
+    const flat = n.flat && isBlack(n.midi);
+    const step = stepOf(flat ? n.midi + 1 : n.midi);
     const staff: 'treble' | 'bass' =
       o.clef === 'grand' ? (n.hand ? (n.hand === 'L' ? 'bass' : 'treble') : step >= 0 ? 'treble' : 'bass') : home;
     const y = yOn(step, staff);
@@ -199,14 +214,20 @@ export function drawStaff(canvas: HTMLCanvasElement, o: StaffOptions): void {
       ctx.fill();
     }
 
-    // Sharp sign.
-    if (isBlack(n.midi)) {
-      ctx.fillStyle = colour;
-      ctx.font = `${s * 1.8}px 'Noto Music', 'Segoe UI Symbol', 'Apple Symbols', serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('♯', x - s * 1.5, y);
-    }
+    // Sharp or flat sign.
+    if (isBlack(n.midi)) drawAccidental(ctx, flat ? 'flat' : 'sharp', x - s * 1.55, y, s, colour);
+    ctx.globalAlpha = 1;
+  }
+
+  // Rests, drawn with shapes (rest symbols in fonts sit at different heights on different devices).
+  for (const r of o.rests ?? []) {
+    // A whole-bar rest sits in the middle of its bar (bar lines are drawn 0.9 gaps before the beat).
+    const x = r.bar ? xOf(r.start + r.dur / 2) - s * 0.9 : xOf(r.start);
+    if (x < clefW - s || x > w + s * 2) continue;
+    const staff: 'treble' | 'bass' = o.clef === 'grand' ? (r.hand === 'L' ? 'bass' : 'treble') : home;
+    const mid = staff === 'treble' ? 6 : -6;
+    ctx.globalAlpha = x < playX - s ? Math.max(0.15, 1 - (playX - x) / (s * 4)) : 1;
+    drawRest(ctx, x, (step) => yOn(mid + step, staff), s, r.bar ? 4 : r.dur, o.colours.ink);
     ctx.globalAlpha = 1;
   }
 
@@ -232,6 +253,18 @@ export function drawStaff(canvas: HTMLCanvasElement, o: StaffOptions): void {
   if (o.clef !== 'treble') {
     ctx.font = clefFont(s * 3.4);
     ctx.fillText('𝄢', s * 1.9, yOn(-4, 'bass') + s * 1.55);
+  }
+  if (o.time) {
+    // Time signature: the beats in a bar over 4, on each staff.
+    ctx.font = `800 ${s * 2.1}px 'Bricolage Grotesque', system-ui, sans-serif`;
+    ctx.textBaseline = 'middle';
+    const tx = clefW + s * 0.9;
+    const staves: ('treble' | 'bass')[] = o.clef === 'grand' ? ['treble', 'bass'] : [home];
+    for (const st of staves) {
+      const mid = st === 'treble' ? 6 : -6;
+      ctx.fillText(String(o.time), tx, yOn(mid + 2, st));
+      ctx.fillText('4', tx, yOn(mid - 2, st));
+    }
   }
   if (o.clef === 'grand') {
     // Brace line joining the two staves.
@@ -259,4 +292,95 @@ export function staffColours(): StaffColours {
     paper: v('--card', '#ffffff'),
     good: v('--good', '#22b573'),
   };
+}
+
+/**
+ * One rest. `y(step)` gives the height of a line or space counted from the
+ * staff's middle line (2 = one line up); `s` is the gap between lines.
+ */
+function drawRest(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: (step: number) => number,
+  s: number,
+  dur: number,
+  ink: string,
+): void {
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  if (dur >= 4) {
+    // Whole rest: a block hanging from the second line from the top.
+    ctx.fillRect(x - s * 0.6, y(2), s * 1.2, s * 0.5);
+  } else if (dur >= 2) {
+    // Half rest: a block sitting on the middle line.
+    ctx.fillRect(x - s * 0.6, y(0) - s * 0.5, s * 1.2, s * 0.5);
+  } else if (dur >= 1) {
+    // Quarter rest: a zigzag with a hook at the bottom.
+    ctx.lineWidth = s * 0.26;
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.3, y(3));
+    ctx.lineTo(x + s * 0.3, y(1.6));
+    ctx.lineTo(x - s * 0.25, y(0.4));
+    ctx.lineTo(x + s * 0.3, y(-1));
+    ctx.quadraticCurveTo(x - s * 0.55, y(-1.4), x - s * 0.05, y(-2.6));
+    ctx.stroke();
+  } else {
+    // Eighth rest: a dot with a slanting stem.
+    ctx.beginPath();
+    ctx.arc(x - s * 0.3, y(1.2), s * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = Math.max(1.3, s * 0.13);
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.3, y(0.9));
+    ctx.quadraticCurveTo(x + s * 0.1, y(0.8), x + s * 0.4, y(1.5));
+    ctx.lineTo(x - s * 0.1, y(-1.6));
+    ctx.stroke();
+  }
+}
+
+/** A sharp or flat sign centred on (x, y), drawn with lines so it's the same size everywhere. */
+function drawAccidental(
+  ctx: CanvasRenderingContext2D,
+  kind: 'sharp' | 'flat',
+  x: number,
+  y: number,
+  s: number,
+  ink: string,
+): void {
+  ctx.save();
+  ctx.strokeStyle = ink;
+  ctx.lineCap = 'butt';
+  if (kind === 'sharp') {
+    // Two upright strokes and two thick, slanting bars.
+    ctx.lineWidth = Math.max(1, s * 0.11);
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.22, y - s * 1.1);
+    ctx.lineTo(x - s * 0.22, y + s * 1.3);
+    ctx.moveTo(x + s * 0.22, y - s * 1.3);
+    ctx.lineTo(x + s * 0.22, y + s * 1.1);
+    ctx.stroke();
+    ctx.lineWidth = s * 0.26;
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.5, y - s * 0.28);
+    ctx.lineTo(x + s * 0.5, y - s * 0.52);
+    ctx.moveTo(x - s * 0.5, y + s * 0.52);
+    ctx.lineTo(x + s * 0.5, y + s * 0.28);
+    ctx.stroke();
+  } else {
+    // A tall stem with a round belly at the bottom, sitting on the note's line or space.
+    ctx.lineWidth = Math.max(1, s * 0.12);
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.3, y - s * 1.7);
+    ctx.lineTo(x - s * 0.3, y + s * 0.5);
+    ctx.stroke();
+    ctx.lineWidth = s * 0.2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.3, y + s * 0.5);
+    ctx.bezierCurveTo(x + s * 0.75, y - s * 0.05, x + s * 0.55, y - s * 0.85, x - s * 0.3, y - s * 0.2);
+    ctx.stroke();
+  }
+  ctx.restore();
 }

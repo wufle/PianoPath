@@ -9,6 +9,7 @@ import { BACKING_STYLES, buildBacking, isBackingStyle, type BackingStyle } from 
 import { layoutKeyboard } from '../music/keyboardLayout';
 import { noteName } from '../music/notes';
 import { bars, sliceEvents, sliceSong, troubleSpot, type Section } from '../music/practice';
+import { restsFor } from '../music/notation';
 import { songRange, type Hand, type Song } from '../music/song';
 import { usePlayerState } from '../usePlayerState';
 import { Confetti } from './Confetti';
@@ -113,6 +114,7 @@ export function PlayAlong({
     };
   }, [song, loop, fullBacking]);
   const barStarts = useMemo(() => bars(active.song).map((b) => b.start), [active.song]);
+  const rests = useMemo(() => restsFor(active.song), [active.song]);
 
   const engineRef = useRef<Engine | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -367,9 +369,17 @@ export function PlayAlong({
         const notes: StaffNote[] = e.song.notes.map((n, i) => {
           const st = e.states[i]!;
           const state = st === 'pending' && targetIds.has(n.id) ? 'target' : st;
-          return { midi: n.midi, start: n.start, dur: n.dur, state, colour: HAND_COLOURS[n.hand], hand: n.hand };
+          return {
+            midi: n.midi,
+            start: n.start,
+            dur: n.dur,
+            state,
+            colour: HAND_COLOURS[n.hand],
+            hand: n.hand,
+            ...(n.flat ? { flat: true } : {}),
+          };
         });
-        drawStaff(staff, { clef, notes, beat: e.beat, barStarts, colours, playhead: true });
+        drawStaff(staff, { clef, notes, rests, beat: e.beat, barStarts, colours, playhead: true });
       }
     };
     raf = requestAnimationFrame(frame);
@@ -377,7 +387,7 @@ export function PlayAlong({
       cancelAnimationFrame(raf);
       timers.forEach((t) => clearTimeout(t));
     };
-  }, [phase, demo, keys, metronome, backingOn, reset, loop, song, active, clef, barStarts, colours, giveHint]);
+  }, [phase, demo, keys, metronome, backingOn, reset, loop, song, active, clef, barStarts, rests, colours, giveHint]);
 
   // The player's key presses.
   useEffect(() => {
@@ -659,9 +669,7 @@ export function PlayAlong({
                 </button>
               )}
               {score.stars < passStars && (
-                <p className="tip need-stars">
-                  You need {passStars} stars to pass this lesson. Have another go!
-                </p>
+                <p className="tip need-stars">You need {passStars} stars to pass this lesson. Have another go!</p>
               )}
               {trouble ? (
                 <p className="tip">

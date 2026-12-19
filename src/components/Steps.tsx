@@ -9,7 +9,7 @@ import { useWindowWidth } from '../useWindowWidth';
 import { HandDiagram } from './HandDiagram';
 import { Keyboard, type KeyMark } from './Keyboard';
 import { Icon } from './Icon';
-import { clefFor, drawStaff, staffColours } from './staff';
+import { clefFor, drawStaff, staffColours, type StaffNote, type StaffRest } from './staff';
 import { say } from '../audio/phrases';
 import { useMidiPress } from '../input/useMidiPress';
 import { MidiHint } from './MidiHint';
@@ -19,35 +19,54 @@ const GOOD = '#22B573';
 const BAD = '#F2545B';
 const NEUTRAL = '#B9C3DA';
 
-/** A still picture of notes on a staff. */
-export function StaffPicture({ notes, durs }: { notes: number[]; durs?: number[] }) {
+interface StaffPictureProps {
+  /** MIDI notes, or null for a rest. */
+  notes: readonly (number | null)[];
+  durs?: readonly number[];
+  flats?: boolean;
+  /** Beats per bar: draws a time signature and bar lines. */
+  time?: number;
+}
+
+/** A still picture of notes (and rests) on a staff. */
+export function StaffPicture({ notes, durs, flats, time }: StaffPictureProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { theme } = useApp();
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
     const draw = () => {
-      let t = 0;
-      const placed = notes.map((midi, i) => {
+      // Notes are spaced a little closer than real time, so long notes don't leave big gaps.
+      let x = 0;
+      let beats = 0;
+      const placed: StaffNote[] = [];
+      const rests: StaffRest[] = [];
+      const barStarts: number[] = [];
+      notes.forEach((midi, i) => {
         const dur = durs?.[i] ?? 1;
-        const n = { midi, start: t, dur, state: 'pending' as const };
-        t += Math.max(1, dur * 0.7);
-        return n;
+        if (time && beats > 0 && beats % time < 1e-9) barStarts.push(x);
+        if (midi === null) rests.push({ start: x, dur });
+        else placed.push({ midi, start: x, dur, state: 'pending', ...(flats ? { flat: true } : {}) });
+        x += Math.max(1, dur * 0.7);
+        beats += dur;
       });
+      const pitched = notes.filter((n): n is number => n !== null);
       drawStaff(canvas, {
-        clef: clefFor(['R'], Math.min(...notes)),
+        clef: clefFor(['R'], pitched.length ? Math.min(...pitched) : 64),
         notes: placed,
-        beat: -0.6,
-        barStarts: [],
+        rests,
+        beat: time ? -1.4 : -0.6,
+        barStarts,
         colours: staffColours(),
         playhead: false,
+        ...(time ? { time } : {}),
       });
     };
     draw();
     const ro = new ResizeObserver(draw);
     ro.observe(canvas);
     return () => ro.disconnect();
-  }, [notes, durs, theme]);
+  }, [notes, durs, flats, time, theme]);
   return <canvas ref={ref} className="staff-picture" aria-label="Notes on a staff" />;
 }
 
@@ -82,7 +101,14 @@ export function CardsStep({ cards, onDone }: { cards: Card[]; onDone: () => void
           </button>
         )}
         {card.hands && <HandDiagram />}
-        {card.staff && <StaffPicture notes={card.staff.notes} durs={card.staff.durs} />}
+        {card.staff && (
+          <StaffPicture
+            notes={card.staff.notes}
+            durs={card.staff.durs}
+            flats={card.staff.flats}
+            time={card.staff.time}
+          />
+        )}
         {card.keys && (
           <Keyboard
             low={card.keys.low}

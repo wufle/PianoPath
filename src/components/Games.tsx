@@ -54,6 +54,8 @@ interface RhythmProps {
   game: 'beat' | 'copy';
   patterns: string[];
   bpm: number;
+  /** Beats in a bar: 4, or 3 for waltz time. */
+  beatsPerBar?: number;
   onDone: () => void;
 }
 
@@ -61,7 +63,7 @@ interface RhythmProps {
  * "beat": tap along with the click. "copy": the app plays a rhythm, then the
  * player taps it back. Any key, the big pad or the space bar counts as a tap.
  */
-export function RhythmStep({ game, patterns, bpm, onDone }: RhythmProps) {
+export function RhythmStep({ game, patterns, bpm, beatsPerBar = 4, onDone }: RhythmProps) {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<RhythmPhase>('ready');
   const [pos, setPos] = useState(0); // beats into the current phase
@@ -85,19 +87,21 @@ export function RhythmStep({ game, patterns, bpm, onDone }: RhythmProps) {
   // Segments of the run, in beats from the start.
   const segments = useMemo(() => {
     const L = Math.ceil(pattern.length);
+    // Count in for one bar (two short bars in waltz time).
+    const count = beatsPerBar < 4 ? beatsPerBar * 2 : beatsPerBar;
     const list: { phase: RhythmPhase; start: number; len: number }[] = [];
     let t = 0;
     if (game === 'copy') {
-      list.push({ phase: 'count-a', start: t, len: 4 });
-      t += 4;
+      list.push({ phase: 'count-a', start: t, len: count });
+      t += count;
       list.push({ phase: 'listen', start: t, len: L });
       t += L;
     }
-    list.push({ phase: 'count-b', start: t, len: 4 });
-    t += 4;
+    list.push({ phase: 'count-b', start: t, len: count });
+    t += count;
     list.push({ phase: 'tap', start: t, len: L });
     return list;
-  }, [game, pattern.length]);
+  }, [game, pattern.length, beatsPerBar]);
 
   const go = useCallback(() => {
     stopSpeaking();
@@ -110,7 +114,7 @@ export function RhythmStep({ game, patterns, bpm, onDone }: RhythmProps) {
     const total = segments.reduce((m, s) => Math.max(m, s.start + s.len), 0);
     const tapSeg = segments.find((s) => s.phase === 'tap')!;
     // Clicks all the way through; the bar's first beat is accented.
-    for (let b = 0; b < total; b++) synth.click(b % 4 === 0, audioStart + b * spb);
+    for (let b = 0; b < total; b++) synth.click(b % beatsPerBar === 0, audioStart + b * spb);
     const listen = segments.find((s) => s.phase === 'listen');
     if (listen) {
       for (const n of pattern.notes) {
@@ -143,7 +147,7 @@ export function RhythmStep({ game, patterns, bpm, onDone }: RhythmProps) {
     };
     setPhase(segments[0]!.phase);
     run.current.raf = requestAnimationFrame(tick);
-  }, [segments, pattern, expected, bpm, spb]);
+  }, [segments, pattern, expected, bpm, spb, beatsPerBar]);
 
   const tap = useCallback(() => {
     const r = run.current;
@@ -213,8 +217,8 @@ export function RhythmStep({ game, patterns, bpm, onDone }: RhythmProps) {
         <h2 className="prompt">{title}</h2>
         {phase === 'ready' && <p className="game-intro">{intro}</p>}
         <div className="count">
-          {[1, 2, 3, 4].map((n) => (
-            <span key={n} className={(counting || moving) && Math.floor(pos % 4) + 1 === n ? 'on' : ''}>
+          {Array.from({ length: beatsPerBar }, (_, i) => i + 1).map((n) => (
+            <span key={n} className={(counting || moving) && Math.floor(pos % beatsPerBar) + 1 === n ? 'on' : ''}>
               {n}
             </span>
           ))}

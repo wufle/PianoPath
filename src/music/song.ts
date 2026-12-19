@@ -25,6 +25,8 @@ export interface SongNote {
   hand: Hand;
   /** 1 = thumb … 5 = little finger. */
   finger?: number;
+  /** Written as a flat (B♭ rather than A♯), for the sheet music. */
+  flat?: boolean;
 }
 
 export interface PartDef {
@@ -105,7 +107,14 @@ export function parsePart(part: PartDef): { notes: Omit<SongNote, 'id'>[]; beats
       const midi = parseNote(name! + (oct ?? ''), octave);
       if (midi === null) throw new Error(`Bad note "${token}"`);
       const f = finger ? Number(finger) : position !== null ? fingerFor(midi, part.hand, position) : undefined;
-      notes.push({ midi, start: beat, dur, hand: part.hand, ...(f ? { finger: f } : {}) });
+      notes.push({
+        midi,
+        start: beat,
+        dur,
+        hand: part.hand,
+        ...(f ? { finger: f } : {}),
+        ...(name!.endsWith('b') ? { flat: true } : {}),
+      });
     }
     beat += dur;
   }

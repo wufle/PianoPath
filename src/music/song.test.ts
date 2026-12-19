@@ -20,6 +20,7 @@ describe('parsePart', () => {
       [58, 0.25],
       [66, 1],
     ]);
+    expect(notes.map((n) => !!n.flat)).toEqual([false, true, false]);
   });
 
   it('defaults the left hand to octave 3', () => {

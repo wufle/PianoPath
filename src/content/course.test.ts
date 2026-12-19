@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { parsePart } from '../music/song';
 import { ALL_LESSONS } from './course';
-import { SONGS } from './songs';
+import { SONGS, SONG_DEFS } from './songs';
 
 const songs = Object.values(SONGS).map((s) => [s.id, s] as const);
 
@@ -24,5 +25,16 @@ describe('songs', () => {
   it.each(songs)('%s fits a small keyboard', (_, song) => {
     expect(song.low).toBeGreaterThanOrEqual(43);
     expect(song.high).toBeLessThanOrEqual(84);
+  });
+
+  it.each(SONG_DEFS.map((d) => [d.id, d] as const))('%s has full bars between the bar lines', (_, def) => {
+    const bpb = def.beatsPerBar ?? 4;
+    for (const part of def.parts) {
+      const bars = part.notes.split('|').map((text) => parsePart({ ...part, notes: text }).beats);
+      bars.forEach((beats, i) => {
+        const want = i === 0 && def.pickup ? def.pickup : bpb;
+        expect(beats, `${part.hand} hand, bar ${i + 1}`).toBe(want);
+      });
+    }
   });
 });
