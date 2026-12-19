@@ -65,6 +65,8 @@ export interface Song {
   low: number;
   high: number;
   key?: { tonic: number; minor: boolean };
+  /** For songs made in Free play: the player who made it. */
+  madeBy?: string;
 }
 
 const TOKEN = /^(r|[A-G][#b]?)(\d)?(?:@([1-5]))?(\/*)(\.?)(-*)$/;

@@ -1760,6 +1760,112 @@ input.text:focus {
   justify-content: center;
 }
 
+/* Recording your own song */
+
+.free-stage {
+  position: relative;
+  padding: 16px;
+}
+
+.rec-status {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  color: var(--ink);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  box-shadow: var(--lift);
+  white-space: nowrap;
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rec-light {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--bad);
+  animation: rec-pulse 1s ease-in-out infinite;
+}
+
+.count-in {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(3rem, 12vw, 7rem);
+  /* The stage is dark in every skin. */
+  color: #fff;
+  animation: star-pop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.rec-card {
+  width: min(460px, 100%);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 22px;
+  padding: 20px 22px;
+  box-shadow: var(--lift);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rec-card h2 {
+  margin: 0;
+}
+
+.rec-card p {
+  margin: -6px 0 0;
+}
+
+.rec-card.saved {
+  align-items: center;
+  text-align: center;
+}
+
+.rec-card.saved > svg {
+  color: var(--good);
+}
+
+.rec-art .art {
+  width: 100%;
+  height: 84px;
+  border-radius: 14px;
+  background: var(--sunken);
+}
+
+.rec-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.rec-field .seg {
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.rec-card .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.rec-card.saved .actions {
+  justify-content: center;
+}
+
 .bubble {
   display: grid;
   place-items: center;

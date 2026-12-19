@@ -215,7 +215,15 @@ export function App() {
   } else if (screen.name === 'soundcheck') {
     content = <SoundCheck onBack={() => setScreen({ name: 'settings' })} />;
   } else if (screen.name === 'free') {
-    content = <FreePlay onBack={goHome} />;
+    content = (
+      <FreePlay
+        onBack={goHome}
+        maker={profile.name}
+        mySongs={mySongs}
+        onSave={(song) => setMySongs([...mySongs, song])}
+        onOpenSong={(id) => setScreen({ name: 'song', id })}
+      />
+    );
   } else if (screen.name === 'jam') {
     content = <Jam onBack={goHome} />;
   } else if (screen.name === 'import') {

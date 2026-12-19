@@ -127,7 +127,7 @@ export function Home({
       <section className="unit mine" style={{ '--unit': 'var(--rose)' } as React.CSSProperties}>
         <div className="unit-head">
           <h2>My songs</h2>
-          <p>Add songs you love from a MIDI file.</p>
+          <p>Make up your own in Free play (press Record), or add a song from a MIDI file.</p>
         </div>
         <div className="tiles">
           {mySongs.map((song) => (
@@ -135,7 +135,7 @@ export function Home({
               <SongArt song={song} colour="#FF7AA2" />
               <span className="title">{song.title}</span>
               <span className="meta">
-                <span className="tag">{difficulty(song)}</span>
+                <span className="tag">{song.madeBy ? `By ${song.madeBy}` : difficulty(song)}</span>
                 <Stars n={profile.stars[`my:${song.id}`] ?? 0} size={14} />
               </span>
             </button>
