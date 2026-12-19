@@ -152,6 +152,7 @@ export class JamSound {
   private noise: AudioBuffer;
   private openHat: GainNode | null = null;
   private drawbars = '888000000';
+  private verbIn: GainNode;
 
   constructor(
     readonly ctx: AudioContext,
@@ -166,6 +167,7 @@ export class JamSound {
     verb.buffer = plateImpulse(ctx, 2.2);
     const verbIn = ctx.createGain();
     verbIn.connect(verb).connect(this.out);
+    this.verbIn = verbIn;
     for (const part of PARTS) {
       const g = ctx.createGain();
       let dry: AudioNode = g;
@@ -205,6 +207,11 @@ export class JamSound {
 
   setPart(part: Part, volume: number): void {
     this.partGain[part].gain.setTargetAtTime(volume, this.ctx.currentTime, 0.03);
+  }
+
+  /** How much of the band's studio reverb to keep (1 = all); places with their own echo use less. */
+  setPlate(amount: number): void {
+    this.verbIn.gain.setTargetAtTime(amount, this.ctx.currentTime, 0.2);
   }
 
   /** Make room for the player: the chord instruments dip quickly, and come back gently after. */

@@ -18,6 +18,7 @@
 import { markAppSounding } from '../input/bus';
 import {
   applausePlan,
+  clapPlan,
   getVenue,
   laughPlan,
   poissonTimes,
@@ -191,7 +192,14 @@ interface VoiceOpts {
 }
 
 /** Made-up speech: a buzzing "voice box" through two moving vowel resonances. */
-function voice(ctx: BaseAudioContext, dest: AudioNode, plan: Syllable[], white: AudioBuffer, o: VoiceOpts, random: Random) {
+function voice(
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  plan: Syllable[],
+  white: AudioBuffer,
+  o: VoiceOpts,
+  random: Random,
+) {
   if (plan.length === 0) return;
   const t0 = o.offset ?? 0;
   const osc = ctx.createOscillator();
@@ -223,7 +231,10 @@ function voice(ctx: BaseAudioContext, dest: AudioNode, plan: Syllable[], white: 
   lp.frequency.value = o.cutoff;
   const level = ctx.createGain();
   level.gain.value = o.level;
-  env.connect(lp).connect(level).connect(panned(ctx, dest, o.pan));
+  env
+    .connect(lp)
+    .connect(level)
+    .connect(panned(ctx, dest, o.pan));
 
   for (const s of plan) {
     const t = t0 + s.t;
@@ -242,7 +253,14 @@ function voice(ctx: BaseAudioContext, dest: AudioNode, plan: Syllable[], white: 
   osc.stop(end);
 }
 
-function talker(ctx: BaseAudioContext, dest: AudioNode, plan: Syllable[], white: AudioBuffer, random: Random, o: Partial<VoiceOpts>) {
+function talker(
+  ctx: BaseAudioContext,
+  dest: AudioNode,
+  plan: Syllable[],
+  white: AudioBuffer,
+  random: Random,
+  o: Partial<VoiceOpts>,
+) {
   const high = plan[0] ? plan[0].pitch > 165 : false;
   voice(
     ctx,
@@ -303,7 +321,10 @@ function buildWaves(ctx: BaseAudioContext, dest: AudioNode, seconds: number, ran
     g.gain.setTargetAtTime(0, w.t + w.rise, w.fall / 3);
     const src = noiseSource(ctx, pink, random, w.t);
     src.stop(w.t + w.rise + w.fall * 2);
-    src.connect(lp).connect(g).connect(panned(ctx, dest, random() * 0.8 - 0.4));
+    src
+      .connect(lp)
+      .connect(g)
+      .connect(panned(ctx, dest, random() * 0.8 - 0.4));
   }
   // The steady wash of the sea, and a breeze.
   const wash = ctx.createBiquadFilter();
@@ -342,7 +363,9 @@ function buildFire(ctx: BaseAudioContext, dest: AudioNode, seconds: number, rand
     const g = ctx.createGain();
     g.gain.setValueAtTime(level, t);
     g.gain.setTargetAtTime(0, t + 0.001, len / 3);
-    s.connect(bp).connect(g).connect(panned(ctx, dest, random() * 1.2 - 0.6));
+    s.connect(bp)
+      .connect(g)
+      .connect(panned(ctx, dest, random() * 1.2 - 0.6));
     s.start(t, random() * 1.5, len * 2);
   };
   for (const t of poissonTimes(random, 7, seconds)) crack(t, 1200, 5000, 0.004 + random() * 0.008, random() ** 2 * 0.9);
@@ -529,6 +552,39 @@ function renderReaction(v: Venue, r: Reaction, seed: number): Promise<AudioBuffe
   });
 }
 
+/** Takes of the crowd clapping along, one clap each. */
+const CLAP_TAKES = 4;
+/** How loud the crowd's clapping sits under the band. */
+const CLAP_LEVEL = 0.55;
+
+/** One clap from everyone who claps along here: each person a little early or late, with their own hands. */
+function renderClaps(v: Venue): Promise<AudioBuffer[]> {
+  if (v.clapAlong === 0) return Promise.resolve([]);
+  return Promise.all(
+    Array.from({ length: CLAP_TAKES }, (_, i) =>
+      render(0.45 + Math.min(v.room, 2) * 0.5, SHOT_RATE, 900 + i * 53, (ctx, out, random) => {
+        const dest = room(ctx, out, Math.min(v.room, 2), v.roar ? 0.45 : 0.25, random);
+        const white = noise(ctx, 1, 'white', random);
+        for (const t of clapPlan(random, Math.min(v.clapAlong, 40))) {
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 900 + random() * 1500;
+          bp.Q.value = 0.9;
+          const s = ctx.createBufferSource();
+          s.buffer = white;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.5 + random() * 0.5, t);
+          g.gain.setTargetAtTime(0, t + 0.002, 0.01 + random() * 0.008);
+          s.connect(g)
+            .connect(bp)
+            .connect(panned(ctx, dest, random() * 1.8 - 0.9));
+          s.start(t, random() * 0.9, 0.08);
+        }
+      }).then((buf) => scale(buf, 0.12 / Math.max(1e-6, rms(buf)))),
+    ),
+  );
+}
+
 // ------------------------------------------------------------ playing
 
 /** Whistles are pitched: keep the microphone from taking them for piano notes. */
@@ -542,6 +598,8 @@ interface Loaded {
   bank: Map<OneShot, AudioBuffer[]>;
   /** Recorded reactions (when the place is recorded). */
   reactions: Partial<Record<CrowdEvent, AudioBuffer>>;
+  /** A few takes of the crowd clapping once, for clapping along (empty if nobody claps along here). */
+  claps: AudioBuffer[];
 }
 
 const recordingCache = new Map<string, Promise<AudioBuffer>>();
@@ -635,7 +693,8 @@ export class Ambience {
       this.ctx = g.ctx;
       this.out = g.ctx.createGain();
       this.out.gain.value = this.gain();
-      this.out.connect(g.master);
+      // Around the room echo: the place already sounds like itself (recorded or made up with its own room).
+      this.out.connect(g.dry);
       this.loaded = null;
     }
     if (this.loaded || this.status === 'loading') return;
@@ -680,7 +739,7 @@ export class Ambience {
         if (name) reactions[e] = await loadRecording(ctx, name).catch(() => undefined);
       }),
     );
-    return { venue: v, beds: [bed], bank: new Map(), reactions };
+    return { venue: v, beds: [bed], bank: new Map(), reactions, claps: await renderClaps(v) };
   }
 
   private async loadMadeUp(v: Venue): Promise<Loaded> {
@@ -690,7 +749,7 @@ export class Ambience {
     for (const kind of kinds) {
       bank.set(kind, await Promise.all(Array.from({ length: BANK_SIZE }, (_, i) => renderShot(v, kind, 500 + i * 31))));
     }
-    return { venue: v, beds, bank, reactions: {} };
+    return { venue: v, beds, bank, reactions: {}, claps: await renderClaps(v) };
   }
 
   private startBed(l: Loaded): void {
@@ -763,8 +822,10 @@ export class Ambience {
   private prepareReactions(): void {
     const v = this.loaded?.venue;
     if (!v) return;
-    for (const e of ['start', 'big', 'end'] as const) {
+    for (const e of ['start', 'big', 'fill', 'end'] as const) {
       if (this.reactions.has(e) || this.loaded?.reactions[e]) continue;
+      // After a fill, a recorded place uses the start of its recorded cheer.
+      if (e === 'fill' && (this.loaded?.reactions.big || this.loaded?.reactions.start)) continue;
       const r = reaction(v, e);
       this.reactions.set(e, r ? renderReaction(v, r, this.seed++ * 7919) : null);
     }
@@ -783,6 +844,20 @@ export class Ambience {
       this.lastBig = now;
     }
     const at = this.ctx.currentTime + delay;
+    const cheer = e === 'fill' && reaction(l.venue, 'fill') ? (l.reactions.big ?? l.reactions.start) : undefined;
+    if (cheer) {
+      // Just the first moments of the recorded cheer, softer, fading quickly.
+      const s = this.ctx.createBufferSource();
+      s.buffer = cheer;
+      s.playbackRate.value = 0.96 + Math.random() * 0.08;
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.55, at);
+      g.gain.setTargetAtTime(0, at + 1.3, 0.35);
+      s.connect(g).connect(this.out!);
+      s.start(at);
+      s.stop(at + 3.5);
+      return;
+    }
     const recorded = l.reactions[e];
     if (recorded) {
       const s = this.ctx.createBufferSource();
@@ -806,6 +881,19 @@ export class Ambience {
       s.connect(this.out!);
       s.start(Math.max(this.ctx.currentTime, at));
     });
+  }
+
+  /** The crowd claps once, at `at` on the audio clock, `level` loud (0–1: how many have joined in). */
+  clap(at: number, level: number): void {
+    const l = this.loaded;
+    if (!l || !this.ctx || !l.claps.length || this.ctx.state !== 'running') return;
+    const s = this.ctx.createBufferSource();
+    s.buffer = l.claps[Math.floor(Math.random() * l.claps.length)]!;
+    s.playbackRate.value = 0.97 + Math.random() * 0.06;
+    const g = this.ctx.createGain();
+    g.gain.value = CLAP_LEVEL * level * (0.85 + Math.random() * 0.3);
+    s.connect(g).connect(this.out!);
+    s.start(Math.max(this.ctx.currentTime, at));
   }
 
   /** Fade everything out (leaving the jam). */

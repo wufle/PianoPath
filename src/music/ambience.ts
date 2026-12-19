@@ -36,8 +36,12 @@ export interface Venue {
     /** How muffled they are (low-pass, Hz): far-away voices are duller. */
     cutoff: number;
   } | null;
-  /** Seconds of room echo. */
+  /** Seconds of room echo (for the made-up sounds). */
   room: number;
+  /** How the band and the player's piano sound here. */
+  acoustics: Acoustics;
+  /** How many people clap along on beats 2 and 4 when the music gets going (0 = nobody). */
+  clapAlong: number;
   /** Stadium: the roar of a huge crowd. */
   roar: boolean;
   waves: boolean;
@@ -50,6 +54,23 @@ export interface Venue {
   whilePlaying: number;
 }
 
+/** The sound of a place: how long and how bright its echo is. */
+export interface Acoustics {
+  /** Length of the echo, seconds. */
+  tail: number;
+  /** How much echo, 0–1. */
+  wet: number;
+  /** Seconds before the echo comes back: later in big spaces. */
+  predelay: number;
+  /** Brightness of the echo (low-pass, Hz): soft rooms and open air sound duller. */
+  tone: number;
+  /** How much of the band's own studio reverb to keep (1 = all of it). */
+  plate: number;
+}
+
+/** No place picked: the app's usual small, warm room, and the band's studio reverb. */
+export const STUDIO_ROOM: Acoustics = { tail: 2.2, wet: 0.22, predelay: 0, tone: 20000, plate: 1 };
+
 export const VENUES: readonly Venue[] = [
   {
     id: 'restaurant',
@@ -58,6 +79,8 @@ export const VENUES: readonly Venue[] = [
     recordings: { bed: 'restaurant', end: 'applause-polite' },
     crowd: { talkers: 14, cutoff: 2600 },
     room: 1.2,
+    acoustics: { tail: 1.1, wet: 0.2, predelay: 0.008, tone: 5000, plate: 0.6 },
+    clapAlong: 0,
     roar: false,
     waves: false,
     fire: false,
@@ -72,6 +95,8 @@ export const VENUES: readonly Venue[] = [
     recordings: { bed: 'pub', start: 'pub-cheer', big: 'pub-cheer', end: 'pub-applause' },
     crowd: { talkers: 22, cutoff: 2200 },
     room: 1,
+    acoustics: { tail: 0.9, wet: 0.26, predelay: 0.006, tone: 6500, plate: 0.6 },
+    clapAlong: 18,
     roar: false,
     waves: false,
     fire: false,
@@ -86,6 +111,8 @@ export const VENUES: readonly Venue[] = [
     recordings: { bed: 'stadium', start: 'stadium-roar', big: 'stadium-roar', end: 'stadium-cheer' },
     crowd: { talkers: 30, cutoff: 1300 },
     room: 3.5,
+    acoustics: { tail: 4.5, wet: 0.42, predelay: 0.11, tone: 4000, plate: 0.8 },
+    clapAlong: 40,
     roar: true,
     waves: false,
     fire: false,
@@ -100,6 +127,8 @@ export const VENUES: readonly Venue[] = [
     recordings: { bed: 'beach', end: 'applause-small' },
     crowd: null,
     room: 0,
+    acoustics: { tail: 0.5, wet: 0.06, predelay: 0, tone: 3500, plate: 0.25 },
+    clapAlong: 0,
     roar: false,
     waves: true,
     fire: false,
@@ -114,6 +143,8 @@ export const VENUES: readonly Venue[] = [
     recordings: { bed: 'campfire', end: 'applause-small' },
     crowd: null,
     room: 0,
+    acoustics: { tail: 0.8, wet: 0.08, predelay: 0.02, tone: 3000, plate: 0.3 },
+    clapAlong: 5,
     roar: false,
     waves: false,
     fire: true,
@@ -273,7 +304,7 @@ export function wavePlan(random: () => number, seconds: number): Wave[] {
 
 // ------------------------------------------------------------ reacting to the band
 
-export type CrowdEvent = 'start' | 'big' | 'end';
+export type CrowdEvent = 'start' | 'big' | 'fill' | 'end';
 
 export interface Reaction {
   /** Clapping hands (0 = none). */
@@ -301,6 +332,11 @@ export function reaction(v: Venue, e: CrowdEvent): Reaction | null {
       if (big) return { clappers: 0, seconds: 0, whoops: 14, whistles: 2, roar: 1 };
       if (rowdy) return { clappers: 0, seconds: 0, whoops: 2, whistles: 1, roar: 0 };
       return null;
+    case 'fill':
+      // A quick "woo!" after the drummer's fill, from places where people are joining in.
+      if (v.clapAlong === 0) return null;
+      if (big) return { clappers: 0, seconds: 0, whoops: 6, whistles: 1, roar: 0.4 };
+      return { clappers: 0, seconds: 0, whoops: rowdy ? 2 : 1, whistles: 0, roar: 0 };
     case 'end':
       return {
         clappers: v.audience,
@@ -310,4 +346,87 @@ export function reaction(v: Venue, e: CrowdEvent): Reaction | null {
         roar: big ? 1 : 0,
       };
   }
+}
+
+// ------------------------------------------------------------ joining in with the band
+
+/** Styles too gentle to clap along to. */
+export const NO_CLAP_STYLES: readonly string[] = ['ballad'];
+
+/** Where the band is, given on every beat. */
+export interface CrowdBeat {
+  /** Bar number from 0, and beat in the bar (0–3). */
+  bar: number;
+  beat: number;
+  /** How big the band is playing (0–2), and where it is in the song. */
+  energy: number;
+  chorus: boolean;
+  /** This bar ends with the drummer's fill. */
+  fill: boolean;
+  style: string;
+  /** Seconds (any steady clock). */
+  time: number;
+}
+
+export interface CrowdAction {
+  /** Clap on this beat, this loud (0–1: how many people have joined in). */
+  clap?: number;
+  /** Cheer now: the fill just ended. */
+  cheer?: boolean;
+}
+
+/** Seconds between cheers, so the crowd doesn't cheer every few bars. */
+const CHEER_GAP = 12;
+
+/**
+ * What the crowd does along with the band: people start clapping on beats 2
+ * and 4 when the band plays big (or in the chorus), a few at first and then
+ * everyone, and fade out when it calms down. Right after a drum fill they cheer.
+ */
+export class CrowdFollower {
+  private level = 0;
+  private fillBar = -10;
+  private lastCheer = -Infinity;
+
+  constructor(private venue: Venue) {}
+
+  /** A cheer from somewhere else (the band going big), so the next one waits. */
+  cheered(time: number): void {
+    this.lastCheer = time;
+  }
+
+  reset(): void {
+    this.level = 0;
+    this.fillBar = -10;
+  }
+
+  beat(b: CrowdBeat): CrowdAction {
+    const out: CrowdAction = {};
+    const v = this.venue;
+    if (b.beat === 0 && this.fillBar === b.bar - 1 && b.energy >= 1 && reaction(v, 'fill')) {
+      if (b.time - this.lastCheer >= CHEER_GAP) {
+        out.cheer = true;
+        this.lastCheer = b.time;
+      }
+    }
+    if (b.fill) this.fillBar = b.bar;
+
+    if (b.beat === 1 || b.beat === 3) {
+      const join =
+        v.clapAlong > 0 && !NO_CLAP_STYLES.includes(b.style) && (b.energy === 2 || (b.chorus && b.energy >= 1));
+      this.level = join ? Math.min(1, this.level + 0.2) : Math.max(0, this.level - 0.35);
+      if (this.level > 0.01) out.clap = this.level;
+    }
+    return out;
+  }
+}
+
+/**
+ * One clap from a crowd: when each person's hands meet (seconds after the
+ * beat). Nobody is exactly on time, and a big crowd is looser than a few friends.
+ */
+export function clapPlan(random: () => number, people: number): number[] {
+  const spread = people > 20 ? 0.035 : 0.02;
+  // Roughly bell-shaped: the average of two random numbers.
+  return Array.from({ length: people }, () => spread * (random() + random() - 1) + spread);
 }

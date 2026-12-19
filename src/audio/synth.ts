@@ -18,6 +18,17 @@ function freq(midi: number): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
+/** The room everything plays in: how long and bright its echo is (see Acoustics in music/ambience.ts). */
+export interface RoomSound {
+  tail: number;
+  wet: number;
+  predelay: number;
+  tone: number;
+}
+
+/** A small, warm room: makes notes bloom instead of stopping dead. */
+const DEFAULT_ROOM: RoomSound = { tail: 2.2, wet: 0.22, predelay: 0, tone: 20000 };
+
 export class Synth {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -25,6 +36,10 @@ export class Synth {
   private liveBus: GainNode | null = null;
   /** The finished mix, after the compressor (what recordings capture). */
   private out: AudioNode | null = null;
+  /** Follows the main volume but skips the room echo (for recordings of places, which have their own). */
+  private dryBus: GainNode | null = null;
+  private room: RoomSound = DEFAULT_ROOM;
+  private roomChain: { input: AudioNode; wet: GainNode } | null = null;
   /** Piano samples by MIDI note, filled in as they download. */
   private samples = new Map<number, AudioBuffer>();
   private samplesRequested = false;
@@ -55,6 +70,43 @@ export class Synth {
   setVolume(v: number): void {
     this.volume = v;
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(v * MASTER, this.ctx.currentTime, 0.02);
+    if (this.dryBus && this.ctx) this.dryBus.gain.setTargetAtTime(v * MASTER, this.ctx.currentTime, 0.02);
+  }
+
+  /** Change the room everything plays in (null = the usual small room). Crossfades, so nothing clicks. */
+  setRoom(room: RoomSound | null): void {
+    const r = room ?? DEFAULT_ROOM;
+    const same = (['tail', 'wet', 'predelay', 'tone'] as const).every((k) => r[k] === this.room[k]);
+    if (same) return;
+    this.room = r;
+    if (this.ctx) this.buildRoom(true);
+  }
+
+  private buildRoom(fade: boolean): void {
+    const ctx = this.ctx!;
+    const r = this.room;
+    const now = ctx.currentTime;
+    const delay = ctx.createDelay(1);
+    delay.delayTime.value = r.predelay;
+    const conv = ctx.createConvolver();
+    conv.buffer = roomImpulse(ctx, r.tail);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = Math.min(r.tone, ctx.sampleRate / 2 - 100);
+    lp.Q.value = 0.5;
+    const wet = ctx.createGain();
+    wet.gain.setValueAtTime(fade ? 0 : r.wet, now);
+    if (fade) wet.gain.setTargetAtTime(r.wet, now, 0.2);
+    this.master!.connect(delay).connect(conv).connect(lp).connect(wet).connect(this.out!);
+    const old = this.roomChain;
+    this.roomChain = { input: delay, wet };
+    if (old) {
+      old.wet.gain.setTargetAtTime(0, now, 0.2);
+      setTimeout(() => {
+        this.master?.disconnect(old.input);
+        old.wet.disconnect();
+      }, 1500);
+    }
   }
 
   /** Loudness of the player's live notes on top of the main volume (1 = normal). */
@@ -226,9 +278,9 @@ export class Synth {
   }
 
   /** The audio graph, for the jam band and recording. Null until the browser allows audio. */
-  graph(): { ctx: AudioContext; master: GainNode; out: AudioNode } | null {
-    if (this.suspended || !this.ctx || !this.master || !this.out) return null;
-    return { ctx: this.ctx, master: this.master, out: this.out };
+  graph(): { ctx: AudioContext; master: GainNode; out: AudioNode; dry: AudioNode } | null {
+    if (this.suspended || !this.ctx || !this.master || !this.out || !this.dryBus) return null;
+    return { ctx: this.ctx, master: this.master, out: this.out, dry: this.dryBus };
   }
 
   /**
@@ -275,17 +327,16 @@ export class Synth {
       const live = ctx.createGain();
       live.gain.value = this.liveGain;
       live.connect(master);
-      // A small, warm room: makes notes bloom instead of stopping dead.
-      const reverb = ctx.createConvolver();
-      reverb.buffer = roomImpulse(ctx, 2.2);
-      const wet = ctx.createGain();
-      wet.gain.value = 0.22;
-      master.connect(reverb).connect(wet).connect(comp);
+      const dry = ctx.createGain();
+      dry.gain.value = this.volume * MASTER;
+      dry.connect(comp);
       ctx.addEventListener('statechange', () => this.listeners.forEach((fn) => fn()));
       this.ctx = ctx;
       this.master = master;
       this.liveBus = live;
       this.out = comp;
+      this.dryBus = dry;
+      this.buildRoom(false);
       this.loadSamples();
     }
     return this.ctx;

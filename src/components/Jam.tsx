@@ -16,7 +16,7 @@ import { speak } from '../audio/speech';
 import { synth } from '../audio/synth';
 import { bus } from '../input/bus';
 import { computerKeyLabels } from '../input/useComputerKeys';
-import { getVenue, isVenueId, type VenueId } from '../music/ambience';
+import { CrowdFollower, getVenue, isVenueId, type VenueId } from '../music/ambience';
 import { safeNotes } from '../music/band/chords';
 import { getStyle, type Part } from '../music/band/styles';
 import { clampTempo } from '../music/band/tempo';
@@ -118,11 +118,38 @@ export function Jam({ onBack }: { onBack: () => void }) {
   // The crowd listens: quieter while the band plays, a cheer when it gets going or goes big, applause at the end.
   const live = snap.playing && snap.countIn === 0 && !snap.ending;
   useEffect(() => ambience.setActivity(live, snap.energy), [ambience, live, snap.energy]);
+  // Each place has its own echo, for the band and the player's piano. Back to the usual room on leaving.
+  useEffect(() => {
+    const a = venue ? getVenue(venue).acoustics : null;
+    synth.setRoom(a);
+    band.setPlate(a?.plate ?? 1);
+  }, [venue, band, sound.suspended]);
+  useEffect(() => () => synth.setRoom(null), []);
+  // The crowd joins in: clapping on 2 and 4 when the band goes big or reaches the chorus, a cheer after fills.
+  const follower = useMemo(() => (venue ? new CrowdFollower(getVenue(venue)) : null), [venue]);
+  useEffect(() => {
+    band.onBeat = follower
+      ? (b) => {
+          const a = follower.beat({ ...b, time: b.at });
+          if (a.clap) ambience.clap(b.at, a.clap);
+          if (a.cheer) ambience.react('fill', Math.max(0, b.at - synth.now()));
+        }
+      : null;
+    return () => {
+      band.onBeat = null;
+    };
+  }, [band, follower, ambience]);
   useEffect(() => {
     if (live) ambience.react('start');
   }, [ambience, live]);
   useEffect(() => {
-    if (live && snap.energy === 2) ambience.react('big');
+    if (live) follower?.reset();
+  }, [live, follower]);
+  useEffect(() => {
+    if (live && snap.energy === 2) {
+      ambience.react('big');
+      follower?.cheered(synth.now());
+    }
   }, [ambience, snap.energy]);
   useEffect(() => {
     if (snap.ending) ambience.react('end', 1.1);

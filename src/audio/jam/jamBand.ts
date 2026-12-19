@@ -189,6 +189,20 @@ export function swungOffset(style: Style, step: number): number {
   return pos % 2 === 1 ? (style.swing / 6) * 0.5 : 0;
 }
 
+/** One beat of the band, for anything that follows along (the crowd). */
+export interface BandBeat {
+  bar: number;
+  /** 0–3. */
+  beat: number;
+  energy: number;
+  chorus: boolean;
+  /** This bar ends with the drummer's fill. */
+  fill: boolean;
+  style: string;
+  /** When it sounds (audio clock). */
+  at: number;
+}
+
 export class JamBand {
   readonly harmonizer: Harmonizer;
   private settings: BandSettings;
@@ -208,6 +222,12 @@ export class JamBand {
   private voices = new Map<Part, { stop: Stop; end: number }[]>();
   private timeline: (BandSnapshot & { time: number })[] = [];
   private history: string[] = [];
+  private plate = 1;
+  /**
+   * Called as each beat is booked (a little ahead of time), with when it will
+   * sound on the audio clock, so a crowd can clap and cheer in time.
+   */
+  onBeat: ((b: BandBeat) => void) | null = null;
 
   constructor(settings: BandSettings) {
     this.settings = settings;
@@ -254,8 +274,15 @@ export class JamBand {
       s.setPart(p, ps.on ? ps.volume * ps.volume * PART_LEVEL[p] * 1.6 : 0);
     }
     s.setTempo(tempoOf(this.settings));
+    s.setPlate(this.plate);
     s.setDrawbars(this.style.organ ?? '888600000');
     void s.prepare(PARTS.filter((p) => this.settings.parts[p].on).map((p) => soundOf(this.settings, p)));
+  }
+
+  /** How much of the band's studio reverb to keep: a place with its own echo needs less. */
+  setPlate(amount: number): void {
+    this.plate = amount;
+    this.sound?.setPlate(amount);
   }
 
   /** Load the instruments ahead of time (once the browser allows sound). */
@@ -441,6 +468,16 @@ export class JamBand {
         return;
       }
     }
+    if (pos % 4 === 0)
+      this.onBeat?.({
+        bar,
+        beat: pos / 4,
+        energy: this.plan.energy,
+        chorus: this.plan.chorus,
+        fill: this.plan.fill,
+        style: this.settings.style,
+        at: grid,
+      });
 
     const h = this.harmonizer;
     const heard = this.beatNow();
