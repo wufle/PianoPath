@@ -3,13 +3,15 @@ import { useApp } from '../AppContext';
 import { STREAKS, praiseFor } from '../audio/phrases';
 import { speak } from '../audio/speech';
 import { synth } from '../audio/synth';
-import { bus, micGate } from '../input/bus';
+import { VOICES, type VoiceDef } from '../audio/voices';
+import { bus, markAppSounding, micGate } from '../input/bus';
 import { computerKeyLabels } from '../input/useComputerKeys';
 import { useMidiPress } from '../input/useMidiPress';
 import {
   INVADER_LEVELS,
   InvaderGame,
   SHIELDS,
+  STRIKES,
   invaderName,
   isInvaderRecords,
   withBest,
@@ -27,6 +29,30 @@ import { MidiHint } from './MidiHint';
 const GOOD = '#22B573';
 const BAD = '#F2545B';
 const NEUTRAL = '#B9C3DA';
+
+/** The invaders' singing voice: a wobbly little "ooo". */
+const INVADER_VOICE: VoiceDef = {
+  ...VOICES.bells,
+  label: 'Invader',
+  partials: [
+    { type: 'sine', mult: 1, gain: 1 },
+    { type: 'triangle', mult: 1, gain: 0.35, detune: 18 },
+    { type: 'sine', mult: 2, gain: 0.12 },
+  ],
+  attack: 0.03,
+  decay: 0.12,
+  sustain: 0.7,
+  fade: null,
+  release: 0.12,
+  filter: { base: 2400, vel: 1800, end: 1, time: 1, q: 0.6 },
+  level: 0.24,
+};
+
+/** An invader sings `midi`; loudness 0–1. Marked so the microphone doesn't take it for the player. */
+function sing(midi: number, loudness: number, when = synth.now(), dur = 0.26) {
+  synth.tone(INVADER_VOICE, midi, when, dur, Math.round(25 + 100 * loudness));
+  markAppSounding(midi, when - synth.now() + dur + 0.15);
+}
 
 /** Note Invaders: pick a level, then zap the notes marching along the staff. */
 export function NoteInvaders({ onBack }: { onBack: () => void }) {
@@ -120,6 +146,9 @@ type Phase = 'ready' | 'play' | 'paused' | 'done';
 
 function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels }: RoundProps) {
   const { held, setKeysBase, touch, midi, settings } = useApp();
+  const [singing, setSinging] = usePlayerState('invadersSing', true, (v): v is boolean => typeof v === 'boolean');
+  const singingRef = useRef(singing);
+  singingRef.current = singing;
   const game = useMemo(() => new InvaderGame(level), [level]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fx = useRef<InvaderFx>({ cannonY: null, hurtAt: -10, spacing: 0 });
@@ -146,6 +175,7 @@ function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels
         maxShields: SHIELDS,
         colour,
         names: false,
+        jammed: game.jammed,
       },
       fx.current,
     );
@@ -183,6 +213,12 @@ function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels
             good: false,
           });
           setTick((t) => t + 1);
+        } else if (e.type === 'sing') {
+          if (singingRef.current) sing(e.invader.midi, e.loudness);
+        } else if (e.type === 'boss') {
+          // The boss sings its whole tune once as it arrives.
+          if (singingRef.current) e.tune.forEach((inv, k) => sing(inv.midi, 0.7, synth.now() + 0.15 + k * 0.3));
+          setMessage({ text: 'Boss tune! Zap its notes in order, from the crown along.', good: true });
         } else if (e.type === 'end') {
           end();
         }
@@ -221,8 +257,18 @@ function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels
           setMessage(shout ? { text: shout, good: true } : null);
         } else if (result.type === 'wrong') {
           setFlash({ midi: ev.midi, good: false });
+          fx.current.hurtAt = result.shieldLost ? game.time : fx.current.hurtAt;
+          micGate.until = performance.now() + 250;
+          synth.drum(result.shieldLost ? 'snare' : 'kick', 60);
           const name = result.hint ? invaderName(result.hint.midi, result.hint.flat) : '';
-          setMessage({ text: name ? `Not that one. The closest invader is ${name}.` : 'Not that one.', good: false });
+          setMessage({
+            text: result.shieldLost
+              ? 'Three strikes! Shield down. Look first, then play.'
+              : `Strike ${result.strikes}! ${name ? `That one is ${name}.` : ''} Look before you press.`,
+            good: false,
+          });
+        } else if (result.type === 'jammed') {
+          setMessage({ text: 'Cannon cooling down. Take a breath and look.', good: false });
         }
         setTick((t) => t + 1);
       }),
@@ -255,11 +301,30 @@ function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels
               <Icon key={i} name="shield" size={20} className={i < game.shields ? 'on' : ''} />
             ))}
           </span>
+          <span
+            className="strikes"
+            aria-label={`${game.strikes} of ${STRIKES} strikes`}
+            title="Wrong keys: three break a shield"
+          >
+            {Array.from({ length: STRIKES }, (_, i) => (
+              <Icon key={i} name="close" size={16} className={i < game.strikes ? 'on' : ''} />
+            ))}
+          </span>
           <span className="hud-score">{game.score}</span>
           <span className="hud-left">
-            {game.hits}/{level.count}
+            {game.hits}/{game.total}
           </span>
         </div>
+        <button
+          className={`icon-btn${singing ? '' : ' off'}`}
+          onClick={() => setSinging(!singing)}
+          title={
+            singing ? 'Invaders sing their notes (tap to make them quiet)' : 'Invaders are quiet (tap to let them sing)'
+          }
+          aria-pressed={singing}
+        >
+          <Icon name="sound" size={18} />
+        </button>
         {(phase === 'play' || phase === 'paused') && (
           <button className="icon-btn" onClick={togglePause} title={phase === 'play' ? 'Pause' : 'Go on'}>
             <Icon name={phase === 'play' ? 'pause' : 'play'} size={18} />
@@ -271,6 +336,8 @@ function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels
         {phase === 'ready' && (
           <div className="invaders-overlay">
             <h2>Ready?</h2>
+            <p>Each invader sings its note, louder as it comes closer.</p>
+            <p>Look before you play: a wrong key is a strike, and three strikes break a shield.</p>
             <p>Play any key to start, or press Start.</p>
             <button className="btn primary big" onClick={() => setPhase('play')} autoFocus>
               Start <Icon name="play" size={18} />
@@ -290,7 +357,7 @@ function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels
             <h2>{game.won ? 'Wave cleared!' : 'The invaders got through'}</h2>
             {game.won && <Stars n={game.stars} size={34} />}
             <p>
-              You zapped {game.hits} of {level.count}.{game.bestCombo >= 3 && ` Best run: ${game.bestCombo} in a row.`}
+              You zapped {game.hits} of {game.total}.{game.bestCombo >= 3 && ` Best run: ${game.bestCombo} in a row.`}
             </p>
             {game.won && (
               <p className="invaders-score">

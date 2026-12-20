@@ -3503,6 +3503,20 @@ button.switch {
   fill: color-mix(in srgb, var(--good) 30%, transparent);
 }
 
+.invaders-hud .strikes {
+  display: flex;
+  gap: 0;
+  color: var(--line);
+}
+
+.invaders-hud .strikes .icon.on {
+  color: var(--bad);
+}
+
+.invaders .icon-btn.off {
+  opacity: 0.45;
+}
+
 .invaders-hud .hud-score {
   font-size: 1.25rem;
   min-width: 3ch;
