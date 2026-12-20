@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatChord } from '../../music/chordfinder/chordName';
 import { prettyAccidentals, spellPitchClass, type MusicalKey } from '../../music/chordfinder/key';
 import type { ProgressionItem } from '../../music/chordfinder/progression';
@@ -16,7 +16,7 @@ interface ChordEditorProps {
   onMove: (dir: -1 | 1) => void;
   /** Swap in a variation. */
   onReplace: (item: ProgressionItem) => void;
-  /** Hear a chord on its own (pointing at a variation). */
+  /** Hear a chord on its own (the first click on a variation). */
   onPreview: (item: ProgressionItem) => void;
   /** Hear the chord with the ones either side of it. */
   onHearInPlace: () => void;
@@ -38,20 +38,37 @@ export function ChordEditor(props: ChordEditorProps) {
   const basses = bassVariations(item, spell);
   const flavours = flavourVariations(item);
 
+  // First click on a choice plays it; a second click on the same one swaps it in.
+  const [trying, setTrying] = useState<string | null>(null);
+  const itemText = formatChord(item.id, musicalKey).text;
+  useEffect(() => setTrying(null), [itemText, index]);
+
   const row = (list: Variation[], current?: number) =>
-    list.map((v, i) => (
-      <button
-        key={formatChord(v.item.id, musicalKey).text}
-        type="button"
-        className={`pill variation${i === current ? ' on' : ''}`}
-        aria-pressed={i === current}
-        onPointerEnter={(e) => !touch && e.pointerType === 'mouse' && i !== current && onPreview(v.item)}
-        onClick={() => i !== current && onReplace(v.item)}
-      >
-        <ChordSymbol name={formatChord(v.item.id, musicalKey)} />
-        <span className="variation-word">{v.label}</span>
-      </button>
-    ));
+    list.map((v, i) => {
+      const text = formatChord(v.item.id, musicalKey).text;
+      const isTrying = trying === text;
+      return (
+        <button
+          key={text}
+          type="button"
+          className={`pill variation${i === current ? ' on' : ''}${isTrying ? ' trying' : ''}`}
+          aria-pressed={i === current}
+          onClick={() => {
+            if (i === current) return;
+            if (isTrying) {
+              setTrying(null);
+              onReplace(v.item);
+            } else {
+              setTrying(text);
+              onPreview(v.item);
+            }
+          }}
+        >
+          <ChordSymbol name={formatChord(v.item.id, musicalKey)} />
+          <span className="variation-word">{isTrying ? `${touch ? 'Tap' : 'Click'} again to use it` : v.label}</span>
+        </button>
+      );
+    });
 
   return (
     <section ref={panel} className="chord-editor" aria-label={`Change ${formatChord(item.id, musicalKey).text}`}>
@@ -87,8 +104,8 @@ export function ChordEditor(props: ChordEditorProps) {
         <div className="variations">{row(flavours)}</div>
       </div>
       <p className="chips-hint">
-        {touch ? 'Tap a choice to swap it in' : 'Point at a choice to hear it. Click to swap it in'} and hear it with
-        the chords around it.
+        {touch ? 'Tap' : 'Click'} a choice to hear it. {touch ? 'Tap' : 'Click'} it again to use it, and you’ll hear it
+        with the chords around it.
       </p>
     </section>
   );

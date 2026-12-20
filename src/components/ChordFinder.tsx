@@ -521,6 +521,7 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
             undo={progression}
             stylePicker={<StylePicker value={style} onChange={setStyle} />}
             onAudition={(item) => {
+              player.stop(); // so the chord you picked isn't lost under the playback
               audition(item.notes);
               flashNotes(item.notes);
             }}

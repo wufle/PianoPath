@@ -1066,6 +1066,14 @@
 .cf .pill.variation:hover:not(.on) {
   border-color: var(--seventh);
 }
+.cf .pill.variation.trying {
+  border-color: var(--seventh);
+  background: color-mix(in srgb, var(--seventh) 16%, var(--card));
+}
+.cf .pill.variation.trying .variation-word {
+  color: var(--ink);
+  font-weight: 600;
+}
 .cf .pill.variation.on {
   border-color: var(--root);
   background: color-mix(in srgb, var(--root) 18%, var(--card));
