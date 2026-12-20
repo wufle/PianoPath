@@ -25,7 +25,7 @@ describe('phrases', () => {
     setFunMode(true);
     const recorded = new Set(allPhrases());
     for (let i = 0; i < 200; i++) {
-      for (const t of [say.gotIt, say.findMore(3), say.findAgain, say.rhythmPass, say.rhythmFail, say.copyIntro, say.copyWrong, say.higherAnswer(i % 2 === 0, true), say.practise(1, 2)])
+      for (const t of [say.gotIt, say.findMore(3), say.findAgain, say.rhythmPass, say.rhythmFail, say.copyIntro, say.copyWrong, say.parrotWrong, say.parrotOver, say.higherAnswer(i % 2 === 0, true), say.practise(1, 2)])
         expect(recorded).toContain(spoken(t));
     }
     // Hints keep one opener each, so they don't multiply the recordings.

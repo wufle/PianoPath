@@ -7,6 +7,7 @@ import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
+import { Parrot } from './Parrot';
 
 interface Props {
   profile: Profile;
@@ -19,6 +20,7 @@ interface Props {
   onFreePlay: () => void;
   onJam: () => void;
   onChords: () => void;
+  onParrot: () => void;
 }
 
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
@@ -42,6 +44,7 @@ export function Home({
   onFreePlay,
   onJam,
   onChords,
+  onParrot,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
   const UNIT_COLOURS = theme.units;
@@ -128,6 +131,24 @@ export function Home({
           </button>
         )}
         {!next && <p className="all-done">You've finished every lesson. Play any song again to collect more stars.</p>}
+      </section>
+
+      <section className="unit mine games" style={{ '--unit': 'var(--sky)' } as React.CSSProperties}>
+        <div className="unit-head">
+          <h2>Games</h2>
+          <p>Quick games to train your ears and eyes.</p>
+        </div>
+        <div className="tiles">
+          <button className="tile" onClick={onParrot}>
+            <span className="art game-art">
+              <Parrot size={58} />
+            </span>
+            <span className="title">Echo Parrot</span>
+            <span className="meta">
+              <span className="tag">Copy the tune by ear</span>
+            </span>
+          </button>
+        </div>
       </section>
 
       <section className="unit mine" style={{ '--unit': 'var(--rose)' } as React.CSSProperties}>
