@@ -9,6 +9,7 @@ import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
 import { Parrot } from './Parrot';
 import { InvaderArt } from './InvaderArt';
+import { ChordsArt, FreePlayArt, JamArt } from './PlayArt';
 
 interface Props {
   profile: Profile;
@@ -74,18 +75,6 @@ export function Home({
           PianoPath
         </div>
         <span className="spacer" />
-        <button className="icon-btn" onClick={onFreePlay} title="Free play">
-          <Icon name="note" />
-          <span>Free play</span>
-        </button>
-        <button className="icon-btn" onClick={onJam} title="Jam with the band">
-          <Icon name="guitar" />
-          <span>Jam</span>
-        </button>
-        <button className="icon-btn" onClick={onChords} title="Chord finder: play a chord and see its name">
-          <Icon name="chord" />
-          <span>Chords</span>
-        </button>
         <button className="icon-btn" onClick={onSettings} title="Settings">
           <Icon name="gear" />
           <span>Settings</span>
@@ -136,16 +125,50 @@ export function Home({
         {!next && <p className="all-done">You've finished every lesson. Play any song again to collect more stars.</p>}
       </section>
 
-      <section
-        className="unit mine games"
-        style={{ '--unit': UNIT_COLOURS[1 % UNIT_COLOURS.length] } as React.CSSProperties}
-      >
+      <section className="unit mine play" aria-label="Play">
         <div className="unit-head">
-          <h2>Games</h2>
-          <p>Train your eyes and ears, and have fun doing it.</p>
+          <h2>Play</h2>
+          <p>Games, a band to jam with, and more.</p>
         </div>
         <div className="tiles">
-          <button className="tile" onClick={onInvaders}>
+          <button
+            className="tile"
+            onClick={onFreePlay}
+            style={{ '--unit': UNIT_COLOURS[2 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <FreePlayArt />
+            <span className="title">Free play</span>
+            <span className="meta">
+              <span className="tag">Play anything you like</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onJam}
+            style={{ '--unit': UNIT_COLOURS[3 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <JamArt />
+            <span className="title">Jam</span>
+            <span className="meta">
+              <span className="tag">Play with a band</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onChords}
+            style={{ '--unit': UNIT_COLOURS[5 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <ChordsArt />
+            <span className="title">Chords</span>
+            <span className="meta">
+              <span className="tag">Find any chord’s name</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onInvaders}
+            style={{ '--unit': UNIT_COLOURS[1 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
             <span className="art invader-art">
               <InvaderArt level={{ clef: 'treble', notes: [60, 62, 64, 65, 67, 69, 71, 72] }} />
             </span>
@@ -154,7 +177,11 @@ export function Home({
               <span className="tag">Zap notes on the staff</span>
             </span>
           </button>
-          <button className="tile" onClick={onParrot}>
+          <button
+            className="tile"
+            onClick={onParrot}
+            style={{ '--unit': UNIT_COLOURS[4 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
             <span className="art game-art">
               <Parrot size={58} />
             </span>

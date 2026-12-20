@@ -3610,3 +3610,29 @@ button.switch {
 .invader-svg .art-cannon {
   fill: color-mix(in srgb, var(--unit) 40%, var(--ink));
 }
+
+/* ---------- Home: Play tiles ---------- */
+
+.play .tile .art.play-art {
+  color: color-mix(in srgb, var(--unit) 70%, var(--ink));
+}
+
+.play-art-label {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 14px;
+  fill: currentColor;
+}
+
+.jam-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+@media (min-width: 900px) {
+  .play .tiles {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
