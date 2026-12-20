@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react';
 import { useApp } from '../AppContext';
+import { exportSave, importSave, readSaveFile } from '../saveSync';
 import { PLAYER_VOICES, VOICES } from '../audio/voices';
 import { noteNameWithOctave } from '../music/notes';
 import { THEMES } from '../themes';
@@ -17,6 +19,28 @@ export function Settings({
   onSoundCheck: () => void;
 }) {
   const { settings, sound, midi, mic, theme, setTheme } = useApp();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [loadError, setLoadError] = useState(false);
+
+  const saveToFile = () => {
+    const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `pianopath-save-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const loadFromFile = async (file: File) => {
+    const text = await file.text();
+    if (!readSaveFile(text)) {
+      setLoadError(true);
+      return;
+    }
+    setLoadError(false);
+    if (!confirm('Load this save? It replaces the players, stars and settings in this browser.')) return;
+    if (importSave(text)) location.reload();
+  };
 
   const midiText =
     midi.status === 'unsupported'
@@ -234,7 +258,31 @@ export function Settings({
           />
           Unlock all lessons
         </label>
-        <p className="muted">Progress is saved in this browser on this device.</p>
+        <h3>Move to another device</h3>
+        <p className="muted">
+          Players, stars and settings are saved in this browser on this device. To take them to another browser,
+          another device or the PianoPath website, save them to a file here, then load that file there.
+        </p>
+        <p className="save-file">
+          <button className="btn small ghost" onClick={saveToFile}>
+            <Icon name="save" size={16} /> Save to a file
+          </button>
+          <button className="btn small ghost" onClick={() => fileInput.current?.click()}>
+            <Icon name="upload" size={16} /> Load from a file
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = ''; // so the same file can be picked again
+              if (f) void loadFromFile(f);
+            }}
+          />
+        </p>
+        {loadError && <p className="bad">That file isn&rsquo;t a PianoPath save. Pick the file made by Save to a file.</p>}
         <button className="btn ghost small" onClick={onSetup}>
           <Icon name="restart" size={16} /> Run the setup check again
         </button>

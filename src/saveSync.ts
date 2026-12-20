@@ -99,6 +99,55 @@ export async function restoreFromFile(): Promise<void> {
   }
 }
 
+/**
+ * A save file to carry players, stars and settings to another browser or device
+ * (such as the PianoPath website, which can't see this computer's save file).
+ * Same shape as saves/pianopath.json, so that file can be loaded too.
+ */
+export function makeSaveFile(items: Record<string, string>, savedAt: number): string {
+  return JSON.stringify({ app: 'PianoPath', savedAt, items }, null, 1);
+}
+
+/** The `pianopath.*` items in a save file, or null if it isn't one. */
+export function readSaveFile(text: string): Record<string, string> | null {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isSave(data)) return null;
+  const items: Record<string, string> = {};
+  for (const [k, v] of Object.entries(data.items)) {
+    if (k.startsWith(PREFIX) && typeof v === 'string') items[k] = v;
+  }
+  return Object.keys(items).length ? items : null;
+}
+
+/** Everything this browser has saved, as a file's text. */
+export function exportSave(): string {
+  const s = snapshot();
+  return makeSaveFile(s.items, s.savedAt);
+}
+
+/**
+ * Replaces everything this browser has saved with a save file's contents.
+ * Returns false (changing nothing) if the text isn't a save. Reload afterwards.
+ */
+export function importSave(text: string): boolean {
+  const items = readSaveFile(text);
+  if (!items) return false;
+  const old: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k?.startsWith(PREFIX)) old.push(k);
+  }
+  for (const k of old) localStorage.removeItem(k);
+  for (const [k, v] of Object.entries(items)) localStorage.setItem(k, v);
+  markChanged(); // newest now, so it also reaches this computer's save file
+  return true;
+}
+
 /** Note that something changed; it reaches the file a moment later. */
 export function markChanged(): void {
   try {

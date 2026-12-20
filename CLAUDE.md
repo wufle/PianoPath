@@ -4,7 +4,7 @@ Free play-along piano course for beginners (built for a child learning from scra
 
 ## Stack
 
-- Vite + React + TypeScript (strict), Vitest, no backend. Progress lives in localStorage (`pianopath.*` keys), mirrored by `src/saveSync.ts` to `saves/pianopath.json` through a small `/api/save` middleware in `vite.config.ts` (newer copy wins on start; no-op without the dev/preview server).
+- Vite + React + TypeScript (strict), Vitest, no backend. Progress lives in localStorage (`pianopath.*` keys), mirrored by `src/saveSync.ts` to `saves/pianopath.json` through a small `/api/save` middleware in `vite.config.ts` (newer copy wins on start; no-op without the dev/preview server). To move everything to another browser or the website, Settings → For grown-ups has Save to a file / Load from a file (`exportSave`/`importSave`; same format as `saves/pianopath.json`, so that file loads too; loading replaces all `pianopath.*` keys and reloads).
 - Settings are per player: use `usePlayerState(name, …)` in components (or `usePlayerSetting(playerId, …)` in App/hooks). They live at `pianopath.player.<id>.<name>`, fall back to the old shared `pianopath.<name>`, and are removed with the player. Only progress, `setupDone` and `mySongs` are shared.
 - Input: Web MIDI, microphone pitch detection, on-screen keys and computer keys all feed `src/input/bus.ts`.
 - Sound: `src/audio/synth.ts`. Grand piano = Salamander samples in `public/samples/piano/` (CC-BY 3.0, credited in Settings and README), pitch-shifted from the nearest sample, plus a generated room reverb. Other voices are Web Audio synths.

@@ -1553,6 +1553,18 @@ kbd {
   margin: 10px 0;
 }
 
+.settings section h3 {
+  margin: 20px 0 4px;
+  font-size: 1.05rem;
+}
+
+.settings .save-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
 .voices {
   display: flex;
   flex-wrap: wrap;
