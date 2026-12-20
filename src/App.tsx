@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AppContext, type AppContextValue } from './AppContext';
 import {
   isNarrator,
@@ -10,6 +10,7 @@ import {
 import { synth } from './audio/synth';
 import { useSynth } from './audio/useSynth';
 import { FreePlay } from './components/FreePlay';
+import { hasSharedProgression } from './components/chordfinder/shareLink';
 import { Home } from './components/Home';
 import { Jam } from './components/Jam';
 import { SoundCheck } from './components/SoundCheck';
@@ -33,12 +34,16 @@ import { setFunMode } from './audio/phrases';
 import { applyTheme, getTheme } from './themes';
 import { forgetPlayer, usePersistentState, usePlayerSetting } from './usePersistentState';
 
+// Chord finder brings its own music theory library, so it loads when first opened.
+const ChordFinder = lazy(() => import('./components/ChordFinder'));
+
 type Screen =
   | { name: 'home' }
   | { name: 'profiles' }
   | { name: 'settings' }
   | { name: 'free' }
   | { name: 'jam' }
+  | { name: 'chords' }
   | { name: 'soundcheck' }
   | { name: 'lesson'; id: string }
   | { name: 'import' }
@@ -67,7 +72,10 @@ export function App() {
   setFunMode(fun); // before rendering, so every screen uses the right wording
   useEffect(() => applyNarrator(narrator), [narrator]);
   const [mySongs, setMySongs] = usePersistentState<Song[]>('pianopath.mySongs', [], isSongList);
-  const [screen, setScreen] = useState<Screen>({ name: 'home' });
+  // A shared chords link opens Chord finder straight away.
+  const [screen, setScreen] = useState<Screen>(() =>
+    hasSharedProgression(location.hash) ? { name: 'chords' } : { name: 'home' },
+  );
   const [held, setHeld] = useState<ReadonlySet<number>>(new Set());
   const [keysBase, setKeysBase] = useState(60);
   const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false);
@@ -226,6 +234,12 @@ export function App() {
     );
   } else if (screen.name === 'jam') {
     content = <Jam onBack={goHome} />;
+  } else if (screen.name === 'chords') {
+    content = (
+      <Suspense fallback={null}>
+        <ChordFinder onBack={goHome} />
+      </Suspense>
+    );
   } else if (screen.name === 'import') {
     content = (
       <ImportSong
@@ -300,6 +314,7 @@ export function App() {
         onSettings={() => setScreen({ name: 'settings' })}
         onFreePlay={() => setScreen({ name: 'free' })}
         onJam={() => setScreen({ name: 'jam' })}
+        onChords={() => setScreen({ name: 'chords' })}
       />
     );
   }

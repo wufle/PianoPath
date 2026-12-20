@@ -29,10 +29,25 @@ interface Props {
   hints?: ReadonlyMap<number, string>;
   /** Pressing keys plays them (sends to the input bus). */
   playable?: boolean;
+  /** Pressing a key calls this instead of playing it (e.g. to latch notes on and off). */
+  onTap?: (midi: number) => void;
+  /** How to write each note's name (e.g. spelled for the key: F# or Gb). */
+  label?: (midi: number) => string;
   className?: string;
 }
 
-export function Keyboard({ low, high, marks, names, nameOnly, hints, playable = true, className }: Props) {
+export function Keyboard({
+  low,
+  high,
+  marks,
+  names,
+  nameOnly,
+  hints,
+  playable = true,
+  onTap,
+  label = noteName,
+  className,
+}: Props) {
   const keys = useMemo(() => layoutKeyboard(low, high), [low, high]);
   const pointers = useRef(new Map<number, number>());
 
@@ -64,6 +79,7 @@ export function Keyboard({ low, high, marks, names, nameOnly, hints, playable = 
         onPointerDown={(e) => {
           if (!playable) return;
           e.preventDefault();
+          if (onTap) return onTap(k.midi);
           e.currentTarget.setPointerCapture(e.pointerId);
           release(e.pointerId);
           pointers.current.set(e.pointerId, k.midi);
@@ -77,7 +93,7 @@ export function Keyboard({ low, high, marks, names, nameOnly, hints, playable = 
         {hints?.get(k.midi) && <span className="hint">{hints.get(k.midi)}</span>}
         {k.midi === MIDDLE_C && <span className="middle-c" title="Middle C" />}
         {mark?.finger && <span className="finger">{mark.finger}</span>}
-        {showName && <span className="name">{noteName(k.midi)}</span>}
+        {showName && <span className="name">{label(k.midi)}</span>}
       </button>
     );
   };

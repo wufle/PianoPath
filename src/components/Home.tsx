@@ -18,6 +18,7 @@ interface Props {
   onSettings: () => void;
   onFreePlay: () => void;
   onJam: () => void;
+  onChords: () => void;
 }
 
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
@@ -40,6 +41,7 @@ export function Home({
   onSettings,
   onFreePlay,
   onJam,
+  onChords,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
   const UNIT_COLOURS = theme.units;
@@ -73,6 +75,10 @@ export function Home({
         <button className="icon-btn" onClick={onJam} title="Jam with the band">
           <Icon name="guitar" />
           <span>Jam</span>
+        </button>
+        <button className="icon-btn" onClick={onChords} title="Chord finder: play a chord and see its name">
+          <Icon name="chord" />
+          <span>Chords</span>
         </button>
         <button className="icon-btn" onClick={onSettings} title="Settings">
           <Icon name="gear" />
