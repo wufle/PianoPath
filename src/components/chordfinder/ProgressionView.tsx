@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { formatChord } from '../../music/chordfinder/chordName';
 import { keyLabel, type MusicalKey } from '../../music/chordfinder/key';
 import { writeMidiFile } from '../../music/chordfinder/midiFile';
@@ -29,7 +29,10 @@ interface ProgressionViewProps {
   player: { playing: boolean; step: number | null; play: (from?: number) => void; stop: () => void };
   /** Suggestions after the last chord. */
   nextUp: Suggestion[];
+  /** Add a suggestion (the second click). */
   onTry: (s: Suggestion) => void;
+  /** Hear a suggestion without adding it (the first click). */
+  onHearNext: (s: Suggestion) => void;
   onSurprise: () => void;
   /** Share a link to this progression; resolves to what happened. */
   onShare: () => Promise<'shared' | 'copied' | 'failed'>;
@@ -72,6 +75,7 @@ export function ProgressionView(props: ProgressionViewProps) {
     player,
     nextUp,
     onTry,
+    onHearNext,
     stylePicker,
     undo,
     simple,
@@ -87,6 +91,11 @@ export function ProgressionView(props: ProgressionViewProps) {
   // The chord picked to change. Cleared when the list no longer has it.
   const [picked, setPicked] = useState<number | null>(null);
   const selected = picked !== null && picked < items.length ? picked : null;
+  // First click on a suggestion plays it; a second click on the same one adds it.
+  const [trying, setTrying] = useState<string | null>(null);
+  const lastItem = items.at(-1);
+  const lastText = lastItem ? formatChord(lastItem.id, musicalKey).text : '';
+  useEffect(() => setTrying(null), [lastText, items.length]);
   const change = (next: ProgressionItem[], at: number) => {
     setItems(next);
     setPicked(at);
@@ -369,19 +378,32 @@ export function ProgressionView(props: ProgressionViewProps) {
       {last && nextUp.length > 0 && stylePicker && <div className="prog-style">{stylePicker}</div>}
       {last && nextUp.length > 0 && (
         <div className="try-row">
-          <span className="muted-inline">After {formatChord(last.id, musicalKey).text}, try</span>
-          {nextUp.slice(0, 4).map((s, i) => (
-            <button
-              key={s.text}
-              type="button"
-              className={`pill try${i === 0 ? ' first' : ''}`}
-              onClick={() => onTry(s)}
-              title={`Add ${s.text} to the progression`}
-            >
-              <ChordSymbol name={formatChord(s.id, musicalKey)} />
-              <span className="try-why">{s.reason}</span>
-            </button>
-          ))}
+          <span className="muted-inline">
+            After {formatChord(last.id, musicalKey).text}, try ({touch ? 'tap' : 'click'} to hear, again to add)
+          </span>
+          {nextUp.slice(0, 4).map((s, i) => {
+            const isTrying = trying === s.text;
+            return (
+              <button
+                key={s.text}
+                type="button"
+                className={`pill try${i === 0 ? ' first' : ''}${isTrying ? ' trying' : ''}`}
+                onClick={() => {
+                  if (isTrying) {
+                    setTrying(null);
+                    onTry(s);
+                  } else {
+                    setTrying(s.text);
+                    onHearNext(s);
+                  }
+                }}
+                title={isTrying ? `Add ${s.text} to your chords` : `Hear ${s.text}`}
+              >
+                <ChordSymbol name={formatChord(s.id, musicalKey)} />
+                <span className="try-why">{isTrying ? `${touch ? 'Tap' : 'Click'} again to add it` : s.reason}</span>
+              </button>
+            );
+          })}
         </div>
       )}
     </section>

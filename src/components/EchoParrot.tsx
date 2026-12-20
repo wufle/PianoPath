@@ -159,14 +159,25 @@ export function EchoParrot({ onBack }: { onBack: () => void }) {
     if (sung !== undefined && game.showKeys) m.set(sung, { fill: LIT });
     held.forEach((k) =>
       m.set(k, {
-        fill: game.wrongNote !== null && k === game.wrongNote ? BAD : game.phase === 'copy' || game.phase === 'right' ? GOOD : NEUTRAL,
+        fill:
+          game.wrongNote !== null && k === game.wrongNote
+            ? BAD
+            : game.phase === 'copy' || game.phase === 'right'
+              ? GOOD
+              : NEUTRAL,
       }),
     );
     return m;
   }, [level, game, singing, held]);
 
   const mood: ParrotMood =
-    singing !== null ? 'sing' : game?.phase === 'right' ? 'happy' : game?.phase === 'wrong' || game?.phase === 'over' ? 'sad' : 'idle';
+    singing !== null
+      ? 'sing'
+      : game?.phase === 'right'
+        ? 'happy'
+        : game?.phase === 'wrong' || game?.phase === 'over'
+          ? 'sad'
+          : 'idle';
 
   const header = (
     <header className="lesson-head">
@@ -219,7 +230,9 @@ export function EchoParrot({ onBack }: { onBack: () => void }) {
           <p className="parrot-score">
             You copied a tune <strong>{game.score}</strong> note{game.score === 1 ? '' : 's'} long.
           </p>
-          <p className="msg good">{record ? 'New record!' : `Your best on ${level.name}: ${best[game.level] ?? 0} notes`}</p>
+          <p className="msg good">
+            {record ? 'New record!' : `Your best on ${level.name}: ${best[game.level] ?? 0} notes`}
+          </p>
           <div className="row center">
             <button className="btn ghost big" onClick={() => setGame(null)}>
               Change level
@@ -234,7 +247,13 @@ export function EchoParrot({ onBack }: { onBack: () => void }) {
   }
 
   const listening = game.phase === 'listen';
-  const prompt = listening ? 'Listen…' : game.phase === 'copy' ? 'Your turn!' : game.phase === 'right' ? 'Yes!' : 'Oops!';
+  const prompt = listening
+    ? 'Listen…'
+    : game.phase === 'copy'
+      ? 'Your turn!'
+      : game.phase === 'right'
+        ? 'Yes!'
+        : 'Oops!';
   const message =
     game.phase === 'right'
       ? say.parrotRight[(round.current - 1 + say.parrotRight.length) % say.parrotRight.length]

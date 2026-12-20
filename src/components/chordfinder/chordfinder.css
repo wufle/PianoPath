@@ -1107,3 +1107,11 @@
   background: color-mix(in srgb, var(--seventh) 14%, var(--card));
   font-weight: 600;
 }
+.cf .pill.try.trying {
+  border-color: var(--seventh);
+  background: color-mix(in srgb, var(--seventh) 16%, var(--card));
+}
+.cf .pill.try.trying .try-why {
+  color: var(--ink);
+  font-weight: 600;
+}

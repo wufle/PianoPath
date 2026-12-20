@@ -260,8 +260,8 @@ export function Settings({
         </label>
         <h3>Move to another device</h3>
         <p className="muted">
-          Players, stars and settings are saved in this browser on this device. To take them to another browser,
-          another device or the PianoPath website, save them to a file here, then load that file there.
+          Players, stars and settings are saved in this browser on this device. To take them to another browser, another
+          device or the PianoPath website, save them to a file here, then load that file there.
         </p>
         <p className="save-file">
           <button className="btn small ghost" onClick={saveToFile}>
@@ -282,7 +282,9 @@ export function Settings({
             }}
           />
         </p>
-        {loadError && <p className="bad">That file isn&rsquo;t a PianoPath save. Pick the file made by Save to a file.</p>}
+        {loadError && (
+          <p className="bad">That file isn&rsquo;t a PianoPath save. Pick the file made by Save to a file.</p>
+        )}
         <button className="btn ghost small" onClick={onSetup}>
           <Icon name="restart" size={16} /> Run the setup check again
         </button>
