@@ -2,6 +2,8 @@
 
 A free, play-along piano course for complete beginners. Notes fall towards the keys, the music waits for you, and you earn stars as you go.
 
+**Play it now: [wufle.github.io/PianoPath](https://wufle.github.io/PianoPath/)** (works best in Chrome or Edge with a MIDI keyboard).
+
 ## What's in it
 
 - **A course from zero**: black-key groups → finding C → finger numbers → C position songs → left hand → both hands → scales (thumb tuck, C/G major, A minor, hands together) → chords (C/F/G, major and minor, lazy chords, left-hand and broken chords) → new rhythms (3/4 waltz time, dotted notes, rests) → new hand places (G position, sharps and flats, D position, middle C position, moving your hand, Minuet in G, Greensleeves) → bonus songs → famous tunes. 73 lessons in 11 units, all public-domain music, mixing songs with rhythm and listening games.
