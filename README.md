@@ -4,7 +4,7 @@ A free, play-along piano course for complete beginners. Notes fall towards the k
 
 ## What's in it
 
-- **A course from zero**: black-key groups → finding C → finger numbers → C position songs → left hand → both hands → scales (thumb tuck, C/G major, A minor, hands together) → chords (C/F/G, major and minor, lazy chords, left-hand and broken chords) → bonus songs. 59 lessons, all public-domain music, mixing songs with rhythm and listening games.
+- **A course from zero**: black-key groups → finding C → finger numbers → C position songs → left hand → both hands → scales (thumb tuck, C/G major, A minor, hands together) → chords (C/F/G, major and minor, lazy chords, left-hand and broken chords) → new rhythms (3/4 waltz time, dotted notes, rests) → new hand places (G position, sharps and flats, D position, middle C position, moving your hand, Minuet in G, Greensleeves) → bonus songs → famous tunes. 73 lessons in 11 units, all public-domain music, mixing songs with rhythm and listening games.
 - **Play-along**: falling notes show the note name and finger number, and the key to press glows.
   - 🐢 **Wait for me**: the music stops until you play the right note, so you go at your own pace (faster is fine too).
   - 🐇 **Keep time**: the music keeps going with a count-in and click, and notes are judged Perfect / Good / Missed.
@@ -21,7 +21,7 @@ A free, play-along piano course for complete beginners. Notes fall towards the k
 - **Voices**: Heart, Bella, Nicole, or MC Keys (a hype rapper) in Settings.
 - **Listening games**: "Higher or lower?" and "Copy me" (hear a short tune, play it back).
 - **First-time setup**: checks sound, connects the keyboard or microphone with a live test, and shows how to sit.
-- **Stars and unlocking**: 1–3 stars per lesson; the next lesson opens once you have a star. Day streaks.
+- **Stars and unlocking**: 1–3 stars per lesson; the next lesson opens once you have 2 stars. If a song in a lesson ends below that, it shows "Try again" instead of Next ("Unlock all lessons" in Settings turns this off). Day streaks.
 - **Players**: a profile for each learner, with their own stars. Saved in the browser and copied to `saves/pianopath.json` on this computer (daily backups in `saves/backups`), so progress survives cleared browser data or a different browser.
 - **Free play**: just play, with each note shown as a coloured bubble.
 - **Jam with the band**: just play, and a band follows you. It listens to your notes and finds chords that fit (or follows chords from your left hand straight away), plays bigger or gentler with you, leaves room while you play and answers back when you stop. Ten styles (pop, rock, blues, funk, reggae, hip-hop, dance, jazz, country, ballad) and nine band members (drums, percussion, bass, guitar, keys, strings, horns, bells, singers), each with its own instrument and way of playing; or let the band pick the chords and watch the chord strip. Recorded instruments, a drum-stick count-in, background places with a crowd, recording, and a proper last chord when you press Stop. Keys that always sound good glow green.
