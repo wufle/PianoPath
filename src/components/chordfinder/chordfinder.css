@@ -1101,3 +1101,9 @@
     font-size: 12px;
   }
 }
+.cf .pill.let-go {
+  cursor: pointer;
+  border: 2px solid var(--seventh);
+  background: color-mix(in srgb, var(--seventh) 14%, var(--card));
+  font-weight: 600;
+}
