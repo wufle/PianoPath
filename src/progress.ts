@@ -1,5 +1,5 @@
 /** Player profiles and their stars, kept in this browser's localStorage. */
-import { ALL_LESSONS } from './content/course';
+import { ALL_LESSONS, COURSE } from './content/course';
 
 export interface Profile {
   id: string;
@@ -87,4 +87,34 @@ export function isUnlocked(p: Profile, lessonIndex: number, unlockAll: boolean):
 /** The first lesson not passed yet, to suggest next. */
 export function nextLessonId(p: Profile): string | undefined {
   return ALL_LESSONS.find((l) => !hasPassed(p, l.id))?.id;
+}
+
+/** How far a player is through one unit, for its folded line on Home. */
+export interface UnitProgress {
+  done: number;
+  total: number;
+  stars: number;
+  /** Some lesson in it can be played. */
+  started: boolean;
+  /** Every lesson passed. */
+  finished: boolean;
+}
+
+export function unitProgress(p: Profile, unitIndex: number, unlockAll: boolean): UnitProgress {
+  const lessons = COURSE[unitIndex]?.lessons ?? [];
+  const done = lessons.filter((l) => hasPassed(p, l.id)).length;
+  return {
+    done,
+    total: lessons.length,
+    stars: lessons.reduce((a, l) => a + (p.stars[l.id] ?? 0), 0),
+    started: lessons.some((l) => isUnlocked(p, ALL_LESSONS.indexOf(l), unlockAll)),
+    finished: lessons.length > 0 && done === lessons.length,
+  };
+}
+
+/** The unit Home opens by itself: the one holding the next lesson, or the last one when all are done. */
+export function currentUnitIndex(p: Profile): number {
+  const next = nextLessonId(p);
+  const i = COURSE.findIndex((u) => u.lessons.some((l) => l.id === next));
+  return i >= 0 ? i : COURSE.length - 1;
 }

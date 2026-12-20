@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_LESSONS } from './content/course';
-import { PASS_STARS, hasPassed, isUnlocked, newProfile, nextLessonId, withStars } from './progress';
+import { ALL_LESSONS, COURSE } from './content/course';
+import {
+  PASS_STARS,
+  currentUnitIndex,
+  hasPassed,
+  isUnlocked,
+  newProfile,
+  nextLessonId,
+  unitProgress,
+  withStars,
+} from './progress';
 
 const [first, second, third] = ALL_LESSONS;
 
@@ -38,5 +47,26 @@ describe('passing lessons', () => {
 
   it('opens everything when a grown-up asks', () => {
     expect(isUnlocked(newProfile('Test', 'fox'), 5, true)).toBe(true);
+  });
+});
+
+describe('unit progress on Home', () => {
+  it('opens the unit with the next lesson and counts what is done', () => {
+    let p = newProfile('Test', 'fox');
+    expect(currentUnitIndex(p)).toBe(0);
+    expect(unitProgress(p, 0, false)).toMatchObject({ done: 0, stars: 0, started: true, finished: false });
+    expect(unitProgress(p, 1, false).started).toBe(false);
+    expect(unitProgress(p, 1, true).started).toBe(true);
+    for (const l of COURSE[0]!.lessons) p = withStars(p, l.id, 3);
+    const u0 = unitProgress(p, 0, false);
+    expect(u0).toMatchObject({ done: u0.total, stars: u0.total * 3, finished: true });
+    expect(currentUnitIndex(p)).toBe(1);
+    expect(unitProgress(p, 1, false).started).toBe(true);
+  });
+
+  it('keeps the last unit open when everything is done', () => {
+    let p = newProfile('Test', 'fox');
+    for (const l of ALL_LESSONS) p = withStars(p, l.id, 2);
+    expect(currentUnitIndex(p)).toBe(COURSE.length - 1);
   });
 });
