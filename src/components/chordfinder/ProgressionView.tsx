@@ -10,7 +10,9 @@ import {
   type SavedProgression,
 } from '../../music/chordfinder/progression';
 import type { Suggestion } from '../../music/chordfinder/suggest';
+import { replaceItem, inContext } from '../../music/chordfinder/variations';
 import { ChordChips } from './ChordChips';
+import { ChordEditor } from './ChordEditor';
 import { ChordSymbol } from './ChordSymbol';
 import { Contour } from './Contour';
 
@@ -39,6 +41,9 @@ interface ProgressionViewProps {
   /** Style picker shown above the "After X, try" row. */
   stylePicker?: React.ReactNode;
   onAudition: (item: ProgressionItem) => void;
+  /** Play a few chords one after another (a chord with its neighbours). */
+  onHearSequence: (items: ProgressionItem[]) => void;
+  touch: boolean;
   saved: SavedProgression[];
   setSaved: (saved: SavedProgression[]) => void;
 }
@@ -74,9 +79,19 @@ export function ProgressionView(props: ProgressionViewProps) {
     onShare,
     surpriseNote,
     onAudition,
+    onHearSequence,
+    touch,
     saved,
     setSaved,
   } = props;
+  // The chord picked to change. Cleared when the list no longer has it.
+  const [picked, setPicked] = useState<number | null>(null);
+  const selected = picked !== null && picked < items.length ? picked : null;
+  const change = (next: ProgressionItem[], at: number) => {
+    setItems(next);
+    setPicked(at);
+    onHearSequence(inContext(next, at));
+  };
   const [copied, setCopied] = useState(false);
   const text = progressionText(items, musicalKey);
   const last = items.at(-1);
@@ -292,7 +307,7 @@ export function ProgressionView(props: ProgressionViewProps) {
             : 'Recording is paused. Turn it on, then play some chords.'}
           <br />
           <button type="button" className="pill surprise big" onClick={onSurprise}>
-            <span aria-hidden="true">✦</span> Or let ChordFinder surprise you
+            <span aria-hidden="true">✦</span> Or let Chord finder surprise you
           </button>
         </p>
       ) : (
@@ -307,10 +322,38 @@ export function ProgressionView(props: ProgressionViewProps) {
             items={items}
             musicalKey={musicalKey}
             playing={player.step}
-            onAudition={onAudition}
-            onRemove={(i) => setItems(removeItem(items, i))}
-            onMove={(from, to) => setItems(moveItem(items, from, to))}
+            selected={selected}
+            onSelect={(i) => {
+              onAudition(items[i]!);
+              setPicked(selected === i ? null : i);
+            }}
+            onRemove={(i) => {
+              setItems(removeItem(items, i));
+              setPicked(null);
+            }}
+            onMove={(from, to) => {
+              setItems(moveItem(items, from, to));
+              setPicked(selected === from ? to : null);
+            }}
           />
+          {selected !== null && (
+            <ChordEditor
+              item={items[selected]!}
+              index={selected}
+              count={items.length}
+              musicalKey={musicalKey}
+              touch={touch}
+              onMove={(dir) => change(moveItem(items, selected, selected + dir), selected + dir)}
+              onReplace={(item) => change(replaceItem(items, selected, item), selected)}
+              onPreview={onAudition}
+              onHearInPlace={() => onHearSequence(inContext(items, selected))}
+              onRemove={() => {
+                setItems(removeItem(items, selected));
+                setPicked(null);
+              }}
+              onClose={() => setPicked(null)}
+            />
+          )}
           <div className="contour-scroll">
             <Contour
               chords={items.map((i) => i.id)}

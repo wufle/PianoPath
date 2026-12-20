@@ -49,8 +49,7 @@ export function PracticeView(props: PracticeViewProps) {
         <div className="practice-empty">
           <h2>Play along</h2>
           <p>
-            Practice needs a progression to play. Record some chords on the Progression tab, or let ChordFinder pick
-            one.
+            Practice needs a progression to play. Record some chords on the My chords tab, or let Chord finder pick one.
           </p>
           <button type="button" className="pill surprise big" onClick={onSurprise}>
             <span aria-hidden="true">✦</span> Surprise me with a progression

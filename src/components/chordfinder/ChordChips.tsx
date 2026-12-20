@@ -11,7 +11,10 @@ interface ChordChipsProps {
   musicalKey: MusicalKey;
   /** Index being played back, highlighted. */
   playing: number | null;
-  onAudition: (item: ProgressionItem) => void;
+  /** The chord picked to change, outlined. */
+  selected: number | null;
+  /** Click a chord: hear it and pick it. */
+  onSelect: (index: number) => void;
   onRemove: (index: number) => void;
   onMove: (from: number, to: number) => void;
 }
@@ -33,7 +36,7 @@ interface Drag {
 const DRAG_THRESHOLD = 6;
 
 /** The progression as chips: click to hear, drag to reorder (mouse or touch), × to remove. */
-export function ChordChips({ items, musicalKey, playing, onAudition, onRemove, onMove }: ChordChipsProps) {
+export function ChordChips({ items, musicalKey, playing, selected, onSelect, onRemove, onMove }: ChordChipsProps) {
   const list = useRef<HTMLOListElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const suppressClick = useRef(false);
@@ -45,7 +48,7 @@ export function ChordChips({ items, musicalKey, playing, onAudition, onRemove, o
   const onPointerDown = (e: React.PointerEvent<HTMLLIElement>, i: number) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('.chip-x')) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.setPointerCapture(e.pointerId);
+    // No pointer capture yet: with it, Chrome sends the click to the chip instead of its button.
     setDrag({
       from: i,
       startX: e.clientX,
@@ -63,6 +66,7 @@ export function ChordChips({ items, musicalKey, playing, onAudition, onRemove, o
     if (!drag) return;
     const moved = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
     if (!drag.active && moved < DRAG_THRESHOLD) return;
+    if (!drag.active) e.currentTarget.setPointerCapture(e.pointerId);
     setDrag({
       ...drag,
       active: true,
@@ -91,7 +95,7 @@ export function ChordChips({ items, musicalKey, playing, onAudition, onRemove, o
         {items.map((item, i) => (
           <ChipSlot key={`${i}-${item.id.rootPc}-${item.id.type}`} marker={showMarker(i)}>
             <li
-              className={`chip-chord${playing === i ? ' playing' : ''}${drag?.active && drag.from === i ? ' dragging' : ''}`}
+              className={`chip-chord${playing === i ? ' playing' : ''}${selected === i ? ' selected' : ''}${drag?.active && drag.from === i ? ' dragging' : ''}`}
               onPointerDown={(e) => onPointerDown(e, i)}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
@@ -100,7 +104,8 @@ export function ChordChips({ items, musicalKey, playing, onAudition, onRemove, o
               <button
                 type="button"
                 className="chip-play"
-                onClick={() => !suppressClick.current && onAudition(item)}
+                onClick={() => !suppressClick.current && onSelect(i)}
+                aria-pressed={selected === i}
                 onKeyDown={(e) => {
                   // Alt+Arrow moves the chord for keyboard users.
                   if (!e.altKey) return;
@@ -109,7 +114,7 @@ export function ChordChips({ items, musicalKey, playing, onAudition, onRemove, o
                   else return;
                   e.preventDefault();
                 }}
-                title="Click to hear it. Drag to move it (or Alt+←/→)."
+                title="Click to hear it and change it. Drag to move it (or Alt+←/→)."
               >
                 <ChordSymbol name={formatChord(item.id, musicalKey)} />
               </button>
@@ -132,7 +137,9 @@ export function ChordChips({ items, musicalKey, playing, onAudition, onRemove, o
           </span>
         </div>
       )}
-      <p className="chips-hint">{touch ? 'Tap' : 'Click'} a chord to hear it. Drag chords to change the order.</p>
+      <p className="chips-hint">
+        {touch ? 'Tap' : 'Click'} a chord to hear it and try it another way. Drag chords to change the order.
+      </p>
     </>
   );
 }

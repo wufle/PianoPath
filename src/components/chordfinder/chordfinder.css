@@ -1009,3 +1009,87 @@
     display: none;
   }
 }
+
+/* ---------- changing one chord in My chords ---------- */
+.cf .chip-chord.selected {
+  border-color: var(--seventh);
+  box-shadow: 0 0 0 2px var(--seventh);
+}
+.cf .chord-editor {
+  margin: 4px 0 18px;
+  padding: 14px 16px;
+  border: 2px solid var(--seventh);
+  border-radius: 16px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cf .editor-top {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+.cf .editor-sym {
+  font-size: 34px;
+}
+.cf .editor-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+.cf .chord-editor .pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cf .variation-group h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.cf .variations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cf .pill.variation {
+  cursor: pointer;
+  background: var(--paper);
+}
+.cf .pill.variation .sym {
+  font-size: 20px;
+  font-weight: 400;
+}
+.cf .pill.variation:hover:not(.on) {
+  border-color: var(--seventh);
+}
+.cf .pill.variation.on {
+  border-color: var(--root);
+  background: color-mix(in srgb, var(--root) 18%, var(--card));
+  cursor: default;
+}
+.cf .variation-word {
+  font-size: 13px;
+  color: var(--muted);
+}
+.cf .chord-editor .chips-hint {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .cf .chord-editor {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .cf .editor-moves {
+    margin-left: 0;
+  }
+  .cf .chord-editor .pill {
+    padding: 6px 11px;
+  }
+  .cf .variation-word {
+    font-size: 12px;
+  }
+}

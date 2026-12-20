@@ -17,7 +17,7 @@ const encode = (k: MusicalKey) => `${k.tonic}:${k.mode}`;
 export function KeyPicker({ current, picked, source, onPick }: KeyPickerProps) {
   const [tonicLabel, ...modeWords] = keyLabel(current).split(' ');
   return (
-    <label className="pill keypicker" title="Pick a key, or let ChordFinder detect it from what you play">
+    <label className="pill keypicker" title="Pick a key, or let Chord finder detect it from what you play">
       <span>
         Key{' '}
         <b>
