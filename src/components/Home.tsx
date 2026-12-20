@@ -7,6 +7,7 @@ import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
+import { Parrot } from './Parrot';
 import { InvaderArt } from './InvaderArt';
 
 interface Props {
@@ -20,6 +21,7 @@ interface Props {
   onFreePlay: () => void;
   onJam: () => void;
   onChords: () => void;
+  onParrot: () => void;
   onInvaders: () => void;
 }
 
@@ -44,6 +46,7 @@ export function Home({
   onFreePlay,
   onJam,
   onChords,
+  onParrot,
   onInvaders,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
@@ -139,7 +142,7 @@ export function Home({
       >
         <div className="unit-head">
           <h2>Games</h2>
-          <p>Practise reading notes and have fun doing it.</p>
+          <p>Train your eyes and ears, and have fun doing it.</p>
         </div>
         <div className="tiles">
           <button className="tile" onClick={onInvaders}>
@@ -149,6 +152,15 @@ export function Home({
             <span className="title">Note Invaders</span>
             <span className="meta">
               <span className="tag">Zap notes on the staff</span>
+            </span>
+          </button>
+          <button className="tile" onClick={onParrot}>
+            <span className="art game-art">
+              <Parrot size={58} />
+            </span>
+            <span className="title">Echo Parrot</span>
+            <span className="meta">
+              <span className="tag">Copy the tune by ear</span>
             </span>
           </button>
         </div>

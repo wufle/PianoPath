@@ -13,6 +13,7 @@ import { FreePlay } from './components/FreePlay';
 import { hasSharedProgression } from './components/chordfinder/shareLink';
 import { Home } from './components/Home';
 import { Jam } from './components/Jam';
+import { EchoParrot } from './components/EchoParrot';
 import { NoteInvaders } from './components/NoteInvaders';
 import { SoundCheck } from './components/SoundCheck';
 import { Icon } from './components/Icon';
@@ -45,6 +46,7 @@ type Screen =
   | { name: 'free' }
   | { name: 'jam' }
   | { name: 'chords' }
+  | { name: 'parrot' }
   | { name: 'invaders' }
   | { name: 'soundcheck' }
   | { name: 'lesson'; id: string }
@@ -244,6 +246,8 @@ export function App() {
         <ChordFinder onBack={goHome} />
       </Suspense>
     );
+  } else if (screen.name === 'parrot') {
+    content = <EchoParrot onBack={goHome} />;
   } else if (screen.name === 'import') {
     content = (
       <ImportSong
@@ -319,6 +323,7 @@ export function App() {
         onFreePlay={() => setScreen({ name: 'free' })}
         onJam={() => setScreen({ name: 'jam' })}
         onChords={() => setScreen({ name: 'chords' })}
+        onParrot={() => setScreen({ name: 'parrot' })}
         onInvaders={() => setScreen({ name: 'invaders' })}
       />
     );
