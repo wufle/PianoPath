@@ -1601,6 +1601,104 @@ export const COURSE: Unit[] = [
           { kind: 'play', song: 'fur-elise', intro: 'Beethoven wrote this! Rock between E and D♯ at the start.' },
         ],
       },
+      {
+        id: 'brahms-lullaby',
+        title: "Brahms' Lullaby",
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'A song for sleepy time',
+                text: 'Johannes Brahms wrote this lullaby over 150 years ago. Grown-ups still sing it to babies today! It’s in waltz time, so count 1, 2, 3.',
+                keys: { low: 65, high: 77, highlight: [69, 72, 77], labels: true },
+              },
+              {
+                title: 'Meet B flat',
+                text: 'B flat (B♭) is the black key just left of B. In this song, every B is B flat. It makes the tune sound soft and warm.',
+                keys: { low: 65, high: 77, highlight: [70], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'find',
+            prompts: [
+              {
+                text: 'Find B flat. Then find another one!',
+                accept: [10],
+                count: 2,
+                distinct: true,
+                hint: 'Look for a group of three black keys. B flat is the top one, just left of B.',
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'brahms-lullaby',
+            intro: 'Play it gently, like rocking a baby to sleep. It starts with two quick A’s.',
+          },
+        ],
+      },
+      {
+        id: 'morning-mood',
+        title: 'Morning Mood',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'Music for sunrise',
+                text: 'Edvard Grieg wrote this to sound like the sun coming up. It sways like a boat on the water: long, short, long, short.',
+                staff: { notes: [69, 66, 64, 62], durs: [1, 0.5, 1, 0.5] },
+              },
+              {
+                title: 'Stretch for B',
+                text: 'Put your thumb on D. Finger 3 reaches in to F sharp, the black key. Finger 4 plays A, and finger 5 stretches up to B. Nobody plays G!',
+                keys: { low: 60, high: 72, highlight: [62, 64, 66, 69, 71], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'morning-mood',
+            intro: 'Thumb on D. Play it softly, like the sun rising slowly.',
+          },
+        ],
+      },
+      {
+        id: 'can-can',
+        title: 'Can-Can',
+        emoji: '',
+        steps: [
+          {
+            kind: 'cards',
+            cards: [
+              {
+                title: 'A dance with high kicks',
+                text: 'Jacques Offenbach wrote this dance. The dancers kick their legs up high! It’s fast and bouncy.',
+                keys: { low: 60, high: 72, highlight: [60, 62, 64, 65, 67], labels: true },
+              },
+              {
+                title: 'A big jump',
+                text: 'Near the middle, your hand jumps from Middle C all the way up to the next C. Then the tune runs back down, like going down a slide!',
+                keys: { low: 60, high: 72, highlight: [60, 72], labels: true },
+              },
+              {
+                title: 'Hop over your thumb',
+                text: 'On the way down, your thumb lands on F. Then finger 3 hops over your thumb to play E, and finger 2 plays D.',
+                keys: { low: 60, high: 72, highlight: [65, 64, 62], labels: true },
+              },
+            ],
+          },
+          {
+            kind: 'play',
+            song: 'can-can',
+            intro: 'Start slow. When it feels easy, speed it up. Ready, set, kick!',
+          },
+        ],
+      },
     ],
   },
 ];
