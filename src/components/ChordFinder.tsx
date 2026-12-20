@@ -357,6 +357,19 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
     if (sound.soundOn) player.play(next.length - s.items.length, next);
   };
 
+  // A chord with its neighbours, two beats each, so you hear how it fits.
+  const hearSequence = (list: readonly ProgressionItem[]) => {
+    if (!sound.soundOn || list.length === 0) return;
+    player.stop();
+    synth.unlock();
+    const step = (60 / bpm) * 2;
+    const start = synth.now() + 0.05;
+    list.forEach((item, k) => {
+      synth.playChord(item.notes, step * 0.92, start + k * step);
+      item.notes.forEach((n) => markAppSounding(n, (k + 1) * step));
+    });
+  };
+
   const tryNext = (s: Suggestion) => {
     const notes = closestVoicing(lastItem?.notes ?? [], chordPitchClasses(s.id));
     setItems((prev) => appendChord(prev, { id: s.id, notes }));
@@ -413,8 +426,8 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
     return m;
   }, [view, sounding, practice.live, practice.targetNotes, keyColours, previewNotes]);
 
-  const lit = [...sounding, ...appNotes];
-  const outOfRange = [...new Set(lit)].filter((n) => n < low || n > high);
+  // Only warn about keys the player is pressing; the app's own low bass notes don't need moving to.
+  const outOfRange = sounding.filter((n) => n < low || n > high);
   const selectedText = pinned ? formatChord(pinned.id, key).text : null;
 
   return (
@@ -511,6 +524,8 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
               audition(item.notes);
               flashNotes(item.notes);
             }}
+            onHearSequence={hearSequence}
+            touch={touch}
             saved={saved}
             setSaved={setSaved}
           />
