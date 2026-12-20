@@ -17,6 +17,7 @@ import {
   type MusicalKey,
 } from '../music/chordfinder/key';
 import { guessKey } from '../music/chordfinder/keyGuess';
+import { NO_LATCHED, tapKey, type Latched } from '../music/chordfinder/latch';
 import { plainDescription, plainReason } from '../music/chordfinder/plain';
 import {
   appendChord,
@@ -93,7 +94,9 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
     usePersistentState(playerKey(playerId, `chordFinder.${name}`), initial, isValid, `chordfinder.${name}`);
 
   const [pickedKey, setPickedKey] = useSetting<MusicalKey | null>('key', null, isKeyOrNull);
-  const [clicked, setClicked] = useState<ReadonlySet<number>>(new Set());
+  // Keys tapped on the screen stay down until tapped again (see latch.ts).
+  const [latched, setLatched] = useState<Latched>(NO_LATCHED);
+  const clicked = latched.notes;
   const [history, setHistory] = useState<ChordId[]>([]);
   const [lastChordNotes, setLastChordNotes] = useState<readonly number[]>([]);
   const [hovered, setHovered] = useState<Preview | null>(null);
@@ -142,18 +145,15 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
 
   // Tapping keys on the screen turns them on and off, so you can build a chord one key at a time.
   const toggleClicked = (note: number) => {
-    if (!clicked.has(note) && sound.soundOn) {
+    const next = tapKey(latched, note, performance.now());
+    if (next.notes.has(note) && sound.soundOn) {
       synth.unlock();
       synth.pluck(note);
       markAppSounding(note, 0.6);
     }
-    setClicked((prev) => {
-      const next = new Set(prev);
-      if (next.has(note)) next.delete(note);
-      else next.add(note);
-      return next;
-    });
+    setLatched(next);
   };
+  const letGo = () => setLatched(NO_LATCHED);
 
   const sounding = useMemo(() => [...new Set([...held, ...clicked])].sort((a, b) => a - b), [held, clicked]);
   const settled = useSettledNotes(sounding);
@@ -225,7 +225,7 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
     bpm: practiceBpm,
     setBpm: setPracticeBpm,
     clicks: practiceClicks && sound.soundOn,
-    onHit: () => setClicked(new Set()),
+    onHit: letGo,
   });
 
   // ---- suggestions ----
@@ -251,6 +251,7 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
       if (e.key === 'Escape') {
         setPinned(null);
         setHovered(null);
+        setLatched(NO_LATCHED);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -572,6 +573,12 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
       </div>
 
       <div className="kb-legend">
+        {clicked.size > 0 && (
+          <button type="button" className="pill let-go" onClick={letGo}>
+            <Icon name="close" size={16} />
+            Let go of {clicked.size === 1 ? 'the key' : `all ${clicked.size} keys`} you tapped
+          </button>
+        )}
         {view === 'explore' && preview && previewName ? (
           <>
             <span>
@@ -604,11 +611,6 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
                 {outOfRange.map(noteNameWithOctave).join(', ')} {outOfRange.length === 1 ? 'is' : 'are'} off the screen.
                 Press Lower or Higher to move the keys.
               </span>
-            )}
-            {clicked.size > 0 && (
-              <button type="button" className="pill button right" onClick={() => setClicked(new Set())}>
-                Let go of tapped keys
-              </button>
             )}
           </>
         )}
