@@ -35,6 +35,15 @@ const PATHS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  /** Three notes stacked into a chord. */
+  chord: (
+    <>
+      <path d="M15 5v12.5" />
+      <ellipse cx="12.2" cy="18" rx="3" ry="2.2" fill="currentColor" stroke="none" />
+      <ellipse cx="12.2" cy="13" rx="3" ry="2.2" fill="currentColor" stroke="none" />
+      <ellipse cx="12.2" cy="8" rx="3" ry="2.2" fill="currentColor" stroke="none" />
+    </>
+  ),
   up: <path d="M12 19V5M6 11l6-6 6 6" />,
   down: <path d="M12 5v14M6 13l6 6 6-6" />,
   drum: (
