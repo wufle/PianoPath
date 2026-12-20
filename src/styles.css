@@ -3227,3 +3227,168 @@ button.switch {
     display: none;
   }
 }
+
+/* Note Invaders */
+.invaders {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.invaders-menu {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 18px 28px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.invaders-how {
+  color: var(--ink-2);
+  font-size: 1.05rem;
+  max-width: 640px;
+  margin: 0 0 18px;
+}
+
+.invader-art {
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: color-mix(in srgb, var(--unit) 70%, var(--ink));
+}
+
+.invader-art .level-num {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-family: var(--display);
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
+.invader-tile .blurb {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  padding: 0 4px;
+  flex: 1;
+}
+
+.invader-tile .title {
+  min-height: 0;
+}
+
+.invaders-hud {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.invaders-hud .shields {
+  display: flex;
+  gap: 2px;
+  color: var(--line);
+}
+
+.invaders-hud .shields .icon.on {
+  color: var(--good);
+  fill: color-mix(in srgb, var(--good) 30%, transparent);
+}
+
+.invaders-hud .hud-score {
+  font-size: 1.25rem;
+  min-width: 3ch;
+  text-align: right;
+}
+
+.invaders-hud .hud-left {
+  color: var(--muted);
+}
+
+.invaders-stage {
+  flex: 1;
+  min-height: 180px;
+  position: relative;
+  background:
+    var(--stage-pattern), radial-gradient(ellipse 80% 60% at 50% 115%, var(--stage-glow) 0%, transparent 70%),
+    linear-gradient(var(--stage-top), var(--stage));
+  overflow: hidden;
+}
+
+.invaders-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.invaders-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  color: #fff;
+  background: rgba(10, 12, 30, 0.55);
+  animation: rise 0.3s ease-out;
+}
+
+.invaders-overlay h2 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  margin: 0;
+}
+
+.invaders-overlay p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.invaders-overlay .btn:not(.primary) {
+  background: #fff;
+  color: #1b1f3b;
+}
+
+.invaders-score strong {
+  color: #ffc23d;
+}
+
+.invaders-msg {
+  text-align: center;
+  padding: 6px 12px 2px;
+}
+
+.invader-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.invader-svg .art-line {
+  stroke: color-mix(in srgb, var(--ink) 25%, transparent);
+  stroke-width: 1;
+}
+
+.invader-svg .art-stem {
+  stroke: color-mix(in srgb, var(--unit) 55%, var(--ink));
+  stroke-width: 1.6;
+}
+
+.invader-svg .art-head {
+  fill: color-mix(in srgb, var(--unit) 55%, var(--ink));
+}
+
+.invader-svg .art-wall {
+  fill: var(--good);
+  opacity: 0.8;
+}
+
+.invader-svg .art-cannon {
+  fill: color-mix(in srgb, var(--unit) 40%, var(--ink));
+}
