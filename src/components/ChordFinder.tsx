@@ -371,8 +371,16 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
     });
   };
 
+  const suggestionNotes = (s: Suggestion) => closestVoicing(lastItem?.notes ?? [], chordPitchClasses(s.id));
+  // First click on an "After X, try" chord: just hear it.
+  const hearNext = (s: Suggestion) => {
+    const notes = suggestionNotes(s);
+    player.stop();
+    audition(notes);
+    flashNotes(notes);
+  };
   const tryNext = (s: Suggestion) => {
-    const notes = closestVoicing(lastItem?.notes ?? [], chordPitchClasses(s.id));
+    const notes = suggestionNotes(s);
     setItems((prev) => appendChord(prev, { id: s.id, notes }));
     audition(notes);
     flashNotes(notes);
@@ -519,6 +527,7 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
             surpriseNote={surpriseNote}
             simple={simple}
             onTry={tryNext}
+            onHearNext={hearNext}
             undo={progression}
             stylePicker={<StylePicker value={style} onChange={setStyle} />}
             onAudition={(item) => {
