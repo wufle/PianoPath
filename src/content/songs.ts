@@ -690,6 +690,52 @@ export const SONG_DEFS: SongDef[] = [
       },
     ],
   },
+  // More famous tunes (added Dec 2026). Melodies written from memory: check by ear.
+  {
+    id: 'brahms-lullaby',
+    title: "Brahms' Lullaby",
+    bpm: 80,
+    beatsPerBar: 3,
+    pickup: 1,
+    key: 'F major',
+    parts: [
+      {
+        hand: 'R',
+        notes:
+          'A/ A/ | C5- A/ A/ | C5- A/ C5/ | F5 E5. D5/ | D5 C5 G/ A/ | Bb G G/ A/ | Bb- G/ Bb/ | E5 D5 C5/ E5/ | F5- F/ F/ | ' +
+          'F5- D5/ Bb/ | C5- A/ F/ | Bb C5 D5 | C5- F/ F/ | F5- D5/ Bb/ | C5- Bb/ G/ | F--',
+      },
+    ],
+  },
+  {
+    id: 'morning-mood',
+    title: 'Morning Mood',
+    // Counted in quavers: six to a bar, long-short, long-short.
+    bpm: 120,
+    beatsPerBar: 6,
+    key: 'D major',
+    parts: [
+      {
+        hand: 'R',
+        notes:
+          'A@4- F#@3 E@2- D@1 | E@2- F#@3 A@4- F#@3 | E@2- D@1 E@2 F#@3 E@2 | F#@3- A@4 F#@3- A@4 | B@5- F#@3 B@5- A@4 | F#@3- E@2 D@1-- | ' +
+          'A@4- F#@3 E@2- D@1 | E@2- F#@3 A@4- F#@3 | E@2- D@1 E@2 F#@3 E@2 | F#@3- A@4 F#@3- A@4 | B@5- F#@3 B@5- A@4 | F#@3- E@2 D@1--',
+      },
+    ],
+  },
+  {
+    id: 'can-can',
+    title: 'Can-Can',
+    bpm: 92,
+    parts: [
+      {
+        hand: 'R',
+        notes:
+          'C@1- D@2/ F@4/ E@3/ D@2/ | G@4 G@4 G@4/ A@5/ E@2/ F@3/ | D@1 D@1 D@1/ F@3/ E@2/ D@1/ | C@1/ C5@5/ B@4/ A@3/ G@2/ F@1/ E@3/ D@2/ | ' +
+          'C@1- D@2/ F@4/ E@3/ D@2/ | G@4 G@4 G@4/ A@5/ E@2/ F@3/ | D@1 D@1 D@1/ F@3/ E@2/ D@1/ | C@1/ G@5/ D@2/ E@3/ C@1-',
+      },
+    ],
+  },
 ];
 
 export const SONGS: Record<string, Song> = Object.fromEntries(SONG_DEFS.map((d) => [d.id, buildSong(d)]));
