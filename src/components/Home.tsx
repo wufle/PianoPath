@@ -1,8 +1,19 @@
+import { useState } from 'react';
 import { useApp } from '../AppContext';
 import { ALL_LESSONS, COURSE } from '../content/course';
 import { difficulty } from '../music/midiImport';
 import type { Song } from '../music/song';
-import { PASS_STARS, hasPassed, isUnlocked, nextLessonId, streak, totalStars, type Profile } from '../progress';
+import {
+  PASS_STARS,
+  currentUnitIndex,
+  hasPassed,
+  isUnlocked,
+  nextLessonId,
+  streak,
+  totalStars,
+  unitProgress,
+  type Profile,
+} from '../progress';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { JokeButton } from './JokeButton';
@@ -59,6 +70,17 @@ export function Home({
   const days = streak(profile);
   const played = ALL_LESSONS.some((l) => profile.stars[l.id]);
   const done = ALL_LESSONS.filter((l) => hasPassed(profile, l.id)).length;
+  const nextStars = next ? (profile.stars[next.id] ?? 0) : 0;
+  const starsToGo = PASS_STARS - nextStars;
+  // Only the unit you're working on starts open; tap a folded unit to open it.
+  const [openUnits, setOpenUnits] = useState<Set<number>>(() => new Set([currentUnitIndex(profile)]));
+  const toggleUnit = (u: number) =>
+    setOpenUnits((s) => {
+      const n = new Set(s);
+      if (n.has(u)) n.delete(u);
+      else n.add(u);
+      return n;
+    });
 
   const input =
     midi.devices.length > 0
@@ -114,8 +136,14 @@ export function Home({
               <LessonArt lesson={next} colour="#F2545B" />
             </div>
             <div className="continue-text">
-              <small>{!played ? 'Start here' : 'Up next'}</small>
+              <small>
+                {!played ? 'Start here' : 'Up next'} · Unit {nextUnit + 1}
+              </small>
               <strong>{next.title}</strong>
+              <span className="continue-goal">
+                <Stars n={nextStars} size={15} />
+                {starsToGo === 1 ? '1 more star opens the next lesson' : `${starsToGo} stars open the next lesson`}
+              </span>
             </div>
             <span className="go">
               <Icon name="play" size={22} />
@@ -193,6 +221,66 @@ export function Home({
         </div>
       </section>
 
+      <h2 className="course-title">Lessons</h2>
+      {COURSE.map((unit, u) => {
+        const colour = UNIT_COLOURS[u % UNIT_COLOURS.length]!;
+        const open = openUnits.has(u);
+        const prog = unitProgress(profile, u, settings.unlockAll);
+        return (
+          <section
+            className={`unit${open ? '' : ' folded'}`}
+            key={unit.id}
+            style={{ '--unit': colour } as React.CSSProperties}
+          >
+            <button className="unit-head unit-toggle" onClick={() => toggleUnit(u)} aria-expanded={open}>
+              <span className="unit-num">{prog.finished ? <Icon name="check" size={22} /> : u + 1}</span>
+              <span className="unit-words">
+                <h2>{unit.title}</h2>
+                <p>{unit.blurb}</p>
+              </span>
+              <span className="unit-sum">
+                {prog.started ? (
+                  <>
+                    <span className="unit-count">
+                      {prog.done} of {prog.total}
+                    </span>
+                    <span className="stat">
+                      <Icon name="star" size={15} className="on" /> {prog.stars}
+                    </span>
+                  </>
+                ) : (
+                  <Icon name="lock" size={18} />
+                )}
+                <Icon name="chevron" size={22} className="unit-chev" />
+              </span>
+            </button>
+            {open && (
+              <div className="tiles">
+                {unit.lessons.map((lesson) => {
+                  const index = ALL_LESSONS.indexOf(lesson);
+                  const unlocked = isUnlocked(profile, index, settings.unlockAll);
+                  const stars = profile.stars[lesson.id] ?? 0;
+                  return (
+                    <button
+                      key={lesson.id}
+                      className={`tile${unlocked ? '' : ' locked'}${lesson.id === nextId ? ' next' : ''}`}
+                      disabled={!unlocked}
+                      onClick={() => onLesson(lesson.id)}
+                    >
+                      <LessonArt lesson={lesson} colour={colour} />
+                      <span className="title">{lesson.title}</span>
+                      <span className="meta">
+                        {unlocked ? <Stars n={stars} size={14} /> : <Icon name="lock" size={16} />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })}
+
       <section className="unit mine" style={{ '--unit': 'var(--rose)' } as React.CSSProperties}>
         <div className="unit-head">
           <h2>My songs</h2>
@@ -218,41 +306,6 @@ export function Home({
         </div>
       </section>
 
-      {COURSE.map((unit, u) => {
-        const colour = UNIT_COLOURS[u % UNIT_COLOURS.length]!;
-        return (
-          <section className="unit" key={unit.id} style={{ '--unit': colour } as React.CSSProperties}>
-            <div className="unit-head">
-              <span className="unit-num">{u + 1}</span>
-              <div>
-                <h2>{unit.title}</h2>
-                <p>{unit.blurb}</p>
-              </div>
-            </div>
-            <div className="tiles">
-              {unit.lessons.map((lesson) => {
-                const index = ALL_LESSONS.indexOf(lesson);
-                const open = isUnlocked(profile, index, settings.unlockAll);
-                const stars = profile.stars[lesson.id] ?? 0;
-                return (
-                  <button
-                    key={lesson.id}
-                    className={`tile${open ? '' : ' locked'}${lesson.id === nextId ? ' next' : ''}`}
-                    disabled={!open}
-                    onClick={() => onLesson(lesson.id)}
-                  >
-                    <LessonArt lesson={lesson} colour={colour} />
-                    <span className="title">{lesson.title}</span>
-                    <span className="meta">
-                      {open ? <Stars n={stars} size={14} /> : <Icon name="lock" size={16} />}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
       <footer className="foot">
         Get {PASS_STARS} stars on a lesson to open the next one. Grown-ups can open everything in Settings.
       </footer>

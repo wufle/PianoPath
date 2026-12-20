@@ -3636,3 +3636,97 @@ button.switch {
     grid-template-columns: repeat(5, 1fr);
   }
 }
+
+/* ---------- Home: folding units, Up next goal ---------- */
+
+.unit-toggle {
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 6px;
+  margin-inline: -6px;
+  width: calc(100% + 12px);
+  border-radius: 18px;
+  text-align: left;
+  color: inherit;
+  transition: background 0.15s;
+}
+
+.unit-toggle:hover {
+  background: var(--sunken);
+}
+
+.unit-words {
+  flex: 1;
+  min-width: 0;
+}
+
+.unit-sum {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.unit-count {
+  white-space: nowrap;
+}
+
+.unit-chev {
+  transition: transform 0.2s ease;
+  transform: rotate(180deg);
+}
+
+.unit.folded {
+  margin-top: 10px;
+}
+
+.unit.folded .unit-head {
+  margin-bottom: 0;
+}
+
+.unit.folded .unit-chev {
+  transform: none;
+}
+
+.unit.folded .unit-words p {
+  display: none;
+}
+
+.continue-goal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.continue-goal .icon {
+  color: rgba(27, 31, 59, 0.25);
+}
+
+.continue-goal .icon.on {
+  color: #1b1f3b;
+}
+
+@media (max-width: 640px) {
+  .unit-sum .stat {
+    display: none;
+  }
+}
+
+.course-title {
+  margin: 44px 0 4px;
+  font-size: 1.5rem;
+}
+
+.course-title + .unit {
+  margin-top: 6px;
+}
+
+.unit.folded + .unit {
+  margin-top: 18px;
+}
