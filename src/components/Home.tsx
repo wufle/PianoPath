@@ -7,6 +7,7 @@ import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
+import { InvaderArt } from './InvaderArt';
 
 interface Props {
   profile: Profile;
@@ -19,6 +20,7 @@ interface Props {
   onFreePlay: () => void;
   onJam: () => void;
   onChords: () => void;
+  onInvaders: () => void;
 }
 
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
@@ -42,6 +44,7 @@ export function Home({
   onFreePlay,
   onJam,
   onChords,
+  onInvaders,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
   const UNIT_COLOURS = theme.units;
@@ -128,6 +131,27 @@ export function Home({
           </button>
         )}
         {!next && <p className="all-done">You've finished every lesson. Play any song again to collect more stars.</p>}
+      </section>
+
+      <section
+        className="unit mine games"
+        style={{ '--unit': UNIT_COLOURS[1 % UNIT_COLOURS.length] } as React.CSSProperties}
+      >
+        <div className="unit-head">
+          <h2>Games</h2>
+          <p>Practise reading notes and have fun doing it.</p>
+        </div>
+        <div className="tiles">
+          <button className="tile" onClick={onInvaders}>
+            <span className="art invader-art">
+              <InvaderArt level={{ clef: 'treble', notes: [60, 62, 64, 65, 67, 69, 71, 72] }} />
+            </span>
+            <span className="title">Note Invaders</span>
+            <span className="meta">
+              <span className="tag">Zap notes on the staff</span>
+            </span>
+          </button>
+        </div>
       </section>
 
       <section className="unit mine" style={{ '--unit': 'var(--rose)' } as React.CSSProperties}>
