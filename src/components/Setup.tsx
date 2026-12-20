@@ -10,10 +10,12 @@ import { synth } from '../audio/synth';
 import { bus, type Source } from '../input/bus';
 import { MIDDLE_C, noteNameWithOctave } from '../music/notes';
 import { Icon, type IconName } from './Icon';
+import { InstallApp } from './InstallApp';
 import { Keyboard } from './Keyboard';
+import { useInstall } from '../install';
 import { say } from '../audio/phrases';
 
-type Step = 'sound' | 'input' | 'posture';
+type Step = 'sound' | 'input' | 'posture' | 'install';
 type Way = 'midi' | 'mic' | 'screen';
 
 const WAYS: { id: Way; icon: IconName; title: string; text: string; sources: Source[] }[] = [
@@ -31,6 +33,8 @@ const WAYS: { id: Way; icon: IconName; title: string; text: string; sources: Sou
 export function Setup({ onDone }: { onDone: () => void }) {
   const { midi, mic, settings, sound } = useApp();
   const [step, setStep] = useState<Step>('sound');
+  // Offer a desktop icon, unless PianoPath is already open as an installed app.
+  const offerInstall = !useInstall().isApp;
   const [heard, setHeard] = useState<'yes' | 'no' | null>(null);
   const [way, setWay] = useState<Way | null>(null);
   const [gotNote, setGotNote] = useState<number | null>(null);
@@ -80,7 +84,7 @@ export function Setup({ onDone }: { onDone: () => void }) {
     setTimeout(() => synth.playChord([60, 64, 67, 72], 1.4), 60);
   };
 
-  const steps: Step[] = ['sound', 'input', 'posture'];
+  const steps: Step[] = offerInstall ? ['sound', 'input', 'posture', 'install'] : ['sound', 'input', 'posture'];
 
   return (
     <div className="setup">
@@ -233,10 +237,37 @@ export function Setup({ onDone }: { onDone: () => void }) {
             <button className="btn ghost big" onClick={() => setStep('input')}>
               <Icon name="back" size={18} /> Back
             </button>
-            <button className="btn primary big" onClick={onDone} autoFocus>
+            {offerInstall ? (
+              <button className="btn primary big" onClick={() => setStep('install')} autoFocus>
+                Next <Icon name="next" size={18} />
+              </button>
+            ) : (
+              <button className="btn primary big" onClick={onDone} autoFocus>
+                Start learning <Icon name="next" size={18} />
+              </button>
+            )}
+          </div>
+        </>
+      )}
+
+      {step === 'install' && (
+        <>
+          <h1>Start from the desktop</h1>
+          <p className="lead">Add PianoPath to this computer, so it opens from its own icon like other apps.</p>
+          <div className="check-box">
+            <InstallApp />
+          </div>
+          <div className="row center">
+            <button className="btn ghost big" onClick={() => setStep('posture')}>
+              <Icon name="back" size={18} /> Back
+            </button>
+            <button className="btn primary big" onClick={onDone}>
               Start learning <Icon name="next" size={18} />
             </button>
           </div>
+          <p className="muted" style={{ marginTop: 14 }}>
+            Not now? Just start. You can do this later in Settings.
+          </p>
         </>
       )}
     </div>

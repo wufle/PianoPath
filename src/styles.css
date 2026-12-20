@@ -2263,6 +2263,21 @@ input.text:focus {
   font-size: 1.2rem;
 }
 
+/* "Put PianoPath on the desktop" (setup and Settings) */
+.install-app > :first-child {
+  margin-top: 0;
+}
+.install-app > :last-child {
+  margin-bottom: 0;
+}
+.install-app a {
+  color: var(--ink);
+  font-weight: 700;
+}
+.settings .install-app {
+  max-width: 640px;
+}
+
 .tips {
   text-align: left;
   margin: 12px auto;

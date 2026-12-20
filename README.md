@@ -40,6 +40,10 @@ A free, play-along piano course for complete beginners. Notes fall towards the k
 | On-screen keys | Everywhere, including iPad | Tap or click; multi-touch works. |
 | Computer keyboard | Desktop | `Z X C V B N M` = white keys from C, `S D G H J` = black keys; `Q W E R T Y U I` = the octave above. |
 
+## Install it as an app
+
+Open [the website](https://wufle.github.io/PianoPath/) in Chrome or Edge and PianoPath offers to put itself on the desktop: on the last page of the first-run check, or any time in Settings → For grown-ups → Desktop icon. It then opens in its own window from its own icon, keeps the same players and stars as the browser, and works without the internet once it has been used online (a service worker in `public/sw.js` keeps the code, sounds and voices it has loaded). On an iPhone or iPad use Share → Add to Home Screen; in Safari on a Mac, File → Add to Dock.
+
 ## Getting started
 
 ```sh
