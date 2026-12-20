@@ -8,6 +8,7 @@ import { say } from '../audio/phrases';
 import { NARRATORS, speak } from '../audio/speech';
 import { HAND_COLOURS } from './waterfall';
 import { Icon } from './Icon';
+import { InstallApp } from './InstallApp';
 
 export function Settings({
   onBack,
@@ -258,6 +259,8 @@ export function Settings({
           />
           Unlock all lessons
         </label>
+        <h3>Desktop icon</h3>
+        <InstallApp />
         <h3>Move to another device</h3>
         <p className="muted">
           Players, stars and settings are saved in this browser on this device. To take them to another browser, another

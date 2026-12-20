@@ -110,6 +110,12 @@ const PATHS = {
       <path d="M4.5 14.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5" />
     </>
   ),
+  install: (
+    <>
+      <rect x="3" y="4" width="18" height="12.5" rx="2" />
+      <path d="M8.5 20h7M12 7.5v5.5M9.5 10.5L12 13l2.5-2.5" />
+    </>
+  ),
   upload: (
     <>
       <path d="M12 15V4M7.5 8.5L12 4l4.5 4.5" />
