@@ -37,22 +37,33 @@ function arc(r1: number, r2: number, a0: number, a1: number): string {
   return `M${x0} ${y0}A${r2} ${r2} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r1} ${r1} 0 0 0 ${x3} ${y3}Z`;
 }
 
+// Every cell has its own outline so the two rings show up in every skin.
+const CELL = 'var(--cf-cell)';
+const OUTLINE = 'var(--cf-cell-line)';
+/** Dark text on the bright chord-tone fills (gold, pink), the same in every skin. */
+const ON_COLOUR = '#1B1F3B';
+
 const STYLE: Record<CellState | 'none', { fill: string; stroke: string; text: string; weight: number }> = {
-  none: { fill: 'var(--panel)', stroke: 'none', text: 'var(--muted)', weight: 400 },
-  home: { fill: 'var(--root)', stroke: 'none', text: 'var(--bg)', weight: 600 },
+  none: { fill: CELL, stroke: OUTLINE, text: 'var(--ink-2)', weight: 500 },
+  home: { fill: 'var(--root)', stroke: 'var(--root)', text: ON_COLOUR, weight: 700 },
   strong: {
-    fill: 'color-mix(in srgb, var(--ink) 14%, var(--panel))',
+    fill: `color-mix(in srgb, var(--ink) 12%, ${CELL})`,
     stroke: 'var(--ink)',
+    text: 'var(--ink)',
+    weight: 700,
+  },
+  near: {
+    fill: `color-mix(in srgb, var(--third) 28%, ${CELL})`,
+    stroke: 'var(--third)',
     text: 'var(--ink)',
     weight: 600,
   },
-  near: { fill: 'color-mix(in srgb, var(--third) 22%, var(--panel))', stroke: 'none', text: 'var(--ink)', weight: 500 },
-  target: { fill: 'var(--seventh)', stroke: 'none', text: 'var(--bg)', weight: 600 },
+  target: { fill: 'var(--seventh)', stroke: 'var(--seventh)', text: ON_COLOUR, weight: 700 },
   current: {
-    fill: 'color-mix(in srgb, var(--root) 22%, var(--panel))',
+    fill: `color-mix(in srgb, var(--root) 30%, ${CELL})`,
     stroke: 'var(--root)',
     text: 'var(--ink)',
-    weight: 600,
+    weight: 700,
   },
 };
 
@@ -84,12 +95,7 @@ export function Wheel({ musicalKey, states, centre, size, onPick }: WheelProps) 
           onClick={onPick ? () => onPick({ rootPc: pc, type: ring === 'major' ? 'M' : 'm' }) : undefined}
         >
           <title>{label}</title>
-          <path
-            d={arc(r1, r2, a0, a1)}
-            fill={st.fill}
-            stroke={st.stroke}
-            strokeWidth={st.stroke === 'none' ? 0 : 1.5}
-          />
+          <path d={arc(r1, r2, a0, a1)} fill={st.fill} stroke={st.stroke} strokeWidth={state === 'none' ? 1.5 : 2.5} />
           <text
             x={rr * Math.sin(mid)}
             y={-rr * Math.cos(mid) + (ring === 'major' ? 7 : 5)}
