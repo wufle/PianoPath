@@ -7,6 +7,9 @@
   --ext: #5f98e0;
   --wrong: #e5484d;
   --panel: var(--card);
+  /* Circle-of-fifths cells: a step away from the page in light and dark skins. */
+  --cf-cell: color-mix(in srgb, var(--ink) 5%, var(--card));
+  --cf-cell-line: color-mix(in srgb, var(--ink) 22%, var(--card));
   --root-text: color-mix(in srgb, var(--root) 62%, var(--ink));
   --third-text: color-mix(in srgb, var(--third) 70%, var(--ink));
   --fifth-text: color-mix(in srgb, var(--fifth) 70%, var(--ink));
@@ -85,7 +88,8 @@
   cursor: pointer;
 }
 .cf .wheel .cell.clickable:hover path {
-  filter: brightness(1.25);
+  stroke: var(--ink);
+  stroke-width: 2.5;
 }
 .cf .wheel text {
   pointer-events: none;
@@ -482,6 +486,7 @@
 .cf .contour {
   width: 100%;
   height: auto;
+  max-height: max(240px, 36vh);
   display: block;
   font-family: inherit;
 }

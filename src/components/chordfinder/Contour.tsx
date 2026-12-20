@@ -58,7 +58,7 @@ export function Contour({ chords, musicalKey, step, next, simple }: ContourProps
       {LANES.map(([fn, name, sub, colour, y]) => (
         <g key={fn}>
           <line x1={150} x2={W} y1={y} y2={y} stroke="var(--line)" strokeDasharray="2 6" />
-          <text x={0} y={y - 2} fontSize={17} fontWeight={600} fill={colour}>
+          <text x={0} y={y - 2} fontSize={17} fontWeight={700} fill={`color-mix(in srgb, ${colour} 65%, var(--ink))`}>
             {name}
           </text>
           <text x={0} y={y + 20} fontSize={13} fill="var(--muted)">
@@ -72,7 +72,7 @@ export function Contour({ chords, musicalKey, step, next, simple }: ContourProps
           <path
             d={`M${last.x} ${last.y} ${curve(last, nextPt)}`}
             fill="none"
-            stroke="var(--faint)"
+            stroke="var(--muted)"
             strokeWidth={2.5}
             strokeDasharray="3 8"
             strokeLinecap="round"
@@ -82,7 +82,7 @@ export function Contour({ chords, musicalKey, step, next, simple }: ContourProps
             cy={nextPt.y}
             r={9}
             fill="none"
-            stroke="var(--faint)"
+            stroke="var(--muted)"
             strokeWidth={2}
             strokeDasharray="3 4"
           />

@@ -20,7 +20,7 @@ export function PreviewHeader({ from, to, reason, moves }: PreviewHeaderProps) {
               <path
                 d="M2 15H62M50 4L64 15L50 26"
                 fill="none"
-                stroke="var(--faint)"
+                stroke="var(--muted)"
                 strokeWidth="2.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
