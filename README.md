@@ -22,6 +22,7 @@ A free, play-along piano course for complete beginners. Notes fall towards the k
 - **Fresh Tracks**: original songs written for PianoPath (Pizza Party, Slime Time, Rocket Launch, Boss Level, Dino Stomp, Victory Dance).
 - **Voices**: Heart, Bella, Nicole, or MC Keys (a hype rapper) in Settings.
 - **Listening games**: "Higher or lower?" and "Copy me" (hear a short tune, play it back).
+- **Note Invaders** (Games on the home screen): notes with eyes march along a staff towards your base, and you zap each one by playing its key. Six levels, from C D E up to both staves and sharps and flats. Any octave counts, a wrong key shows the closest note's name, and three shields protect the base. Best stars and score are kept for each player.
 - **First-time setup**: checks sound, connects the keyboard or microphone with a live test, and shows how to sit.
 - **Stars and unlocking**: 1–3 stars per lesson; the next lesson opens once you have 2 stars. If a song in a lesson ends below that, it shows "Try again" instead of Next ("Unlock all lessons" in Settings turns this off). Day streaks.
 - **Players**: a profile for each learner, with their own stars. Saved in the browser and copied to `saves/pianopath.json` on this computer (daily backups in `saves/backups`), so progress survives cleared browser data or a different browser.

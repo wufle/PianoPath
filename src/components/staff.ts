@@ -341,7 +341,7 @@ function drawRest(
 }
 
 /** A sharp or flat sign centred on (x, y), drawn with lines so it's the same size everywhere. */
-function drawAccidental(
+export function drawAccidental(
   ctx: CanvasRenderingContext2D,
   kind: 'sharp' | 'flat',
   x: number,
