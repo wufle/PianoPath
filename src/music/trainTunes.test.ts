@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getInstrument, KIT_KINDS, PERC_KINDS } from '../audio/jam/instruments';
 import { isBlack } from './notes';
 import { TRAIN_LEVELS } from './train';
-import { TRAIN_TUNES, bandStep, bellNote, melodyOf, soundsOf } from './trainTunes';
+import { TRAIN_TUNES, bandStep, ringNote, melodyOf, soundsOf } from './trainTunes';
 
 const tunes = Object.values(TRAIN_TUNES);
 
@@ -61,7 +61,7 @@ describe('train tunes', () => {
           expect(bandStep(tune, s, { kind, until: 99, drumsOnly: true }).every((e) => e.type === 'drum')).toBe(true);
   });
 
-  it('rings bells that fit the chord', () => {
-    expect([1, 2, 3, 4].map((run) => bellNote(TRAIN_TUNES.meadow!, 0, run) % 12)).toEqual([7, 0, 4, 7]);
+  it('lights rings with notes that fit the chord', () => {
+    expect([1, 2, 3, 4].map((run) => ringNote(TRAIN_TUNES.meadow!, 0, run) % 12)).toEqual([9, 0, 4, 9]);
   });
 });

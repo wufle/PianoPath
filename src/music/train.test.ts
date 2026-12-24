@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MAX_PASSENGERS,
+  MAX_SPEAKERS,
   TRAIN_LEVELS,
   TrainGame,
   countIn,
@@ -52,12 +52,12 @@ describe('train levels', () => {
     });
   });
 
-  it('show every bell on open track, only beat 1 in mist and none in tunnels', () => {
+  it('show every ring on open track, only beat 1 in mist and none in tunnels', () => {
     const ts = targetsOf(level('mist'));
-    expect(ts.filter((t) => t.kind === 'open').every((t) => t.bell)).toBe(true);
-    expect(ts.filter((t) => t.kind === 'mist' && t.bell).every((t) => t.beat % 4 === 0)).toBe(true);
-    expect(ts.filter((t) => t.kind === 'mist' && t.bell)).toHaveLength(8);
-    expect(ts.some((t) => t.kind === 'tunnel' && t.bell)).toBe(false);
+    expect(ts.filter((t) => t.kind === 'open').every((t) => t.ring)).toBe(true);
+    expect(ts.filter((t) => t.kind === 'mist' && t.ring).every((t) => t.beat % 4 === 0)).toBe(true);
+    expect(ts.filter((t) => t.kind === 'mist' && t.ring)).toHaveLength(8);
+    expect(ts.some((t) => t.kind === 'tunnel' && t.ring)).toBe(false);
   });
 });
 
@@ -67,18 +67,18 @@ describe('riding', () => {
     expect(game.won).toBe(true);
     expect(game.stars).toBe(3);
     expect(game.extras).toBe(0);
-    expect(game.passengers).toBeGreaterThan(2);
-    expect(game.passengers).toBeLessThanOrEqual(MAX_PASSENGERS);
+    expect(game.speakers).toBeGreaterThan(2);
+    expect(game.speakers).toBeLessThanOrEqual(MAX_SPEAKERS);
     expect(habitOf(game)).toBe('steady');
     expect(events.at(-1)!.type).toBe('arrive');
     expect(game.tunnels.every((t) => t.result === 'onTime')).toBe(true);
   });
 
-  it.each(TRAIN_LEVELS.map((l) => l.id))('%s runs out of steam when nobody drives', (id) => {
+  it.each(TRAIN_LEVELS.map((l) => l.id))('%s gets caught when nobody drives', (id) => {
     const { game, events } = ride(level(id), () => null);
     expect(game.won).toBe(false);
     expect(game.stars).toBe(0);
-    expect(events.at(-1)!.type).toBe('stall');
+    expect(events.at(-1)!.type).toBe('caught');
   });
 
   it('a slow connection is learnt, not punished', () => {
@@ -94,19 +94,32 @@ describe('riding', () => {
     expect(habitOf(game)).toBe('rushes');
   });
 
-  it('counts a chord as one puff', () => {
+  it('counts a chord as one hit', () => {
     const game = new TrainGame(level('meadow'));
-    expect(game.press(0).type).toBe('puff');
+    expect(game.press(0).type).toBe('hit');
     expect(game.press(0.02).type).toBe('free');
     expect(game.press(0.04).type).toBe('free');
     expect(game.extras).toBe(0);
   });
 
-  it('ignores presses in the count-in and counts presses between bells as extra', () => {
+  it('ignores presses in the count-in and counts presses between rings as extra', () => {
     const game = new TrainGame(level('snow'));
     expect(game.press(-1.5).type).toBe('free');
-    expect(game.press(0.01).type).toBe('puff');
+    expect(game.press(0.01).type).toBe('hit');
     expect(game.press(0.5).type).toBe('extra');
+  });
+
+  it('blasts the monster back after every run of hits', () => {
+    const game = new TrainGame(level('meadow'));
+    const blasts: number[] = [];
+    for (let b = 0; b < 13; b++) {
+      const r = game.press(b * game.spb);
+      if (r.type === 'hit' && r.blast) blasts.push(b);
+      game.update(b * game.spb);
+    }
+    expect(blasts).toEqual([5, 11]);
+    expect(game.speakers).toBe(2);
+    expect(game.gap).toBe(1);
   });
 
   it('hammering the keys does not earn three stars', () => {
@@ -119,13 +132,13 @@ describe('riding', () => {
     expect(game.stars).toBeLessThan(2);
   });
 
-  it('empties the steam slower on easier levels', () => {
-    const steamAfter = (id: string) => {
+  it('lets the monster closer more slowly on easier levels', () => {
+    const gapAfter = (id: string) => {
       const g = new TrainGame(level(id));
       g.update(g.spb * 1.6);
-      return g.steam;
+      return g.gap;
     };
-    expect(steamAfter('meadow')).toBeGreaterThan(steamAfter('night'));
+    expect(gapAfter('meadow')).toBeGreaterThan(gapAfter('night'));
   });
 });
 
@@ -158,7 +171,7 @@ describe('tunnels', () => {
     expect(habitOf(game)).toBe('dragsInTunnels');
   });
 
-  it('says when you stopped, and forgives the first bell outside', () => {
+  it('says when you stopped, and forgives the first ring outside', () => {
     const l = level('hills');
     const { game } = ride(l, (b, _i, spb) => (b >= 16 && b <= 20 ? null : b * spb));
     expect(game.tunnels[0]!.result).toBe('lost');

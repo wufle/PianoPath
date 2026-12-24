@@ -138,7 +138,7 @@ const FUN = {
   parrotRight: ['Squawk! Perfect echo!', 'Pretty bird! One more note.', 'Feather-tastic!', 'Big W! One more note.', 'Your ears are elite!'],
   parrotWrong: ['Squawk! Lost a feather. Watch the keys!', 'Oops! One feather gone. Watch the keys this time.'],
   parrotOver: ['Out of feathers! That was epic.', 'All out of feathers! What a run.'],
-  trainOut: ['Out of steam! Shovel in some coal and go again!', 'Choo choo, uh oh! Out of steam. One more go!'],
+  trainOut: ['Chomp! You got caught. Run it back!', 'Aaand you got eaten. Rematch!'],
   frogRun: ['Golden pads! Read ahead and go, go, go!', 'Golden run! Look ahead and keep hopping!'],
 };
 
@@ -248,20 +248,20 @@ export const say = {
     return fun ? 'New high score! Legendary!' : 'That is a new record!';
   },
   trainIntro:
-    "All aboard! You're the train driver. Each time the chimney comes to a bell, press any key. Puff, puff, puff, nice and steady!",
-  /** What's new on each Train Driver journey, by level id. */
+    "Something is chasing your train. The only thing that keeps you ahead of it is a steady beat. Every time the chimney reaches a ring, press any key, and light it up.",
+  /** What's new on each Runaway Train journey, by level id. */
   trainTips: {
-    meadow: 'Press any key each time the chimney reaches a bell. Listen to the click, and keep it steady.',
-    hills: 'Tunnels ahead! It goes dark and the click stops. Keep your beat going, just the same.',
-    snow: 'This train is slow. Wait for each bell. Going slowly is harder than it looks!',
-    harbour: 'Some bells are far apart here. Press once, then wait for two whole beats.',
-    waltz: 'This tune counts in threes. One, two, three. One, two, three.',
-    mist: "It's misty! You only see and hear the first beat of each bar. Count the others yourself.",
-    canyon: 'Watch for the little bells. They mean two quick puffs in every beat.',
-    night: "The night mail! Long, dark tunnels, and no click to help. Trust the beat inside you.",
+    meadow: "Zombies. Slow, but they never stop. Press any key each time the chimney reaches a ring, right on the click.",
+    hills: "In the tunnels, the lights go out and the click stops. The werewolf doesn't. Keep hitting the beat in the dark.",
+    snow: 'This train is slow, and so is the yeti. Wait for each ring. Slow is harder than it looks.',
+    harbour: 'Some rings are far apart. Hit once, then hold on for two whole beats. The kraken loves it when you rush.',
+    waltz: 'Vampires count in threes. One, two, three. One, two, three. So should you.',
+    mist: 'You only get the first beat of each bar. The rest is up to you, and the ghost train is not going to help.',
+    canyon: 'Small rings mean two fast hits in every beat. Sandworms can feel you miss.',
+    night: 'Top speed. Long tunnels. No click. Just you, the beat, and a very angry robot.',
   } as Record<string, string>,
   get trainOut() {
-    return fun ? oneOf(FUN.trainOut) : 'Out of steam! Have another go, nice and steady.';
+    return fun ? oneOf(FUN.trainOut) : 'And that is how you get eaten. Go again. You know its tricks now.';
   },
   frogIntro: "This is Pip the frog! Pip crosses the pond by hopping from note to note. You play the note where Pip should land.",
   frogTeach: (teach: string) => teach,

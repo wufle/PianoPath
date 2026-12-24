@@ -258,7 +258,7 @@ export function Home({
             style={{ '--unit': UNIT_COLOURS[2 % UNIT_COLOURS.length] } as React.CSSProperties}
           >
             <TrainArt />
-            <span className="title">Train Driver</span>
+            <span className="title">Runaway Train</span>
             <span className="meta">
               <span className="tag">Keep a steady beat</span>
             </span>

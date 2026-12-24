@@ -1,4 +1,4 @@
-/* Train Driver */
+/* Runaway Train: the menu follows the player's skin, the ride itself is always night. */
 .train {
   height: 100%;
   display: flex;
@@ -37,14 +37,14 @@
 .train-thumb .level-num {
   position: absolute;
   top: 6px;
-  left: 6px;
+  right: 6px;
   min-width: 26px;
   height: 26px;
   display: grid;
   place-items: center;
   border-radius: 13px;
-  background: #fff;
-  color: #1b1f3b;
+  background: #0c0d1e;
+  color: #fff;
   font-family: var(--display);
   font-weight: 800;
   font-size: 0.95rem;
@@ -82,7 +82,7 @@
   min-height: 200px;
   position: relative;
   overflow: hidden;
-  background: #a9def9;
+  background: #0f1122;
 }
 
 .train-canvas {
@@ -132,8 +132,8 @@
   max-width: calc(100% - 24px);
   padding: 8px 18px;
   border-radius: 14px;
-  border: 3px solid #fff;
-  background: #24407e;
+  border: 2px solid #5a628f;
+  background: rgba(10, 11, 26, 0.92);
   color: #fff;
   font-family: var(--display);
   font-weight: 800;
@@ -150,16 +150,18 @@
 }
 
 .train-board.dark {
-  background: #1b1f3b;
   border-color: #ffc23d;
+  color: #ffd978;
 }
 
 .train-board.good {
-  background: #14804f;
+  border-color: #2ee58f;
+  color: #9dffcf;
 }
 
 .train-board.bad {
-  background: #b4472a;
+  border-color: #ff3d5a;
+  color: #ffb3bf;
 }
 
 @keyframes train-board {
@@ -176,7 +178,7 @@
   place-items: center;
   padding: 10px;
   overflow-y: auto;
-  background: rgba(12, 16, 40, 0.22);
+  background: rgba(6, 7, 18, 0.45);
 }
 
 .train-card {
@@ -187,10 +189,17 @@
   width: min(460px, 100%);
   padding: 16px 22px 18px;
   border-radius: 22px;
-  background: var(--card);
+  --card: #1f2340;
+  --sunken: #0a0b18;
+  --ink: #f1f3ff;
+  --ink-2: #c9d1ea;
+  --muted: #a9b0d0;
+  --line: #4a5078;
+  border: 2px solid #3f456b;
+  background: #14162b;
   color: var(--ink);
   text-align: center;
-  box-shadow: 0 18px 50px -16px rgba(10, 14, 40, 0.6);
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.8);
   animation: rise 0.3s ease-out;
 }
 
@@ -205,7 +214,16 @@
 }
 
 .train-card small {
-  color: var(--muted);
+  color: #a9b0d0;
+}
+
+.train-card .btn.primary {
+  background: var(--neon);
+  color: #0c0d1e;
+}
+
+.train-joke {
+  color: #c9d1ea;
 }
 
 .train-score {
@@ -216,13 +234,13 @@
 }
 
 .train-score em {
-  color: var(--good);
+  color: #7dffbf;
   font-style: normal;
   font-weight: 700;
 }
 
 .train-score span {
-  color: var(--ink-2);
+  color: #a9b0d0;
 }
 
 .train-chart {
@@ -231,12 +249,12 @@
 }
 
 .train-chart .bg {
-  fill: var(--sunken);
+  fill: #0a0b18;
 }
 
 .train-chart .tunnel {
-  fill: #1b1f3b;
-  opacity: 0.32;
+  fill: #5a628f;
+  opacity: 0.4;
 }
 
 .train-chart .mist {
@@ -250,13 +268,13 @@
 }
 
 .train-chart text {
-  fill: var(--ink-2);
+  fill: #a9b0d0;
   font-size: 11px;
   font-weight: 700;
 }
 
 .train-chart .missed {
-  stroke: var(--bad);
+  stroke: #ff5a70;
   stroke-width: 1.8;
   stroke-linecap: round;
 }
