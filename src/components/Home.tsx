@@ -45,10 +45,10 @@ interface Props {
   onGhosts: () => void;
 }
 
-export function Stars({ n, size = 16 }: { n: number; size?: number }) {
+export function Stars({ n, of = 3, size = 16 }: { n: number; of?: number; size?: number }) {
   return (
-    <span className="stars-row" aria-label={`${n} of 3 stars`}>
-      {[1, 2, 3].map((i) => (
+    <span className="stars-row" aria-label={`${n} of ${of} stars`}>
+      {Array.from({ length: of }, (_, i) => i + 1).map((i) => (
         <Icon key={i} name="star" size={size} className={i <= n ? 'on' : ''} />
       ))}
     </span>

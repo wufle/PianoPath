@@ -10,7 +10,6 @@
 import { ALL_LESSONS } from '../content/course';
 import { SONGS } from '../content/songs';
 import { FROG_LEVELS, hopRule, hopWords } from '../music/frog';
-import { CHEF_LEVELS, moodOf, type Order } from '../music/chef';
 import { noteName } from '../music/notes';
 import { bars } from '../music/practice';
 
@@ -135,7 +134,13 @@ const FUN = {
   ],
   copyWrong: ['Oops! Listen again.', 'Not that one! Listen again.', 'Hmm, close! Listen again.'],
   copyRight: ['Copy-paste perfect!', 'Your ears are elite!', 'Big W!', 'Perfect echo!', 'Exactly right!'],
-  parrotRight: ['Squawk! Perfect echo!', 'Pretty bird! One more note.', 'Feather-tastic!', 'Big W! One more note.', 'Your ears are elite!'],
+  parrotRight: [
+    'Squawk! Perfect echo!',
+    'Pretty bird! One more note.',
+    'Feather-tastic!',
+    'Big W! One more note.',
+    'Your ears are elite!',
+  ],
   parrotWrong: ['Squawk! Lost a feather. Watch the keys!', 'Oops! One feather gone. Watch the keys this time.'],
   parrotOver: ['Out of feathers! That was epic.', 'All out of feathers! What a run.'],
   trainOut: ['Out of steam! Shovel in some coal and go again!', 'Choo choo, uh oh! Out of steam. One more go!'],
@@ -258,12 +263,13 @@ export const say = {
     waltz: 'This tune counts in threes. One, two, three. One, two, three.',
     mist: "It's misty! You only see and hear the first beat of each bar. Count the others yourself.",
     canyon: 'Watch for the little bells. They mean two quick puffs in every beat.',
-    night: "The night mail! Long, dark tunnels, and no click to help. Trust the beat inside you.",
+    night: 'The night mail! Long, dark tunnels, and no click to help. Trust the beat inside you.',
   } as Record<string, string>,
   get trainOut() {
     return fun ? oneOf(FUN.trainOut) : 'Out of steam! Have another go, nice and steady.';
   },
-  frogIntro: "This is Pip the frog! Pip crosses the pond by hopping from note to note. You play the note where Pip should land.",
+  frogIntro:
+    'This is Pip the frog! Pip crosses the pond by hopping from note to note. You play the note where Pip should land.',
   frogTeach: (teach: string) => teach,
   /** The hop to play, called out as the frog lands: "Skip up!" */
   frogCue: (words: string) => `${words}!`,
@@ -272,16 +278,6 @@ export const say = {
     return fun ? oneOf(FUN.frogRun) : 'Golden pads! Look ahead and keep hopping.';
   },
   frogSunk: 'Splash! That pad sank. Hop a little sooner.',
-  chefIntro:
-    'Welcome to your kitchen, chef! Customers order a chord, and you cook it by playing its notes together.',
-  /** What a customer says at the counter. */
-  chefOrder: (o: Order) => {
-    if (o.kind === 'mood') return `Something ${moodOf(o.chord)}, please!`;
-    if (o.kind === 'ear') return 'Guess what I’m humming!';
-    return o.bass ? `${o.chord.name}, with ${o.bass.name} at the bottom, please!` : `${o.chord.name}, please!`;
-  },
-  chefCritic: 'The food critic is here! Cook the whole menu, one chord at a time.',
-  chefClosed: 'The kitchen is closing early today. Every chef burns a few. Have another go!',
   ghost: {
     intro:
       'Welcome to Ghost House! Play softly to tiptoe past the sleeping ghosts. Play loudly to scare off the grumpy ones.',
@@ -294,7 +290,8 @@ export const say = {
       hall: 'Shh! Play softly to tiptoe past the sleeping ghosts. When a grumpy ghost blocks the way, play loudly. Boo!',
       library: 'Soft, then loud, then soft again. Look at the sign, and get your hand ready before you play.',
       kitchen: 'These doors like a knock in the middle. Not too soft, and not too loud.',
-      gallery: 'Start with a very soft note. Then play each note a little louder than the last, and watch the lamps light up.',
+      gallery:
+        'Start with a very soft note. Then play each note a little louder than the last, and watch the lamps light up.',
       nursery: "This ghost can't sleep. Start with a loud note. Then play each note a little softer than the last.",
       surprise:
         'This is a famous joke by a composer called Haydn. Tiptoe through the whole tune, then play the last note with a giant bang!',
@@ -434,13 +431,6 @@ export function allPhrases(): string[] {
       add(say.frogRule(hopRule(size, level.unit)));
       for (const up of [true, false]) add(say.frogCue(hopWords({ size, up }, level.unit)));
     }
-  }
-  add(say.chefIntro);
-  add(say.chefCritic);
-  add(say.chefClosed);
-  for (const level of CHEF_LEVELS) {
-    add(level.lesson);
-    level.orders.forEach((o) => add(say.chefOrder(o)));
   }
   const { level: ghostLevels, ...ghostLines } = say.ghost;
   [...Object.values(ghostLines), ...Object.values(ghostLevels)].forEach(add);

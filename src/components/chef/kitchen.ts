@@ -1,10 +1,10 @@
 /**
- * The Chord Chef restaurant: a street through the window (the day goes by as
+ * The Chord Chef restaurant: the city through the window (dusk to dawn as
  * the shift goes on), the dining room, the counter and the worktop. The room
  * itself is painted once per size; only the sky and the lights move.
  */
 import { seeded } from '../../music/band/arranger';
-import { box, clamp, darker, lerp, lighter, mix, oval, shape, star } from './paint';
+import { box, clamp, darker, lerp, lighter, mix, oval, shape, star, stroke } from './paint';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -51,13 +51,13 @@ export function layoutKitchen(w: number, h: number, seats: number): Layout {
   };
 }
 
-// Morning, noon, sunset, night: top and bottom of the sky.
+// Dusk, midnight, the small hours, dawn: top and bottom of the sky.
 const SKY: [at: number, top: string, bottom: string][] = [
-  [0, '#9ED8FF', '#FFF0CF'],
-  [0.4, '#63BEFF', '#CDEEFF'],
-  [0.72, '#8E7BD8', '#FFB27A'],
-  [0.88, '#3C3A86', '#E58A8E'],
-  [1, '#141A44', '#3D3B7E'],
+  [0, '#3A1D5C', '#E8567A'],
+  [0.22, '#1D1244', '#7A2E86'],
+  [0.6, '#0A0922', '#2E1C60'],
+  [0.86, '#14113A', '#4A2A7C'],
+  [1, '#3B2C7E', '#FF8F5C'],
 ];
 
 function skyAt(p: number): [string, string] {
@@ -72,8 +72,8 @@ function skyAt(p: number): [string, string] {
   return [SKY[SKY.length - 1]![1], SKY[SKY.length - 1]![2]];
 }
 
-/** How dark it is outside, 0 to 1. */
-export const nightness = (progress: number) => clamp((progress - 0.62) / 0.38);
+/** How dark it is outside, 0 to 1: darkest in the small hours. */
+const nightness = (progress: number) => 0.55 + 0.45 * Math.sin(Math.PI * clamp(progress * 0.9 + 0.08));
 
 export function drawSky(c: Ctx, l: Layout, progress: number, t: number): void {
   const { x, y, w, h } = l.window;
@@ -98,29 +98,38 @@ export function drawSky(c: Ctx, l: Layout, progress: number, t: number): void {
       star(c, sx, sy, (1.2 + r() * 2) * l.k * tw + 0.6, `rgba(255, 246, 214, ${(night * tw).toFixed(2)})`);
     }
   }
-  // The sun crosses the window and sets; the moon comes up after it.
-  const across = clamp(progress / 0.86);
-  const sunX = x + w * lerp(0.1, 0.9, across);
-  const sunY = y + h * (0.62 - 0.48 * Math.sin(Math.PI * Math.min(1, across * 0.92 + 0.08))) + h * 0.5 * night;
-  oval(c, sunX, sunY, 30 * l.k, 30 * l.k, 'rgba(255, 233, 150, 0.35)');
-  oval(c, sunX, sunY, 20 * l.k, 20 * l.k, mix('#FFE27A', '#FF9A5A', clamp((progress - 0.45) / 0.35)));
-  if (night > 0.3) {
-    const my = y + h * lerp(0.6, 0.22, (night - 0.3) / 0.7);
-    const r = 17 * l.k;
+  // A big moon crosses the window.
+  const mx = x + w * lerp(0.08, 0.92, clamp(progress));
+  const my = y + h * (0.5 - 0.3 * Math.sin(Math.PI * clamp(progress)));
+  const mr = 25 * l.k;
+  oval(c, mx, my, mr * 1.7, mr * 1.7, 'rgba(255, 236, 180, 0.12)');
+  oval(c, mx, my, mr * 1.3, mr * 1.3, 'rgba(255, 236, 180, 0.16)');
+  oval(c, mx, my, mr, mr, '#FFF0C4');
+  oval(c, mx - mr * 0.3, my - mr * 0.2, mr * 0.2, mr * 0.2, '#EBD79C');
+  oval(c, mx + mr * 0.3, my + mr * 0.3, mr * 0.27, mr * 0.27, '#EBD79C');
+  // Bats, on their own business.
+  for (let i = 0; i < 4; i++) {
+    const bx = x + ((t * (26 + i * 9) + i * 211) % (w + 120)) - 60;
+    const by = y + h * (0.12 + 0.11 * i) + Math.sin(t * 2 + i * 2) * 9 * l.k;
+    const flap = Math.sin(t * 13 + i) * 5;
+    c.save();
+    c.translate(bx, by);
+    c.scale(l.k * (0.8 + i * 0.12), l.k * (0.8 + i * 0.12));
     c.beginPath();
-    c.arc(x + w * 0.18, my, r, 0.35, Math.PI * 1.55);
-    c.quadraticCurveTo(
-      x + w * 0.18 - r * 0.35,
-      my + r * 0.25,
-      x + w * 0.18 + r * Math.cos(0.35),
-      my + r * Math.sin(0.35),
-    );
-    c.fillStyle = '#FFF3CF';
+    c.moveTo(0, 4);
+    c.quadraticCurveTo(-7, -2, -17, -flap);
+    c.quadraticCurveTo(-11, 3, -8, 6);
+    c.lineTo(0, 9);
+    c.lineTo(8, 6);
+    c.quadraticCurveTo(11, 3, 17, -flap);
+    c.quadraticCurveTo(7, -2, 0, 4);
+    c.fillStyle = '#0A0716';
     c.fill();
+    c.restore();
   }
 
   // Clouds drift by.
-  c.globalAlpha = 0.85 - night * 0.65;
+  c.globalAlpha = 0.16;
   for (let i = 0; i < 3; i++) {
     const cw = (46 + i * 14) * l.k;
     const cx = x + ((t * (4 + i * 1.6) + i * w * 0.41) % (w + cw * 2.4)) - cw * 1.2;
@@ -134,8 +143,8 @@ export function drawSky(c: Ctx, l: Layout, progress: number, t: number): void {
 
   // Rooftops across the street, with lights coming on.
   const r = seeded(11);
-  const far = mix(mix('#A9C3E0', bottom, 0.35), '#26295A', night * 0.8);
-  const near = mix(mix('#7F9CC4', bottom, 0.15), '#1D2050', night * 0.85);
+  const far = mix('#33235F', bottom, 0.28);
+  const near = '#140E30';
   for (const [colour, scale, lit] of [
     [far, 0.42, false],
     [near, 0.3, true],
@@ -159,7 +168,7 @@ export function drawSky(c: Ctx, l: Layout, progress: number, t: number): void {
         for (let j = 0; j < 4; j++) {
           const on = r();
           if (!lit) continue;
-          c.fillStyle = on < night * 0.9 ? '#FFD98A' : 'rgba(255,255,255,0.16)';
+          c.fillStyle = on < night * 0.42 ? '#FFD98A' : on < 0.5 ? '#FF5C9A' : 'rgba(255,255,255,0.07)';
           c.fillRect(bx + ((i + 0.5) * bw) / cols - 2.5 * l.k, by + (8 + j * 14) * l.k, 5 * l.k, 7 * l.k);
         }
       bx += bw + 2;
@@ -172,13 +181,13 @@ export function drawSky(c: Ctx, l: Layout, progress: number, t: number): void {
 export function drawRoom(c: Ctx, l: Layout, colour: string, dark: boolean): void {
   const { w, k, counterY } = l;
   const win = l.window;
-  const wall = dark ? mix(mix(colour, '#FFF3E0', 0.35), '#1B1F3B', 0.55) : mix(colour, '#FFF6E6', 0.68);
-  const panel = darker(wall, dark ? 0.25 : 0.12);
+  const wall = mix(colour, '#1C1238', dark ? 0.82 : 0.72);
+  const panel = mix(wall, '#0E0920', 0.45);
 
   // Wall with a soft stripe.
   c.fillStyle = wall;
   c.fillRect(0, 0, w, counterY + 10);
-  c.fillStyle = lighter(wall, dark ? 0.04 : 0.28);
+  c.fillStyle = lighter(wall, 0.05);
   for (let x = 0; x < w; x += 44 * k) c.fillRect(x, 0, 22 * k, counterY + 10);
   // Wood panels along the bottom.
   const py = counterY - 44 * k;
@@ -189,11 +198,11 @@ export function drawRoom(c: Ctx, l: Layout, colour: string, dark: boolean): void
 
   // Window frame, then cut the glass out.
   const f = 9 * k;
-  box(c, win.x - f, win.y - f, win.w + f * 2, win.h + f * 2, 10 * k, '#FFFDF6');
+  box(c, win.x - f, win.y - f, win.w + f * 2, win.h + f * 2, 10 * k, '#0E0920');
   c.clearRect(win.x, win.y, win.w, win.h);
-  c.fillStyle = '#FFFDF6';
+  c.fillStyle = '#0E0920';
   for (const t of [1 / 3, 2 / 3]) c.fillRect(win.x + win.w * t - 2.5 * k, win.y, 5 * k, win.h);
-  box(c, win.x - f * 1.7, win.y + win.h + f * 0.4, win.w + f * 3.4, 9 * k, 3 * k, '#F1E6D2');
+  box(c, win.x - f * 1.7, win.y + win.h + f * 0.4, win.w + f * 3.4, 9 * k, 3 * k, '#2A1F4C');
 
   // Side walls: a menu board and a shelf of jars, when there's room.
   const side = win.x - f * 2;
@@ -202,47 +211,32 @@ export function drawRoom(c: Ctx, l: Layout, colour: string, dark: boolean): void
     const bw = Math.min(150 * k, side - 22 * k);
     const bh = Math.min(win.h * 0.78, bw * 1.15);
     const by = win.y + 14 * k;
-    box(c, cx - bw / 2 - 5 * k, by - 5 * k, bw + 10 * k, bh + 10 * k, 8 * k, '#B9814E');
-    box(c, cx - bw / 2, by, bw, bh, 5 * k, '#2E4A46');
-    c.fillStyle = '#F7F3E6';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = `800 ${bw * 0.15}px 'Bricolage Grotesque', sans-serif`;
-    c.fillText('MENU', cx, by + bh * 0.15);
-    // Chalk chords: three notes on a staff, three times.
-    c.strokeStyle = 'rgba(247, 243, 230, 0.4)';
-    c.lineWidth = 1.2 * k;
-    for (let r = 0; r < 2; r++) {
-      const sy = by + bh * (0.36 + r * 0.33);
-      const g = bh * 0.045;
-      for (let i = 0; i < 5; i++) {
-        c.beginPath();
-        c.moveTo(cx - bw * 0.38, sy + i * g);
-        c.lineTo(cx + bw * 0.38, sy + i * g);
-        c.stroke();
-      }
-      for (let n = 0; n < 3; n++) {
-        const nx = cx + (n - 1) * bw * 0.23;
-        const up = ((n + r) % 3) * 0.5;
-        for (let i = 0; i < 3; i++) oval(c, nx, sy + (4 - i - up) * g, g * 0.72, g * 0.5, '#FFD98A', -0.3);
-      }
-    }
+    neonSign(c, cx, by + bh * 0.46, bw, k);
     // Shelf on the other side.
     const sx = w - side / 2;
-    const jars = ['#F2B544', '#3FAE9A', '#9283E6', '#EC7489'];
+    const jars = ['#C7E94B', '#17B8A6', '#9283E6', '#FF3D81'];
     for (let r = 0; r < 2; r++) {
       const sy = win.y + win.h * (0.38 + r * 0.42);
-      box(c, sx - bw / 2 - 4 * k, sy, bw + 8 * k, 7 * k, 3 * k, '#B9814E');
+      box(c, sx - bw / 2 - 4 * k, sy, bw + 8 * k, 7 * k, 3 * k, '#4A3570');
       const jw = bw / 4.4;
       for (let i = 0; i < 4; i++) {
         const jx = sx - bw / 2 + (i + 0.55) * (bw / 4) - jw * 0.55;
         const jh = jw * (1.1 + ((i * 7 + r * 5) % 3) * 0.16);
         const col = jars[(i + r * 2) % 4]!;
-        box(c, jx, sy - jh, jw, jh, 5 * k, lighter(col, 0.55));
+        box(c, jx, sy - jh, jw, jh, 5 * k, mix(col, '#1C1238', 0.65));
         box(c, jx, sy - jh * 0.66, jw, jh * 0.66, 5 * k, col);
-        box(c, jx + jw * 0.08, sy - jh - 5 * k, jw * 0.84, 6 * k, 2 * k, '#8A5A34');
-        c.fillStyle = 'rgba(255,255,255,0.5)';
-        c.fillRect(jx + jw * 0.16, sy - jh * 0.86, jw * 0.12, jh * 0.6);
+        box(c, jx + jw * 0.08, sy - jh - 5 * k, jw * 0.84, 6 * k, 2 * k, '#2A1F4C');
+        // Pickled eyeballs. Nobody asks.
+        for (const [ex, ey] of [
+          [0.32, 0.22],
+          [0.66, 0.36],
+          [0.4, 0.5],
+        ] as const) {
+          oval(c, jx + jw * ex, sy - jh * ey, jw * 0.15, jw * 0.15, '#FFFDF6');
+          oval(c, jx + jw * (ex + 0.03), sy - jh * ey, jw * 0.07, jw * 0.07, '#1C1238');
+        }
+        c.fillStyle = 'rgba(255,255,255,0.35)';
+        c.fillRect(jx + jw * 0.12, sy - jh * 0.86, jw * 0.08, jh * 0.6);
       }
     }
   }
@@ -252,7 +246,7 @@ export function drawRoom(c: Ctx, l: Layout, colour: string, dark: boolean): void
   const aw = w / n;
   const ah = 15 * k;
   for (let i = 0; i < n; i++) {
-    c.fillStyle = i % 2 ? '#FFFDF6' : dark ? darker(colour, 0.12) : colour;
+    c.fillStyle = i % 2 ? '#1A1233' : mix(colour, '#1A1233', 0.18);
     c.beginPath();
     c.moveTo(i * aw, 0);
     c.lineTo((i + 1) * aw, 0);
@@ -265,21 +259,47 @@ export function drawRoom(c: Ctx, l: Layout, colour: string, dark: boolean): void
   c.fillRect(0, 0, w, 4 * k);
 }
 
+/** The sign on the wall: a skull in a chef's hat, in neon. */
+function neonSign(c: Ctx, x: number, y: number, w: number, k: number): void {
+  const s = w / 120;
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  const tube = (d: string, colour: string) => {
+    c.shadowColor = colour;
+    c.shadowBlur = 16 * k;
+    stroke(c, d, colour, 5);
+    stroke(c, d, colour, 5);
+    c.shadowBlur = 0;
+    stroke(c, d, '#FFFFFF', 1.6);
+  };
+  tube('M-24-20C-42-22-40-46-22-44C-18-58 18-58 22-44C40-46 42-22 24-20L24-10L-24-10z', '#39E6FF');
+  tube('M-24-4C-30 14-22 20-15 22L-15 33L15 33L15 22C22 20 30 14 24-4', '#FF3D81');
+  tube('M-12 6L-6 12M-6 6L-12 12M6 6L12 12M12 6L6 12M-5 33L-5 26M5 33L5 26', '#FF3D81');
+  c.shadowColor = '#E9FF5B';
+  c.shadowBlur = 14 * k;
+  c.fillStyle = '#F4FF9E';
+  c.textAlign = 'center';
+  c.font = "800 17px 'Bricolage Grotesque', sans-serif";
+  c.fillText('OPEN LATE', 0, 58);
+  c.restore();
+}
+
 /** The counter and the worktop: drawn over the customers. */
 export function drawCounter(c: Ctx, l: Layout, colour: string): void {
   const { w, h, k, counterY, workY } = l;
   // Counter top.
   c.fillStyle = 'rgba(27, 31, 59, 0.16)';
   c.fillRect(0, counterY - 3 * k, w, 4 * k);
-  box(c, -10, counterY, w + 20, 17 * k, 6 * k, '#D9985C');
-  box(c, -10, counterY, w + 20, 6 * k, 4 * k, '#F0BC85');
+  box(c, -10, counterY, w + 20, 17 * k, 6 * k, '#5A3A6E');
+  box(c, -10, counterY, w + 20, 6 * k, 4 * k, '#8A5CA0');
   // Tiles below it.
   const ty = counterY + 17 * k;
   c.fillStyle = darker(colour, 0.14);
   c.fillRect(0, ty, w, workY - ty + 2);
   const s = workY - ty;
   for (let i = 0, x = 0; x < w; x += s * 1.6, i++) {
-    c.fillStyle = i % 2 ? lighter(colour, 0.5) : lighter(colour, 0.18);
+    c.fillStyle = i % 2 ? mix(colour, '#1A1233', 0.25) : '#1A1233';
     c.fillRect(x + 1, ty + 2, s * 1.6 - 2, s - 3);
   }
   c.fillStyle = 'rgba(27, 31, 59, 0.18)';
@@ -287,13 +307,13 @@ export function drawCounter(c: Ctx, l: Layout, colour: string): void {
 
   // Worktop: a big wooden board.
   const g = c.createLinearGradient(0, workY, 0, h);
-  g.addColorStop(0, '#EBC596');
-  g.addColorStop(1, '#D8A66C');
+  g.addColorStop(0, '#46365F');
+  g.addColorStop(1, '#2C2144');
   c.fillStyle = g;
   c.fillRect(0, workY, w, h - workY);
-  c.fillStyle = '#F7DDB6';
+  c.fillStyle = '#6C5690';
   c.fillRect(0, workY, w, 3 * k);
-  c.strokeStyle = 'rgba(160, 104, 52, 0.22)';
+  c.strokeStyle = 'rgba(255, 255, 255, 0.05)';
   c.lineWidth = 1.5 * k;
   const r = seeded(3);
   for (let i = 0; i < 7; i++) {
@@ -351,7 +371,7 @@ function nozzle(c: Ctx, x: number, y: number, k: number, colour: string): void {
 export function drawLamps(c: Ctx, l: Layout, progress: number, t: number): void {
   const night = nightness(progress);
   if (night > 0) {
-    c.fillStyle = `rgba(24, 20, 74, ${(night * 0.24).toFixed(3)})`;
+    c.fillStyle = `rgba(10, 7, 34, ${(night * 0.18).toFixed(3)})`;
     c.fillRect(0, 0, l.w, l.counterY);
   }
   const n = l.w > 760 ? 3 : 2;
@@ -370,11 +390,37 @@ export function drawLamps(c: Ctx, l: Layout, progress: number, t: number): void 
     g.addColorStop(1, 'rgba(255, 226, 150, 0)');
     c.fillStyle = g;
     c.fillRect(-100 * l.k, len - 90 * l.k, 200 * l.k, 200 * l.k);
-    oval(c, 0, len + 13 * l.k, 7 * l.k, 7 * l.k, night > 0.2 ? '#FFF3C4' : '#FFE9A8');
+    oval(c, 0, len + 13 * l.k, 7 * l.k, 7 * l.k, '#FFF3C4');
     c.scale(l.k, l.k);
     c.translate(0, len / l.k);
     shape(c, 'M-20 14C-20-2-8-6 0-6C8-6 20-2 20 14z', '#F2545B');
     shape(c, 'M-15 9C-14 1-8-2-3-3C-9 2-11 6-11 10z', '#FF8F8F');
     c.restore();
+  }
+}
+
+/** Flames along the back of the worktop when the player is on a run. `heat` 0–1. */
+export function drawFlames(c: Ctx, l: Layout, heat: number, t: number): void {
+  if (heat < 0.1) return;
+  const n = Math.round(l.w / (24 * l.k));
+  for (const [colour, size, speed] of [
+    ['#FF3D3D', 1, 5],
+    ['#FF8A1F', 0.72, 7],
+    ['#FFE05A', 0.42, 9],
+  ] as const) {
+    c.fillStyle = colour;
+    c.beginPath();
+    c.moveTo(0, l.workY + 4);
+    for (let i = 0; i < n; i++) {
+      const x0 = (i / n) * l.w;
+      const x1 = ((i + 1) / n) * l.w;
+      const lick = 0.55 + 0.45 * Math.sin(t * speed + i * 2.3) * Math.sin(t * speed * 0.37 + i);
+      const top = l.workY + 4 - 46 * l.k * heat * size * lick;
+      const sway = Math.sin(t * 4 + i) * 5 * l.k;
+      c.quadraticCurveTo(x0 + 2, l.workY - 4 * l.k * heat, (x0 + x1) / 2 + sway, top);
+      c.quadraticCurveTo(x1 - 2, l.workY - 4 * l.k * heat, x1, l.workY + 4);
+    }
+    c.closePath();
+    c.fill();
   }
 }
