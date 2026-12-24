@@ -1,0 +1,874 @@
+/* Echo Parrot */
+.eb {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The battle itself is always at night, whatever the skin. */
+.eb.run {
+  --paper: #0d0a1c;
+  --card: #1a1532;
+  --sunken: #261f45;
+  --ink: #f3efff;
+  --ink-2: #cdc5ea;
+  --muted: #a49bc9;
+  --line: #372e5c;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.eb-menu {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 18px 28px;
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.eb-how {
+  color: var(--ink-2);
+  font-size: 1.05rem;
+  max-width: 640px;
+  margin: 0 0 18px;
+}
+
+.eb-menu .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+}
+
+.eb-art {
+  display: block;
+}
+
+.eb-tile {
+  position: relative;
+}
+
+.eb .eb-tile .title {
+  min-height: 0;
+}
+
+.eb-tile .blurb {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.3;
+  padding: 0 4px;
+  flex: 1;
+}
+
+.eb-tile.shut {
+  cursor: default;
+}
+
+.eb-tile.shut .eb-art {
+  filter: grayscale(0.9) brightness(0.45);
+}
+
+.eb-tile .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.eb-stamp {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  padding: 2px 10px;
+  border: 3px solid #ffe27a;
+  border-radius: 8px;
+  transform: rotate(8deg);
+  background: rgba(20, 10, 30, 0.7);
+  color: #ffe27a;
+  font-family: var(--display);
+  font-weight: 800;
+}
+
+.eb-feather {
+  color: rgba(255, 255, 255, 0.2);
+  transition:
+    color 0.3s,
+    transform 0.3s;
+}
+
+.eb-feather path {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.eb-feather.on {
+  color: #ffc94d;
+}
+
+.eb-feather:not(.on) {
+  transform: rotate(-30deg) scale(0.75);
+}
+
+/* The locker is dark in every skin, like the stage. */
+.eb-locker {
+  display: flex;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 12px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, #150d2e, #34134a);
+  color: #f3efff;
+}
+
+.eb-you {
+  position: relative;
+  flex: 0 0 168px;
+  min-height: 176px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 80%, rgba(178, 107, 255, 0.5), rgba(255, 255, 255, 0.04) 70%);
+}
+
+.eb-portrait {
+  display: block;
+  width: 72px;
+  height: 78px;
+}
+
+/* Out of the flow, or the picture would hold the locker open. */
+.eb-you .eb-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.eb-portrait.locked {
+  filter: brightness(0);
+  opacity: 0.6;
+}
+
+.eb-shelf {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.eb-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eb-tabs button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #b9aee0;
+  font-family: var(--display);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.eb-tabs button.on {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.eb-pile {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  color: #ffe27a;
+}
+
+.eb-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.eb-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 104px;
+  padding: 8px 10px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  cursor: pointer;
+}
+
+.eb-item.bird {
+  min-width: 88px;
+}
+
+.eb-item.on {
+  border-color: #ffc94d;
+  background: rgba(255, 201, 77, 0.16);
+}
+
+.eb-item:disabled {
+  cursor: default;
+  color: #a094c8;
+}
+
+.eb-item small {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.78rem;
+}
+
+.eb-next {
+  margin: auto 0 0;
+  color: #cdc5ea;
+  font-size: 0.95rem;
+}
+
+.eb .icon-btn.off {
+  opacity: 0.45;
+}
+
+/* ---- the battle ---- */
+.eb-mult {
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: var(--sunken);
+  color: var(--muted);
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.eb-mult.m2 {
+  background: #50e6d2;
+  color: #0d0a1c;
+}
+
+.eb-mult.m3 {
+  background: #c79bff;
+  color: #0d0a1c;
+}
+
+.eb-mult.m4 {
+  background: linear-gradient(135deg, #ff7a3d, #ff3d7f);
+  color: #fff;
+}
+
+.eb-score {
+  min-width: 4ch;
+  text-align: right;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.eb-stage {
+  flex: 1;
+  min-height: 190px;
+  position: relative;
+  overflow: hidden;
+}
+
+.eb-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.eb-lives {
+  position: absolute;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: rgba(10, 6, 24, 0.72);
+  color: #fff;
+}
+
+.eb-lives.you {
+  left: 10px;
+}
+
+.eb-lives.them {
+  right: 10px;
+  align-items: flex-end;
+}
+
+.eb-lives strong {
+  font-family: var(--display);
+}
+
+.eb-feathers {
+  display: flex;
+}
+
+.eb-bubble {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  max-width: min(400px, calc(100% - 330px));
+  margin: 0;
+  padding: 10px 18px;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  background: #fff;
+  color: #1b1f3b;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  line-height: 1.2;
+  text-align: center;
+  animation:
+    eb-say 0.22s cubic-bezier(0.3, 1.6, 0.5, 1),
+    eb-hush 0.4s 5s forwards;
+}
+
+/* The tail points at whoever's talking, on the right. */
+.eb-bubble::after {
+  content: '';
+  position: absolute;
+  right: 22px;
+  bottom: -13px;
+  border: 14px solid transparent;
+  border-top-color: #fff;
+  border-bottom: 0;
+  border-right-width: 0;
+  transform: skewX(18deg);
+}
+
+@keyframes eb-say {
+  from {
+    transform: translateX(-30%) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes eb-hush {
+  to {
+    opacity: 0;
+  }
+}
+
+.eb-panel {
+  display: grid;
+  grid-template-columns: minmax(190px, 300px) 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 84px;
+  padding: 8px 16px;
+  background: var(--card);
+}
+
+.eb-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 3.9em;
+}
+
+.eb-turn strong {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: #7fb4ff;
+  animation: eb-turn 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.eb-turn span {
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+
+.eb-panel.copy .eb-turn strong {
+  color: #5dffa8;
+}
+
+.eb-panel.lead .eb-turn strong,
+.eb-panel.prove .eb-turn strong {
+  color: #d3a2ff;
+}
+
+.eb-panel.answer .eb-turn strong {
+  color: #ffc94d;
+}
+
+.eb-panel.wait .eb-turn strong {
+  opacity: 0.7;
+}
+
+@keyframes eb-turn {
+  from {
+    transform: scale(1.35);
+  }
+}
+
+.eb-middle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.eb-track {
+  position: relative;
+  height: 44px;
+  margin: 0 14px;
+}
+
+.eb-beat {
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.eb-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #fff;
+  opacity: 0;
+}
+
+.eb-pip {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: #6f659c;
+  transition: top 0.12s ease-out;
+}
+
+.eb-pip.on {
+  background: #7fb4ff;
+  transform: scale(1.5);
+}
+
+.eb-pip.mine {
+  background: #8a5fc9;
+}
+
+.eb-pip.mine.on {
+  background: #ffc94d;
+}
+
+.eb-pip.tight {
+  background: #5dffa8;
+}
+
+.eb-pip.ok {
+  background: #2fb87a;
+}
+
+.eb-pip.off {
+  background: #ff9d5c;
+}
+
+.eb-pip.trip {
+  background: #ff4d6a;
+  transform: scale(1.7);
+}
+
+.eb-panel.lead .eb-pip.last {
+  background: #d3a2ff;
+}
+
+.eb-meter {
+  position: relative;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--sunken);
+}
+
+.eb-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 8px;
+  background: #8a5fc9;
+  transition: width 0.18s ease-out;
+}
+
+.eb-meter.past .eb-fill {
+  background: linear-gradient(90deg, #ff7a3d, #ff3d7f);
+}
+
+/* Get past this. */
+.eb-line {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: #ffe27a;
+  transition: left 0.4s;
+}
+
+.eb-meter-words {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.eb-do {
+  min-width: 104px;
+  justify-content: center;
+}
+
+.eb.run .eb-do {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.eb.run .eb-panel.lead .eb-do:not(:disabled) {
+  background: #d3a2ff;
+  color: #0d0a1c;
+}
+
+.eb.run .eb-do:disabled {
+  opacity: 0.35;
+}
+
+/* ---- cards over the stage ---- */
+.eb-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow-y: auto;
+  background: rgba(8, 4, 20, 0.6);
+  animation: rise 0.3s ease-out;
+}
+
+.eb-overlay.low {
+  background: linear-gradient(rgba(8, 4, 20, 0.1), rgba(8, 4, 20, 0.6));
+}
+
+.eb-card {
+  position: relative;
+  z-index: 1;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  padding: 16px 24px;
+  text-align: center;
+  color: #f3efff;
+  background: rgba(20, 13, 42, 0.95);
+  border: 2px solid rgba(211, 162, 255, 0.5);
+  border-radius: 24px;
+}
+
+.eb-card .eb-art {
+  width: min(260px, 60vw);
+  aspect-ratio: 120 / 64;
+  border-radius: 14px;
+}
+
+.eb-card h2 {
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+}
+
+.eb-card h2.won {
+  color: #ffe27a;
+}
+
+.eb-card h2.lost {
+  color: #ff7a8a;
+}
+
+.eb-card p {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.eb-card .eb-quote {
+  color: #cdc5ea;
+}
+
+.eb-card .btn:not(.primary) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.eb-card .btn.primary {
+  background: #ffc94d;
+  color: #0d0a1c;
+}
+
+.eb-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 18px;
+  color: #b9aee0;
+}
+
+.eb-stats strong {
+  color: #fff;
+  font-family: var(--display);
+  font-size: 1.25rem;
+}
+
+.eb-new {
+  color: #ffe27a;
+  font-weight: 700;
+}
+
+.eb-unlocks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.eb-unlock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 2px solid rgba(255, 226, 122, 0.6);
+  border-radius: 14px;
+  background: rgba(255, 226, 122, 0.12);
+  color: #ffe27a;
+  cursor: pointer;
+}
+
+.eb-unlock:disabled {
+  border-color: transparent;
+  cursor: default;
+}
+
+.eb-unlock .eb-portrait {
+  width: 44px;
+  height: 48px;
+}
+
+@media (max-width: 700px) {
+  .eb-locker {
+    flex-direction: column;
+  }
+
+  .eb-you {
+    flex: 0 0 150px;
+    min-height: 0;
+  }
+
+  /* What you won doesn't fit on the stage. */
+  .eb-overlay.low {
+    position: fixed;
+    z-index: 10;
+    background: rgba(8, 4, 20, 0.6);
+  }
+
+  .eb-items {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .eb-item {
+    flex-shrink: 0;
+  }
+
+  .eb.run .lesson-head {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+
+  .eb.run .lesson-head h1 {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.05rem;
+  }
+
+  .eb.run .lesson-head .icon-btn span {
+    display: none;
+  }
+
+  .eb-score {
+    min-width: 0;
+    font-size: 1.15rem;
+  }
+
+  /* The talk goes under the feathers. */
+  .eb-bubble {
+    top: 66px;
+    max-width: calc(100% - 28px);
+    width: max-content;
+    padding: 8px 14px;
+  }
+
+  .eb-panel {
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    padding: 8px 10px;
+  }
+
+  .eb-middle {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .eb-turn {
+    min-height: 4.6em;
+  }
+}
+
+/* A phone on its side: one thin strip, and the stage gets what's left. */
+@media (max-height: 480px) {
+  .eb-stage {
+    min-height: 90px;
+  }
+
+  .eb-panel {
+    grid-template-columns: minmax(150px, 230px) 1fr auto;
+    min-height: 0;
+    gap: 10px;
+    padding: 3px 10px;
+  }
+
+  .eb-middle {
+    grid-column: auto;
+    grid-row: auto;
+    gap: 3px;
+  }
+
+  .eb-turn {
+    min-height: 2.9em;
+  }
+
+  .eb-turn strong {
+    font-size: 1.1rem;
+  }
+
+  .eb-turn span {
+    font-size: 0.76rem;
+    line-height: 1.15;
+  }
+
+  .eb-track {
+    height: 24px;
+  }
+
+  .eb-pip {
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+  }
+
+  .eb-meter {
+    height: 16px;
+  }
+
+  .eb-meter-words {
+    font-size: 0.76rem;
+  }
+
+  .eb-do {
+    min-width: 84px;
+    min-height: 0;
+    padding: 6px 12px;
+  }
+
+  .eb-lives {
+    top: 4px;
+    padding: 2px 8px;
+    font-size: 0.85rem;
+  }
+
+  .eb-feather {
+    width: 17px;
+    height: 17px;
+  }
+
+  .eb-bubble {
+    top: 4px;
+    max-width: calc(100% - 270px);
+    padding: 5px 12px;
+    font-size: 0.9rem;
+  }
+
+  .eb-bubble::after {
+    display: none;
+  }
+
+  /* The cards need the whole screen. */
+  .eb-overlay {
+    position: fixed;
+    z-index: 10;
+    padding: 6px;
+    background: rgba(8, 4, 20, 0.85);
+  }
+
+  .eb-card {
+    max-width: 640px;
+    padding: 8px 18px;
+    gap: 5px;
+  }
+
+  .eb-card .eb-art {
+    display: none;
+  }
+
+  .eb-card h2 {
+    font-size: 1.25rem;
+  }
+
+  .eb-card p {
+    font-size: 0.95rem;
+  }
+
+  .eb-card .btn.big {
+    min-height: 0;
+    padding: 8px 18px;
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eb-turn strong,
+  .eb-overlay {
+    animation: none;
+  }
+
+  .eb-bubble {
+    animation: eb-hush 0.4s 5s forwards;
+  }
+}

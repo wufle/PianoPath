@@ -16,7 +16,6 @@ import { ErrorScreen } from './components/ErrorScreen';
 import { Home } from './components/Home';
 import { Jam } from './components/Jam';
 import { ChordChef } from './components/ChordChef';
-import { EchoParrot } from './components/EchoParrot';
 import { FrogLeap } from './components/frog/FrogLeap';
 import { NoteInvaders } from './components/NoteInvaders';
 import { SoundCheck } from './components/SoundCheck';
@@ -35,7 +34,7 @@ import { useMic } from './input/useMic';
 import { useMidi } from './input/useMidi';
 import { isSong } from './music/midiImport';
 import type { Song } from './music/song';
-import { ChordFinder, GhostHouse, TrainDriver } from './lazyScreens';
+import { ChordFinder, EchoParrot, GhostHouse, TrainDriver } from './lazyScreens';
 import { EMPTY_PROGRESS, isProgress, newProfile, withStars, type ProgressData } from './progress';
 import { setFunMode } from './audio/phrases';
 import { applyTheme, getTheme } from './themes';
@@ -287,7 +286,11 @@ export function App() {
       </Suspense>
     );
   } else if (screen.name === 'parrot') {
-    content = <EchoParrot onBack={goHome} />;
+    content = (
+      <Suspense fallback={null}>
+        <EchoParrot onBack={goHome} />
+      </Suspense>
+    );
   } else if (screen.name === 'import') {
     content = (
       <ImportSong

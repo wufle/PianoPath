@@ -51,6 +51,8 @@ export class Synth {
   private clicks = new Set<OscillatorNode>();
   private volume = 0.7;
   private voice: VoiceDef = VOICES.epiano;
+  /** A game's own sound for the player's notes, instead of their instrument. */
+  private costume: VoiceDef | null = null;
   private listeners = new Set<() => void>();
 
   /** True until the browser allows audio (needs a click or key press on the page). */
@@ -123,6 +125,11 @@ export class Synth {
     this.voice = VOICES[id];
   }
 
+  /** Play the player's notes with a game's own sound; null goes back to their instrument. */
+  setCostume(def: VoiceDef | null): void {
+    this.costume = def;
+  }
+
   now(): number {
     return this.context().currentTime;
   }
@@ -131,7 +138,7 @@ export class Synth {
     if (this.suspended) return;
     this.noteOff(midi, 0.02);
     const t = this.context().currentTime;
-    this.live.set(midi, this.startVoice(midi, velocity, t, this.voice, this.liveBus ?? undefined));
+    this.live.set(midi, this.startVoice(midi, velocity, t, this.costume ?? this.voice, this.liveBus ?? undefined));
   }
 
   noteOff(midi: number, release?: number): void {

@@ -18,7 +18,7 @@ import { Avatar } from './Avatar';
 import { Icon } from './Icon';
 import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
-import { Parrot } from './Parrot';
+import { RivalArt } from './parrot/BirdArt';
 import { ChefArt } from './chef/ChefArt';
 import { InvaderArt } from './InvaderArt';
 import { FrogArt } from './frog/FrogArt';
@@ -222,12 +222,10 @@ export function Home({
             onClick={onParrot}
             style={{ '--unit': UNIT_COLOURS[4 % UNIT_COLOURS.length] } as React.CSSProperties}
           >
-            <span className="art game-art">
-              <Parrot size={58} />
-            </span>
+            <RivalArt />
             <span className="title">Echo Parrot</span>
             <span className="meta">
-              <span className="tag">Copy the tune by ear</span>
+              <span className="tag">Out-sing a rude bird</span>
             </span>
           </button>
           <button

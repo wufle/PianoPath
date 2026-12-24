@@ -9,17 +9,19 @@ import { lazy } from 'react';
 const chordFinder = () => import('./components/ChordFinder');
 const trainDriver = () => import('./components/TrainDriver');
 const ghostHouse = () => import('./components/GhostHouse');
+const echoParrot = () => import('./components/parrot/EchoParrot').then((m) => ({ default: m.EchoParrot }));
 
 export const ChordFinder = lazy(chordFinder);
 export const TrainDriver = lazy(trainDriver);
 export const GhostHouse = lazy(ghostHouse);
+export const EchoParrot = lazy(echoParrot);
 
 /** Fetching ahead of time: if that fails, nobody is waiting for it. */
 let background = false;
 
 export async function fetchLazyScreens(): Promise<void> {
   background = true;
-  await Promise.allSettled([chordFinder, trainDriver, ghostHouse].map((load) => load()));
+  await Promise.allSettled([chordFinder, trainDriver, ghostHouse, echoParrot].map((load) => load()));
   background = false;
 }
 
