@@ -1,13 +1,14 @@
 /**
- * Train Driver's music: a little original tune for each journey, all on the
- * white keys, so whatever white keys the player presses fit. Written as data:
- * chords (one per bar), a melody in the song text format, and 16-step patterns
- * (12 steps in three-time) for the band, played by the jam band's instruments.
+ * Runaway Train's music: a heavy little original tune for each journey, all on
+ * the white keys and nearly all in A minor, so whatever white keys the player
+ * presses fit. Written as data: chords (one per bar), a melody in the song text
+ * format, and 16-step patterns (12 steps in three-time) for the band, played by
+ * the jam band's instruments.
  */
 import { parsePart } from './song';
 import type { TrackKind } from './train';
 
-type Chord = 'C' | 'F' | 'G' | 'Am' | 'Dm';
+type Chord = 'C' | 'F' | 'G' | 'Am' | 'Dm' | 'Em';
 
 /** Low note, then the notes for a strummed guitar and for keys or strings. */
 const CHORDS: Record<Chord, { root: number; fifth: number; guitar: number[]; keys: number[] }> = {
@@ -15,6 +16,7 @@ const CHORDS: Record<Chord, { root: number; fifth: number; guitar: number[]; key
   F: { root: 41, fifth: 36, guitar: [41, 48, 53, 57, 60, 65], keys: [57, 60, 65] },
   G: { root: 31, fifth: 38, guitar: [43, 47, 50, 55, 59, 67], keys: [55, 59, 62] },
   Am: { root: 33, fifth: 40, guitar: [45, 52, 57, 60, 64], keys: [57, 60, 64] },
+  Em: { root: 28, fifth: 35, guitar: [40, 47, 52, 55, 59, 64], keys: [55, 59, 64] },
   Dm: { root: 38, fifth: 45, guitar: [50, 57, 62, 65], keys: [57, 62, 65] },
 };
 
@@ -36,164 +38,170 @@ export interface TrainTune {
   /** A held chord under everything, one per bar. */
   pad?: { sound: string; level: number };
   drums: DrumLine[];
-  /** How far the off-beat sixteenth pairs lean back, as a fraction of a step (jazz). */
-  swing?: number;
 }
 
-/** The brushed snare that makes every one of these sound like a train. */
-const CHUGGA = 'o.oo x.oo o.oo x.oo';
-
 export const TRAIN_TUNES: Record<string, TrainTune> = {
+  // A slow stomp with a horror-film organ.
   meadow: {
     id: 'meadow',
     beatsPerBar: 4,
-    chords: ['C', 'C', 'F', 'C', 'F', 'C', 'G', 'C'],
+    chords: ['Am', 'Am', 'F', 'G', 'Am', 'F', 'Em', 'Am'],
     melody: {
-      sound: 'glock',
-      shift: 12,
-      level: 62,
-      notes: 'E/ F/ G E C | G- E- | F/ G/ A F A | G--- | A/ G/ F A C6 | G E C- | D/ E/ F D B4 | C---',
+      sound: 'organ',
+      shift: 0,
+      level: 66,
+      notes: 'A- E- | F/ E/ C A4- | A- C6- | B- G- | A/ A/ r/ G/ E- | F/ G/ A C6- | B G E B4 | A4---',
     },
-    bass: { sound: 'bass-upright', pattern: '1... .... 5... ....' },
-    chord: { sound: 'gtr-acoustic', shape: 'guitar', pattern: '.... X.u. .... X.u.', level: 62 },
+    bass: { sound: 'bass-synth', pattern: '1... ..1. 1... 5...' },
+    chord: { sound: 'gtr-crunch', shape: 'guitar', pattern: 'X... .... X... ..x.', level: 56 },
     drums: [
-      { kit: 'kit-studio', kind: 'kick', pattern: 'x... .... x... ....' },
-      { kit: 'kit-studio', kind: 'snare', pattern: '.... o... .... o...' },
-      { kit: 'perc', kind: 'shaker', pattern: 'x.o. x.o. x.o. x.o.' },
+      { kit: 'kit-machine', kind: 'kick', pattern: 'X... ..x. X... ....' },
+      { kit: 'kit-machine', kind: 'snare', pattern: '.... X... .... X...' },
+      { kit: 'kit-machine', kind: 'hat', pattern: 'x.x. x.x. x.x. x.x.' },
     ],
   },
+  // Chugging metal, running on all fours.
   hills: {
     id: 'hills',
     beatsPerBar: 4,
-    chords: ['C', 'F', 'C', 'G', 'C', 'F', 'G', 'C'],
+    chords: ['Am', 'G', 'F', 'G', 'Am', 'G', 'F', 'Em'],
     melody: {
-      sound: 'harmonica',
-      shift: 0,
-      level: 74,
-      notes: 'G E/ G/ C6 G | A- F- | E/ F/ G E C | D--- | G E/ G/ C6 D6 | C6/ A/ F A- | G/ F/ D B4 D | C---',
+      sound: 'gtr-drive',
+      shift: -12,
+      level: 72,
+      notes:
+        'A/ A/ C6 A/ G/ E | G/ G/ B G- | F/ F/ A C6/ B/ A | G--- | A/ A/ C6 D6/ C6/ A | G/ A/ B D6- | C6/ A/ F A- | B- E-',
     },
-    bass: { sound: 'bass-upright', pattern: '1... .... 5... ....' },
-    chord: { sound: 'gtr-acoustic', shape: 'guitar', pattern: '.... X.uu .... X.uu', level: 66 },
+    bass: { sound: 'bass-dark', pattern: '1.1. 1.1. 1.1. 1.5.' },
+    chord: { sound: 'gtr-crunch', shape: 'guitar', pattern: 'x.x. x.x. x.x. x.x.', level: 54 },
     drums: [
-      { kit: 'kit-studio', kind: 'kick', pattern: 'x... .... x... ....' },
-      { kit: 'kit-studio', kind: 'snare', pattern: CHUGGA },
+      { kit: 'kit-studio', kind: 'kick', pattern: 'X... ..x. X.x. ....' },
+      { kit: 'kit-studio', kind: 'snare', pattern: '.... X... .... X...' },
+      { kit: 'kit-studio', kind: 'hat', pattern: 'x.x. x.x. x.x. x.x.' },
     ],
   },
+  // Doom: very slow, very low.
   snow: {
     id: 'snow',
     beatsPerBar: 4,
-    chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'],
+    chords: ['Am', 'F', 'Em', 'G', 'Am', 'F', 'Em', 'Am'],
     melody: {
-      sound: 'glock',
-      shift: 12,
-      level: 58,
-      notes: 'A/ E/ A/ B/ C6- | A- F- | G/ E/ G/ A/ G- | D--- | A/ E/ A/ B/ C6- | D6 C6 A- | B/ A/ G D G | C---',
+      sound: 'trombone',
+      shift: -24,
+      level: 78,
+      notes: 'A- E- | F- C6- | B- G- | D--- | A/ B/ C6 D6- | C6 A F- | E- B- | A---',
     },
-    bass: { sound: 'bass-upright', pattern: '1... .... 5... ....' },
-    chord: { sound: 'rhodes', shape: 'keys', pattern: 'X... .... X... ....', level: 52 },
-    pad: { sound: 'strings', level: 46 },
+    bass: { sound: 'bass-808', pattern: '1... .... ..1. ....' },
+    chord: { sound: 'gtr-crunch', shape: 'guitar', pattern: 'X... .... .... ....', level: 56 },
+    pad: { sound: 'choir', level: 44 },
     drums: [
-      { kit: 'perc', kind: 'sleighbells', pattern: 'X.o. x.o. X.o. x.o.' },
-      { kit: 'kit-studio', kind: 'kick', pattern: 'o... .... o... ....' },
+      { kit: 'kit-machine', kind: 'kick', pattern: 'X... .... ..X. ....' },
+      { kit: 'kit-machine', kind: 'snare', pattern: '.... .... X... ....' },
+      { kit: 'kit-machine', kind: 'hat', pattern: 'x.x. x.x. x.x. xxxx' },
+      { kit: 'perc', kind: 'sleighbells', pattern: 'o... o... o... o...' },
     ],
   },
+  // A sea shanty that has been to the bottom and back.
   harbour: {
     id: 'harbour',
     beatsPerBar: 4,
-    chords: ['C', 'F', 'G', 'C', 'C', 'F', 'G', 'C'],
+    chords: ['Am', 'G', 'Am', 'Em', 'Am', 'G', 'F', 'Am'],
     melody: {
-      sound: 'marimba',
-      shift: 0,
-      level: 84,
+      sound: 'horns',
+      shift: -12,
+      level: 76,
       notes:
-        'C/ E/ G/ E/ r/ G/ E | F/ A/ C6/ A/ r/ A/ F | D/ G/ B/ G/ r/ B/ A | G- E- | C/ E/ G/ E/ r/ G/ C6 | A/ C6/ A F- | G/ F/ D/ B4/ D G | C---',
+        'E/ A/ A A/ B/ C6 | B/ G/ G- D | C6/ B/ A E/ G/ A | B--- | E/ A/ A A/ B/ C6 | D6/ B/ G- B | A/ G/ F A- | A---',
     },
-    bass: { sound: 'bass-growly', pattern: '1... ..5. 1... 5...' },
-    chord: { sound: 'gtr-a', shape: 'guitar', pattern: '..x. ..x. ..x. ..x.', level: 54 },
+    bass: { sound: 'bass-growly', pattern: '1... ..1. 5... 1...' },
+    chord: { sound: 'gtr-crunch', shape: 'guitar', pattern: 'X... .... X... ..x.', level: 54 },
+    pad: { sound: 'strings', level: 42 },
     drums: [
-      { kit: 'kit-studio', kind: 'kick', pattern: 'x... .... x... ....' },
-      { kit: 'kit-studio', kind: 'cross', pattern: '.... x... .... x...' },
-      { kit: 'perc', kind: 'shaker', pattern: 'x.ox x.ox x.ox x.ox' },
-      { kit: 'perc', kind: 'congaHi', pattern: '.... ..x. .... ..xx' },
+      { kit: 'kit-studio', kind: 'kick', pattern: 'X... ..x. X... ....' },
+      { kit: 'kit-studio', kind: 'snare', pattern: '.... X... .... X..o' },
+      { kit: 'kit-studio', kind: 'hat', pattern: 'x.x. x.x. x.x. x.x.' },
     ],
   },
+  // A ballroom where nobody has a reflection.
   waltz: {
     id: 'waltz',
     beatsPerBar: 3,
-    chords: ['C', 'C', 'G', 'G', 'G', 'G', 'C', 'C', 'C', 'C', 'F', 'F', 'G', 'G', 'C', 'C'],
+    chords: ['Am', 'Am', 'Dm', 'Dm', 'Em', 'Em', 'Am', 'Am', 'F', 'F', 'G', 'G', 'Em', 'Em', 'Am', 'Am'],
     melody: {
-      sound: 'harmonica',
+      sound: 'organ',
       shift: 0,
-      level: 70,
+      level: 68,
       notes:
-        'E G C6 | B- G | D F A | G-- | D F B | A- F | E G E | C-- | E G C6 | C6- B | A C6 F | A-- | B A G | F D B4 | C E G | C6--',
+        'A4 C E | A-- | F D A4 | D-- | E G B | B-- | A E C | A4-- | F A C6 | C6- A | G B G | D-- | E G B | B- G | A E C | A4--',
     },
-    bass: { sound: 'bass-upright', pattern: '1... .... ....' },
-    chord: { sound: 'gtr-acoustic', shape: 'guitar', pattern: '.... x... x...', level: 60 },
-    pad: { sound: 'strings', level: 48 },
+    bass: { sound: 'bass-dark', pattern: '1... .... ....' },
+    chord: { sound: 'piano', shape: 'keys', pattern: '.... x... x...', level: 62 },
+    pad: { sound: 'strings', level: 52 },
     drums: [
-      { kit: 'kit-studio', kind: 'kick', pattern: 'x... .... ....' },
-      { kit: 'kit-studio', kind: 'hat', pattern: '.... o... o...' },
-      { kit: 'perc', kind: 'triangle', pattern: 'o... .... ....' },
+      { kit: 'kit-studio', kind: 'kick', pattern: 'X... .... ....' },
+      { kit: 'kit-studio', kind: 'snare', pattern: '.... o... o...' },
+      { kit: 'kit-studio', kind: 'hat', pattern: 'x... x... x.x.' },
     ],
   },
+  // Voices with nobody singing.
   mist: {
     id: 'mist',
     beatsPerBar: 4,
-    chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'],
+    chords: ['Am', 'F', 'Dm', 'Em', 'Am', 'F', 'Em', 'Am'],
     melody: {
-      sound: 'vibes',
-      shift: 0,
-      level: 72,
-      notes: 'E- C- | A4- C- | G- E- | D--- | E- G- | A- C6- | B- G- | G---',
+      sound: 'choir',
+      shift: -12,
+      level: 74,
+      notes: 'E- C- | F- A- | D- F- | E--- | A- C6- | C6- A- | B- G- | A---',
     },
-    bass: { sound: 'bass-upright', pattern: '1... .... 5... ....' },
-    chord: { sound: 'rhodes', shape: 'keys', pattern: 'X... ..x. .... x...', level: 54 },
-    pad: { sound: 'strings', level: 50 },
+    bass: { sound: 'bass-synth', pattern: '1... .... ..1. 5...' },
+    chord: { sound: 'rhodes', shape: 'keys', pattern: 'X... ..x. .... x...', level: 56 },
+    pad: { sound: 'strings', level: 42 },
     drums: [
-      { kit: 'kit-studio', kind: 'kick', pattern: 'o... .... o... ....' },
-      { kit: 'kit-studio', kind: 'cross', pattern: '.... o... .... o...' },
-      { kit: 'perc', kind: 'shaker', pattern: 'o.o. o.o. o.o. o.o.' },
+      { kit: 'kit-machine', kind: 'kick', pattern: 'X... .... ..x. ....' },
+      { kit: 'kit-machine', kind: 'snare', pattern: '.... x... .... x...' },
+      { kit: 'kit-machine', kind: 'hat', pattern: 'x.o. x.o. x.o. x.oo' },
     ],
   },
+  // A western where the desert wins.
   canyon: {
     id: 'canyon',
     beatsPerBar: 4,
-    chords: ['Am', 'G', 'F', 'G', 'Am', 'F', 'G', 'C'],
+    chords: ['Am', 'G', 'F', 'Em', 'Am', 'G', 'F', 'Am'],
     melody: {
-      sound: 'harmonica',
-      shift: 0,
-      level: 74,
-      notes: 'A- E- | G/ A/ G D- | F/ G/ A C6 A | G--- | A- C6- | C6/ A/ F A- | G/ A/ B D6- | C6---',
+      sound: 'gtr-drive',
+      shift: -12,
+      level: 72,
+      notes: 'A- E- | G/ A/ G D- | F/ G/ A C6/ A/ F | E--- | A/ A/ C6 D6- | D6/ C6/ B G- | A/ G/ F C6- | A---',
     },
-    bass: { sound: 'bass-growly', pattern: '1... 1... 5... 1...' },
-    chord: { sound: 'gtr-b', shape: 'guitar', pattern: 'X... ..u. X... ..u.', level: 56 },
+    bass: { sound: 'bass-growly', pattern: '1.1. 1.1. 5.1. 1.1.' },
+    chord: { sound: 'gtr-crunch', shape: 'guitar', pattern: 'x.x. x.xx x.x. x.xx', level: 50 },
     drums: [
-      { kit: 'kit-studio', kind: 'kick', pattern: 'x... .... x... ....' },
-      { kit: 'perc', kind: 'woodblock', pattern: '..x. ..x. ..x. ..x.' },
+      { kit: 'kit-studio', kind: 'kick', pattern: 'X... x... X... x.x.' },
+      { kit: 'kit-studio', kind: 'snare', pattern: '.... X... .... X...' },
       { kit: 'perc', kind: 'shaker', pattern: 'x.xx x.xx x.xx x.xx' },
     ],
   },
+  // Neon, rain and a synth bass that won't sit down.
   night: {
     id: 'night',
     beatsPerBar: 4,
-    chords: ['Am', 'Dm', 'G', 'C', 'F', 'Dm', 'G', 'C'],
+    chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'Em', 'Am'],
     melody: {
-      sound: 'vibes',
+      sound: 'organ',
       shift: 0,
-      level: 76,
+      level: 68,
       notes:
-        'E/ A/ r/ C6/ B A | D/ F/ r/ A/ G F | D/ G/ r/ B/ A G | E--- | F/ A/ r/ C6/ A F | D/ F/ r/ A/ G F | G/ B/ r/ D6/ B G | C6---',
+        'E/ A/ r/ C6/ B A | F/ A/ r/ C6/ A F | E/ G/ r/ C6/ G E | D--- | E/ A/ r/ C6/ B A | F/ A/ r/ C6/ B A | G/ E/ B- G | A---',
     },
-    bass: { sound: 'bass-upright', pattern: '1... 5... 1... 5...' },
-    chord: { sound: 'gtr-jazz', shape: 'guitar', pattern: '.... x... .... x...', level: 54 },
-    pad: { sound: 'strings', level: 40 },
+    bass: { sound: 'bass-synth', pattern: '1.1. 1.1. 1.1. 1.5.' },
+    chord: { sound: 'gtr-crunch', shape: 'guitar', pattern: 'X... .... .... ....', level: 52 },
+    pad: { sound: 'pad', level: 50 },
     drums: [
-      { kit: 'kit-studio', kind: 'kick', pattern: 'o... .... o... ....' },
-      { kit: 'kit-studio', kind: 'ride', pattern: 'x... x.o. x... x.o.' },
-      { kit: 'kit-studio', kind: 'snare', pattern: CHUGGA },
+      { kit: 'kit-machine', kind: 'kick', pattern: 'X... X... X... X...' },
+      { kit: 'kit-machine', kind: 'snare', pattern: '.... X... .... X...' },
+      { kit: 'kit-machine', kind: 'hat', pattern: '..x. ..x. ..x. ..xx' },
     ],
-    swing: 0.6,
   },
 };
 
@@ -257,7 +265,7 @@ export interface StepOptions {
 }
 
 /**
- * What the band plays on one sixteenth step (counted from the first bell).
+ * What the band plays on one sixteenth step (counted from the first ring).
  * In a tunnel: nothing. In the mist: one long chord on beat 1 of each bar.
  */
 export function bandStep(tune: TrainTune, step: number, { kind, until, drumsOnly }: StepOptions): BandEvent[] {
@@ -267,8 +275,7 @@ export function bandStep(tune: TrainTune, step: number, { kind, until, drumsOnly
   const inBar = step % perBar;
   const bar = Math.floor(step / perBar);
   const chord = CHORDS[tune.chords[bar % tune.chords.length]!];
-  const beat = step / 4;
-  const at = beat + (tune.swing && step % 4 === 2 ? tune.swing / 4 : 0);
+  const at = step / 4;
   const fits = (dur: number) => Math.max(0.1, Math.min(dur, until - at));
 
   if (kind === 'mist') {
@@ -333,7 +340,7 @@ export function bandStep(tune: TrainTune, step: number, { kind, until, drumsOnly
       });
 
   const { melody, length } = melodyOf(tune);
-  const inTune = beat % length;
+  const inTune = at % length;
   for (const n of melody)
     if (n.start === inTune)
       out.push({
@@ -347,8 +354,8 @@ export function bandStep(tune: TrainTune, step: number, { kind, until, drumsOnly
   return out;
 }
 
-/** A note of the bar's chord for the bell the player rings, going up with a run of steady puffs. */
-export function bellNote(tune: TrainTune, beat: number, run: number): number {
+/** A note of the bar's chord for the ring the player lights, going up with a run of hits. */
+export function ringNote(tune: TrainTune, beat: number, run: number): number {
   const bar = Math.floor(Math.max(0, beat) / tune.beatsPerBar);
   const notes = CHORDS[tune.chords[bar % tune.chords.length]!].keys;
   return notes[Math.max(0, run - 1) % notes.length]! + 24;

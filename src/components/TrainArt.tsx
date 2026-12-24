@@ -1,62 +1,62 @@
-/** Train Driver's picture on Home: a little engine puffing under a bell. */
+/** Runaway Train's picture on Home: a black engine shooting fire through a ring, with jaws right behind it. */
 export function TrainArt() {
+  const teeth = [0, 1, 2, 3, 4];
   return (
     <svg viewBox="0 0 120 64" className="art play-art train-art" aria-hidden>
+      <defs>
+        <linearGradient id="train-night" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#140B33" />
+          <stop offset="0.6" stopColor="#4A2170" />
+          <stop offset="1" stopColor="#E0567E" />
+        </linearGradient>
+      </defs>
+      <rect width={120} height={64} rx={9} fill="url(#train-night)" />
+      <circle cx={98} cy={17} r={9.5} fill="#FFE9A8" />
+      <path d="M0 50q20-7 42-3t44-2 34 1v18H0z" fill="#2C1B47" />
       {/* Track */}
-      <g fill="currentColor" opacity={0.3}>
-        {Array.from({ length: 11 }, (_, i) => (
-          <rect key={i} x={4 + i * 10.6} y={56.5} width={5.5} height={2.6} rx={1} />
+      <rect x={0} y={55.4} width={120} height={8.6} fill="#170E2D" />
+      <rect x={0} y={54.6} width={120} height={1.6} fill="#A9B3D8" />
+      {/* The jaws behind */}
+      <path d="M-2 12q16-4 24 4l14 9q4 3 1 7L20 30l-6 9 21 8q3 4-3 6l-34 1z" fill="#1B2230" />
+      <path d="M4 12l1-9 7 7zM15 13l4-8 3 10z" fill="#1B2230" />
+      <path d="M14 39l6-9 17 2-4 14z" fill="#7A1A3A" />
+      <g fill="#fff">
+        {teeth.map((i) => (
+          <path key={i} d={`M${19.5 + i * 3.5} ${29.8 + i * 0.4}h3.4l-1.7 5.2z`} />
+        ))}
+        {teeth.slice(0, 4).map((i) => (
+          <path key={i} d={`M${17.5 + i * 4} ${40.8 + i * 1.5}l3.4 1.3-.7-5.4z`} />
         ))}
       </g>
-      <rect x={0} y={54.6} width={120} height={1.8} fill="currentColor" opacity={0.6} />
-      {/* Steam */}
-      <g fill="#fff" stroke="currentColor" strokeOpacity={0.14}>
-        <circle cx={62} cy={8} r={5} />
-        <circle cx={70} cy={11} r={5.6} />
-        <circle cx={76.5} cy={17} r={4} />
-      </g>
-      {/* Bell on its post */}
-      <path d="M103 54.6V12.5q0-6-6-6h-3" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" />
-      <path d="M93 7.5c-3.2.8-4 3-4 6 0 2.4-.8 3.6-2 4.5h12c-1.2-.9-2-2.1-2-4.5 0-3-.8-5.2-4-6z" fill="#F4B740" />
-      <circle cx={93} cy={19.6} r={1.7} fill="#C98A22" />
-      {/* Carriage */}
-      <rect x={3} y={29} width={28} height={20} rx={3} fill="#5AB8FF" />
-      <path d="M1.5 30.5q2-5 7-5h17q5 0 7 5z" fill="#1B1F3B" />
-      {[7, 19].map((x) => (
-        <rect key={x} x={x} y={33} width={8.5} height={8} rx={1.8} fill="#fff" />
-      ))}
-      <circle cx={11.3} cy={38.6} r={3.1} fill="#FFC23D" />
-      <circle cx={10.6} cy={38} r={0.6} fill="#1B1F3B" />
-      <circle cx={12.8} cy={38} r={0.6} fill="#1B1F3B" />
-      <rect x={30} y={47} width={8} height={2.2} fill="#1B1F3B" />
+      <path d="M16 19.5l9 3.5q-6 3-9-3.5z" fill="#FFB02E" />
+      {/* Fire, up through the ring */}
+      <path d="M77.5 24c-7-7-2-11-1.500-21 3 5 9 10 5.500 21z" fill="#FF7A2E" />
+      <path d="M78 24c-3.500-5-.8-8 0-14 1.800 4 4 8 2.200 14z" fill="#FFF3C4" />
+      <ellipse cx={78.6} cy={12.5} rx={9} ry={3} fill="none" stroke="#9DFF4F" strokeWidth={5} opacity={0.3} />
+      <path d="M69.600 12.500a9 3 0 0 0 18 0" fill="none" stroke="#9DFF4F" strokeWidth={2.2} strokeLinecap="round" />
       {/* Engine */}
-      <rect x={37} y={23} width={14} height={26} rx={2} fill="var(--unit)" />
-      <rect x={40} y={27} width={8} height={8} rx={1.6} fill="#fff" />
-      <path d="M34.5 23.5q9.5-6 19 0v1.6h-19z" fill="#1B1F3B" />
-      <rect x={49} y={31} width={33} height={17} rx={5} fill="var(--unit)" />
-      <rect x={52} y={33.4} width={24} height={1.8} rx={0.9} fill="#fff" opacity={0.55} />
-      <rect x={78} y={30.4} width={6.5} height={18.2} rx={2.4} fill="#1B1F3B" />
-      <path d="M59 31.2q0-5.4 4.2-5.4t4.2 5.4z" fill="#F4B740" />
-      <path d="M73.5 31l-1-7h7l-1 7z" fill="#1B1F3B" />
-      <rect x={71.2} y={21.6} width={9.6} height={3.2} rx={1.4} fill="#F4B740" />
-      <path d="M83 47h4l6 7H83z" fill="#F4B740" />
-      <rect x={36} y={46.6} width={49} height={3} fill="#1B1F3B" />
+      <path d="M44 21.500h13.500l1.500 12h22l8 5.500v10H44z" fill="#14162B" />
+      <path d="M41.500 22l2.500-3h12l4 3z" fill="#0A0B18" />
+      <path d="M46.500 24h9.500l1 7.500H46.500z" fill="#FFC861" />
+      <path d="M59 34h22l3 2.200H59z" fill="#5A628F" />
+      <path d="M46 37h15l-2 3h13l-2 2.800h15l-19 2.700 2-2.700H52l2-2.900h-8z" fill="var(--unit)" />
+      <path d="M83.500 38l5 3.200v2l-5-2.200z" fill="#FFF4B8" />
+      <path d="M74.500 34l-1.200-10h10l-1.200 10z" fill="#14162B" />
+      <rect x={72.4} y={22.4} width={12} height={2.6} rx={1} fill="#C9D1EA" />
+      <path d="M86 45l5 1 8 8.500H86z" fill="#C9D1EA" />
       {(
         [
-          [9.5, 3.6],
-          [24.5, 3.6],
-          [43, 5.4],
-          [56, 6.4],
-          [70, 6.4],
-          [80.5, 4],
+          [49, 4.4],
+          [61, 5.8],
+          [73, 5.8],
+          [83, 4],
         ] as const
       ).map(([x, r]) => (
         <g key={x}>
-          <circle cx={x} cy={54.4 - r} r={r} fill="#1B1F3B" />
-          <circle cx={x} cy={54.4 - r} r={r * 0.5} fill="#fff" opacity={0.85} />
+          <circle cx={x} cy={54.6 - r} r={r} fill="#080914" />
+          <circle cx={x} cy={54.6 - r} r={r * 0.66} fill="none" stroke="var(--unit)" strokeWidth={1.3} />
         </g>
       ))}
-      <rect x={55} y={47} width={17} height={2.2} rx={1.1} fill="#C9CFE0" />
     </svg>
   );
 }

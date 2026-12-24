@@ -1,5 +1,5 @@
 /**
- * The countryside for Train Driver: one look per journey, drawn in layers that
+ * The bad places Runaway Train goes through: one look per journey, drawn in layers that
  * slide past at different speeds. Everything is placed from a random number
  * made out of its position, so the same journey always looks the same and
  * nothing has to be remembered between frames.
@@ -34,302 +34,459 @@ export function box(c: Ctx, x: number, y: number, w: number, h: number, r = 0): 
   c.fill();
 }
 
-function poly(c: Ctx, ...points: number[]): void {
+export function poly(c: Ctx, ...points: number[]): void {
   c.beginPath();
   for (let i = 0; i < points.length; i += 2) c.lineTo(points[i]!, points[i + 1]!);
   c.closePath();
   c.fill();
 }
 
-/* ---------------- Things in the fields ---------------- */
+/* ---------------- Things along the line ---------------- */
 
-const roundTree =
-  (leaf: readonly string[], light: string, trunk = '#7A5236'): Painter =>
-  (c, s, r) => {
-    c.fillStyle = trunk;
-    box(c, -s * 0.05, -s * 0.42, s * 0.1, s * 0.42, s * 0.03);
-    c.fillStyle = pick(leaf, r);
-    blob(c, 0, -s * 0.66, s * 0.3, s * 0.32);
-    blob(c, -s * 0.18, -s * 0.52, s * 0.19);
-    blob(c, s * 0.19, -s * 0.5, s * 0.18);
-    c.fillStyle = light;
-    blob(c, -s * 0.09, -s * 0.77, s * 0.13, s * 0.1);
+const EYES = '#FFE14D';
+
+/** A bare, clawing tree. */
+const deadTree =
+  (colour: string): Painter =>
+  (c, s, r, time) => {
+    c.strokeStyle = colour;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    const lean = (r - 0.5) * 0.24;
+    const limb = (x: number, y: number, a: number, len: number, wide: number, deep: number, seed: number) => {
+      const sway = Math.sin(time * 0.8 + seed) * 0.02 * (3 - deep);
+      const ex = x + Math.sin(a + sway) * len;
+      const ey = y - Math.cos(a + sway) * len;
+      const kink = (rnd(seed, 6) - 0.5) * len * 0.5;
+      c.lineWidth = wide * s;
+      c.beginPath();
+      c.moveTo(x * s, y * s);
+      c.quadraticCurveTo(((x + ex) / 2 + kink) * s, ((y + ey) / 2) * s, ex * s, ey * s);
+      c.stroke();
+      if (deep === 0) return;
+      for (const [i, turn] of [-0.7, 0.15, 0.75].entries())
+        limb(ex, ey, a + turn + (rnd(seed + i, 7) - 0.5) * 0.5, len * 0.62, wide * 0.55, deep - 1, seed * 3 + i + 1);
+    };
+    limb(0, 0, lean, 0.4, 0.085, 2, Math.floor(r * 900) + 1);
   };
 
-const pine =
-  (dark: string, light: string, snow = false): Painter =>
+const spookyPine =
+  (dark: string, light: string, snow?: string): Painter =>
   (c, s, r) => {
-    const w = 0.26 + r * 0.08;
-    c.fillStyle = '#5E4230';
-    box(c, -s * 0.04, -s * 0.16, s * 0.08, s * 0.16);
-    for (let i = 0; i < 3; i++) {
-      const y = -s * (0.12 + i * 0.25);
-      const half = s * w * (1 - i * 0.24);
-      c.fillStyle = i % 2 ? light : dark;
-      poly(c, -half, y, half, y, 0, y - s * 0.42);
-      if (snow) {
-        c.fillStyle = '#FFFFFF';
-        poly(c, -half * 0.52, y - s * 0.2, half * 0.52, y - s * 0.2, 0, y - s * 0.42);
-      }
+    const w = 0.2 + r * 0.07;
+    c.fillStyle = dark;
+    box(c, -s * 0.025, -s * 0.2, s * 0.05, s * 0.2);
+    for (let i = 0; i < 4; i++) {
+      const y = -s * (0.12 + i * 0.19);
+      const half = s * w * (1 - i * 0.2);
+      c.fillStyle = dark;
+      // Ragged branches that droop at the ends.
+      poly(c, -half, y + s * 0.05, -half * 0.5, y, 0, y + s * 0.03, half * 0.5, y, half, y + s * 0.05, 0, y - s * 0.34);
+      c.fillStyle = snow ?? light;
+      if (snow) poly(c, -half * 0.55, y - s * 0.1, 0, y - s * 0.06, half * 0.3, y - s * 0.16, 0, y - s * 0.34);
+      else poly(c, 0, y - s * 0.34, half * 0.2, y - s * 0.2, half * 0.85, y + s * 0.03, half * 0.35, y - s * 0.04);
     }
   };
 
-const cypress =
+/** Something is watching from in here. */
+const eyeBush =
+  (colour: string, eyes = EYES): Painter =>
+  (c, s, r, time) => {
+    c.fillStyle = colour;
+    for (let i = -4; i <= 4; i++) {
+      const x = i * s * 0.1;
+      const tall = s * (0.3 + rnd(i + 9, Math.floor(r * 77)) * 0.28) * (1 - Math.abs(i) * 0.1);
+      poly(c, x - s * 0.13, 0, x + s * 0.13, 0, x + s * 0.05 * i * 0.4, -tall);
+    }
+    if (r < 0.35 || Math.sin(time * 1.3 + r * 50) > 0.9) return;
+    c.fillStyle = eyes;
+    for (const x of [-0.07, 0.07]) {
+      c.beginPath();
+      c.ellipse(s * x, -s * 0.2, s * 0.045, s * 0.022, x > 0 ? -0.35 : 0.35, 0, Math.PI * 2);
+      c.fill();
+    }
+  };
+
+const NAMES = ['R.I.P.', 'OOPS', 'TOO LATE', 'RUSHED', 'MISSED 1', 'BRB'];
+const tombstone: Painter = (c, s, r) => {
+  c.save();
+  c.rotate((r - 0.5) * 0.24);
+  const cross = r > 0.72;
+  c.fillStyle = '#1D1936';
+  if (cross) {
+    box(c, -s * 0.06, -s * 0.85, s * 0.17, s * 0.87);
+    box(c, -s * 0.24, -s * 0.64, s * 0.53, s * 0.15);
+    c.fillStyle = '#756E9C';
+    box(c, -s * 0.09, -s * 0.85, s * 0.15, s * 0.87);
+    box(c, -s * 0.27, -s * 0.64, s * 0.5, s * 0.14);
+  } else {
+    const slab = (dx: number) => {
+      c.beginPath();
+      c.moveTo(-s * 0.27 + dx, s * 0.04);
+      c.lineTo(-s * 0.27 + dx, -s * 0.44);
+      c.arc(dx, -s * 0.44, s * 0.27, Math.PI, 0);
+      c.lineTo(s * 0.27 + dx, s * 0.04);
+      c.fill();
+    };
+    slab(s * 0.06);
+    c.fillStyle = '#756E9C';
+    slab(0);
+    c.fillStyle = '#2A2347';
+    c.font = `800 ${s * 0.105}px 'Bricolage Grotesque', system-ui, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(pick(NAMES, r / 0.72), 0, -s * 0.42);
+    c.fillRect(-s * 0.15, -s * 0.3, s * 0.3, s * 0.025);
+    c.fillRect(-s * 0.11, -s * 0.23, s * 0.22, s * 0.025);
+  }
+  c.restore();
+  c.fillStyle = '#231C40';
+  blob(c, 0, s * 0.02, s * 0.42, s * 0.07);
+};
+
+/** A hand coming up out of the ground, waving at the train. */
+const graveHand: Painter = (c, s, r, time) => {
+  c.fillStyle = '#1C1633';
+  blob(c, 0, 0, s * 0.3, s * 0.09);
+  c.save();
+  c.rotate(Math.sin(time * 3 + r * 9) * 0.2);
+  c.fillStyle = '#8DBF6A';
+  box(c, -s * 0.07, -s * 0.42, s * 0.14, s * 0.42, s * 0.03);
+  box(c, -s * 0.11, -s * 0.56, s * 0.22, s * 0.18, s * 0.05);
+  for (const [i, x] of [-0.1, -0.035, 0.03, 0.095].entries()) {
+    c.save();
+    c.translate(s * x, -s * 0.54);
+    c.rotate((i - 1.5) * 0.16 + Math.sin(time * 6 + i) * 0.08);
+    box(c, -s * 0.024, -s * 0.17, s * 0.048, s * 0.19, s * 0.02);
+    c.restore();
+  }
+  c.fillStyle = '#4A3B6E';
+  box(c, -s * 0.095, -s * 0.2, s * 0.19, s * 0.2, s * 0.02);
+  c.restore();
+};
+
+const pumpkin: Painter = (c, s, r, time) => {
+  const k = s * 0.75;
+  c.fillStyle = '#B8480F';
+  blob(c, -k * 0.2, -k * 0.27, k * 0.22, k * 0.27);
+  blob(c, k * 0.2, -k * 0.27, k * 0.22, k * 0.27);
+  c.fillStyle = '#E0641C';
+  blob(c, 0, -k * 0.28, k * 0.24, k * 0.29);
+  c.fillStyle = '#3F5A32';
+  box(c, -k * 0.03, -k * 0.68, k * 0.08, k * 0.14, k * 0.02);
+  const glow = 0.75 + 0.25 * Math.sin(time * 9 + r * 40) * Math.sin(time * 5.3);
+  c.fillStyle = `rgba(255, 224, 90, ${glow})`;
+  poly(c, -k * 0.24, -k * 0.42, -k * 0.05, -k * 0.31, -k * 0.21, -k * 0.27);
+  poly(c, k * 0.24, -k * 0.42, k * 0.05, -k * 0.31, k * 0.21, -k * 0.27);
+  poly(
+    c,
+    ...[-k * 0.28, -k * 0.19, -k * 0.16, -k * 0.14, -k * 0.1, -k * 0.2, 0, -k * 0.13, k * 0.1, -k * 0.2],
+    ...[k * 0.16, -k * 0.14, k * 0.28, -k * 0.19, k * 0.14, -k * 0.05, 0, -k * 0.02, -k * 0.14, -k * 0.05],
+  );
+};
+
+const railings =
   (colour: string): Painter =>
   (c, s) => {
     c.fillStyle = colour;
-    c.beginPath();
-    c.moveTo(0, -s);
-    c.quadraticCurveTo(s * 0.17, -s * 0.4, s * 0.08, 0);
-    c.lineTo(-s * 0.08, 0);
-    c.quadraticCurveTo(-s * 0.17, -s * 0.4, 0, -s);
-    c.fill();
+    box(c, -s * 0.85, -s * 0.42, s * 1.7, s * 0.035);
+    box(c, -s * 0.85, -s * 0.12, s * 1.7, s * 0.035);
+    for (let i = -6; i <= 6; i++) {
+      const x = i * s * 0.13;
+      box(c, x - s * 0.013, -s * 0.5, s * 0.026, s * 0.5);
+      poly(c, x - s * 0.035, -s * 0.49, x + s * 0.035, -s * 0.49, x, -s * 0.6);
+    }
   };
 
-const willow: Painter = (c, s, r, time) => {
-  c.fillStyle = '#5D5A4C';
-  box(c, -s * 0.05, -s * 0.6, s * 0.1, s * 0.6, s * 0.03);
-  c.fillStyle = '#7FA38C';
-  blob(c, 0, -s * 0.72, s * 0.36, s * 0.24);
-  c.strokeStyle = '#8FB39B';
-  c.lineWidth = s * 0.045;
+const crypt: Painter = (c, s, _r, time) => {
+  c.fillStyle = '#352B57';
+  box(c, -s * 0.42, -s * 0.5, s * 0.84, s * 0.5);
+  c.fillStyle = '#483C70';
+  poly(c, -s * 0.52, -s * 0.48, s * 0.52, -s * 0.48, 0, -s * 0.8);
+  for (const x of [-0.4, -0.23, 0.15, 0.32]) box(c, s * x, -s * 0.48, s * 0.08, s * 0.48);
+  c.fillStyle = '#120D24';
+  box(c, -s * 0.12, -s * 0.36, s * 0.24, s * 0.36, s * 0.1);
+  c.fillStyle = `rgba(150, 255, 110, ${0.35 + 0.25 * Math.sin(time * 2.2)})`;
+  box(c, -s * 0.08, -s * 0.31, s * 0.16, s * 0.31, s * 0.07);
+};
+
+const shard =
+  (light: string, mid: string, dark: string): Painter =>
+  (c, s, r) => {
+    for (const [x, tall, wide] of [
+      [-0.24, 0.45 + r * 0.2, 0.13],
+      [0.25, 0.4, 0.12],
+      [0.02, 0.8, 0.17],
+    ] as const) {
+      const tip = s * (x + (x < 0 ? -0.1 : 0.09));
+      c.fillStyle = mid;
+      poly(c, s * (x - wide), 0, s * (x + wide), 0, tip, -s * tall);
+      c.fillStyle = dark;
+      poly(c, s * (x + wide * 0.15), 0, s * (x + wide), 0, tip, -s * tall);
+      c.fillStyle = light;
+      poly(c, s * (x - wide), 0, s * (x - wide * 0.55), 0, tip, -s * tall);
+    }
+  };
+
+/** A snowman running for its life. */
+const scaredSnowman: Painter = (c, s, r, time) => {
+  c.translate(0, -Math.abs(Math.sin(time * 7 + r * 9)) * s * 0.08);
+  c.rotate(0.1);
+  c.fillStyle = '#C9DCF5';
+  blob(c, 0, -s * 0.24, s * 0.23);
+  blob(c, s * 0.03, -s * 0.56, s * 0.16);
+  c.fillStyle = '#FFFFFF';
+  blob(c, -s * 0.04, -s * 0.27, s * 0.17);
+  blob(c, 0, -s * 0.59, s * 0.115);
+  c.strokeStyle = '#4A3550';
+  c.lineWidth = s * 0.03;
   c.lineCap = 'round';
-  for (let i = -4; i <= 4; i++) {
-    const x = (i / 4) * s * 0.33;
-    const sway = Math.sin(time * 0.9 + i + r * 9) * s * 0.02;
-    c.beginPath();
-    c.moveTo(x, -s * (0.74 - Math.abs(i) * 0.02));
-    c.quadraticCurveTo(x * 1.25, -s * 0.5, x * 1.2 + sway, -s * (0.16 + rnd(i, 3) * 0.16));
-    c.stroke();
-  }
-};
-
-const bush =
-  (colour: string, berries?: string): Painter =>
-  (c, s, r) => {
-    c.fillStyle = colour;
-    blob(c, 0, -s * 0.2, s * 0.34, s * 0.24);
-    blob(c, -s * 0.28, -s * 0.13, s * 0.2, s * 0.16);
-    blob(c, s * 0.27, -s * 0.14, s * 0.21, s * 0.17);
-    if (!berries) return;
-    c.fillStyle = berries;
-    for (let i = 0; i < 6; i++) blob(c, (rnd(i, r * 99) - 0.5) * s * 0.75, -s * (0.1 + rnd(i, 5) * 0.24), s * 0.035);
-  };
-
-const house =
-  (walls: readonly string[], roofs: readonly string[], lit = false, snow = false): Painter =>
-  (c, s, r) => {
-    const w = s * (0.8 + r * 0.25);
-    c.fillStyle = pick(walls, r);
-    box(c, -w / 2, -s * 0.52, w, s * 0.52);
-    // Chimney, then the roof over it.
-    c.fillStyle = '#9A5B4A';
-    box(c, w * 0.2, -s * 0.98, s * 0.11, s * 0.3);
-    c.fillStyle = pick(roofs, rnd(Math.floor(r * 999), 2));
-    poly(c, -w * 0.6, -s * 0.5, w * 0.6, -s * 0.5, w * 0.36, -s * 0.9, -w * 0.36, -s * 0.9);
-    if (snow) {
-      c.fillStyle = '#FFFFFF';
-      poly(c, -w * 0.52, -s * 0.63, w * 0.52, -s * 0.63, w * 0.36, -s * 0.92, -w * 0.36, -s * 0.92);
-    }
-    c.fillStyle = lit ? '#FFD977' : '#DDF1FF';
-    for (const x of [-0.32, 0.14]) box(c, w * x, -s * 0.4, w * 0.18, s * 0.17, s * 0.02);
-    c.fillStyle = 'rgba(60, 35, 30, 0.75)';
-    box(c, -w * 0.07, -s * 0.28, w * 0.14, s * 0.28, s * 0.03);
-  };
-
-const windmill: Painter = (c, s, r, time) => {
-  c.fillStyle = '#FFF6E6';
-  poly(c, -s * 0.17, 0, s * 0.17, 0, s * 0.1, -s * 0.66, -s * 0.1, -s * 0.66);
-  c.fillStyle = '#C2553F';
   c.beginPath();
-  c.arc(0, -s * 0.66, s * 0.12, Math.PI, 0);
-  c.fill();
-  c.fillStyle = '#7A4B3A';
-  box(c, -s * 0.045, -s * 0.16, s * 0.09, s * 0.16, s * 0.03);
-  blob(c, 0, -s * 0.42, s * 0.035);
-  c.save();
-  c.translate(0, -s * 0.66);
-  c.rotate(time * 0.55 + r * 6);
-  for (let i = 0; i < 4; i++) {
-    c.rotate(Math.PI / 2);
-    c.fillStyle = '#8A5A44';
-    box(c, -s * 0.012, 0, s * 0.024, s * 0.44);
-    c.fillStyle = 'rgba(255, 255, 255, 0.92)';
-    box(c, s * 0.01, s * 0.1, s * 0.1, s * 0.33, s * 0.01);
+  for (const side of [-1, 1]) {
+    const wave = Math.sin(time * 14 + side) * 0.06;
+    c.moveTo(s * 0.18 * side, -s * 0.36);
+    c.lineTo(s * 0.36 * side, -s * (0.62 + wave));
+    c.lineTo(s * 0.42 * side, -s * (0.74 + wave));
   }
-  c.restore();
-  c.fillStyle = '#5E3B2C';
-  blob(c, 0, -s * 0.66, s * 0.03);
-};
-
-const cow: Painter = (c, s, r, time) => {
-  const flip = r > 0.5 ? 1 : -1;
-  c.scale(flip, 1);
-  c.fillStyle = '#4A4038';
-  for (const x of [-0.3, -0.18, 0.14, 0.26]) box(c, s * x, -s * 0.28, s * 0.08, s * 0.28, s * 0.02);
-  c.fillStyle = '#FFFFFF';
-  box(c, -s * 0.38, -s * 0.66, s * 0.76, s * 0.44, s * 0.16);
-  c.fillStyle = r > 0.4 ? '#8B5A3C' : '#3B3B45';
-  blob(c, -s * 0.12, -s * 0.52, s * 0.14, s * 0.1);
-  blob(c, s * 0.2, -s * 0.36, s * 0.1, s * 0.08);
-  // Grazing: the head goes down and up slowly.
-  const nod = (Math.sin(time * 0.7 + r * 20) * 0.5 + 0.5) * s * 0.2;
-  c.save();
-  c.translate(s * 0.46, -s * 0.66 + nod);
-  c.fillStyle = '#FFFFFF';
-  box(c, -s * 0.12, -s * 0.13, s * 0.27, s * 0.26, s * 0.09);
-  c.fillStyle = '#F3B3B0';
-  box(c, s * 0.04, -s * 0.02, s * 0.14, s * 0.15, s * 0.06);
-  c.fillStyle = '#2B2B35';
-  blob(c, s * 0.03, -s * 0.05, s * 0.022);
-  c.fillStyle = '#8B5A3C';
-  blob(c, -s * 0.13, -s * 0.09, s * 0.07, s * 0.04);
-  c.restore();
-  c.strokeStyle = '#4A4038';
-  c.lineWidth = s * 0.025;
-  c.beginPath();
-  c.moveTo(-s * 0.37, -s * 0.58);
-  c.quadraticCurveTo(-s * (0.5 + Math.sin(time * 2 + r * 9) * 0.05), -s * 0.45, -s * 0.43, -s * 0.3);
   c.stroke();
-};
-
-const sheep: Painter = (c, s, r) => {
-  c.scale(r > 0.5 ? 0.8 : -0.8, 0.8);
-  c.fillStyle = '#3E3A42';
-  for (const x of [-0.2, 0.12]) box(c, s * x, -s * 0.22, s * 0.07, s * 0.22);
-  c.fillStyle = '#FFFFFF';
-  for (const [x, y, q] of [
-    [-0.2, 0.36, 0.17],
-    [0, 0.42, 0.2],
-    [0.19, 0.36, 0.17],
-    [0, 0.28, 0.2],
-  ] as const)
-    blob(c, s * x, -s * y, s * q);
-  c.fillStyle = '#3E3A42';
-  blob(c, s * 0.36, -s * 0.42, s * 0.1, s * 0.12);
-  c.fillStyle = '#FFFFFF';
-  blob(c, s * 0.39, -s * 0.45, s * 0.025);
-  blob(c, s * 0.32, -s * 0.52, s * 0.08, s * 0.05);
-};
-
-const pond: Painter = (c, s, r, time) => {
-  c.fillStyle = '#6FC1E8';
-  blob(c, 0, -s * 0.06, s * 0.75, s * 0.14);
-  c.fillStyle = 'rgba(255, 255, 255, 0.35)';
-  blob(c, -s * 0.2, -s * 0.09, s * 0.3, s * 0.03);
-  for (let i = 0; i < 2; i++) {
-    const x = Math.sin(time * 0.35 + i * 2.2 + r * 7) * s * 0.35;
-    const way = Math.cos(time * 0.35 + i * 2.2 + r * 7) > 0 ? 1 : -1;
-    c.save();
-    c.translate(x, -s * (0.08 + i * 0.03));
-    c.scale(way, 1);
-    c.fillStyle = i ? '#FFFFFF' : '#FFD34F';
-    blob(c, 0, -s * 0.05, s * 0.11, s * 0.065);
-    blob(c, s * 0.09, -s * 0.14, s * 0.055);
-    c.fillStyle = '#FF8A3D';
-    box(c, s * 0.13, -s * 0.145, s * 0.05, s * 0.025);
-    c.restore();
-  }
-};
-
-const flowers =
-  (colours: readonly string[]): Painter =>
-  (c, s, r) => {
-    for (let i = 0; i < 9; i++) {
-      const x = (rnd(i, r * 777) - 0.5) * s * 1.5;
-      const y = -rnd(i, 8) * s * 0.16;
-      c.fillStyle = '#5C9A45';
-      box(c, x - s * 0.01, y - s * 0.12, s * 0.02, s * 0.12);
-      c.fillStyle = pick(colours, rnd(i, r * 55));
-      blob(c, x, y - s * 0.14, s * 0.045);
-      c.fillStyle = '#FFF3B8';
-      blob(c, x, y - s * 0.14, s * 0.017);
-    }
-  };
-
-const snowman: Painter = (c, s) => {
-  c.fillStyle = '#FFFFFF';
-  blob(c, 0, -s * 0.2, s * 0.24);
-  blob(c, 0, -s * 0.52, s * 0.17);
-  blob(c, 0, -s * 0.77, s * 0.125);
-  c.fillStyle = 'rgba(120, 160, 210, 0.25)';
-  blob(c, s * 0.08, -s * 0.17, s * 0.14, s * 0.18);
-  c.fillStyle = '#E4504F';
-  box(c, -s * 0.14, -s * 0.69, s * 0.28, s * 0.06, s * 0.03);
-  box(c, s * 0.05, -s * 0.68, s * 0.06, s * 0.2, s * 0.02);
-  c.fillStyle = '#2C3050';
-  box(c, -s * 0.12, -s * 0.9, s * 0.24, s * 0.03);
-  box(c, -s * 0.08, -s * 1.05, s * 0.16, s * 0.16, s * 0.01);
-  blob(c, -s * 0.045, -s * 0.8, s * 0.016);
-  blob(c, s * 0.045, -s * 0.8, s * 0.016);
+  c.fillStyle = '#141B3C';
+  blob(c, s * 0.0, -s * 0.61, s * 0.024);
+  blob(c, s * 0.1, -s * 0.61, s * 0.024);
+  blob(c, s * 0.06, -s * 0.5, s * 0.035, s * 0.05);
   c.fillStyle = '#FF8A3D';
-  poly(c, 0, -s * 0.78, 0, -s * 0.74, s * 0.13, -s * 0.75);
+  poly(c, s * 0.05, -s * 0.58, s * 0.05, -s * 0.54, s * 0.2, -s * 0.555);
 };
 
-const boat: Painter = (c, s, r, time) => {
-  c.translate(0, Math.sin(time * 1.1 + r * 20) * s * 0.03);
-  c.rotate(Math.sin(time * 0.8 + r * 20) * 0.04);
-  c.fillStyle = '#6E4A35';
-  box(c, -s * 0.02, -s * 0.95, s * 0.04, s * 0.8);
-  c.fillStyle = pick(['#FFFFFF', '#FF7A66', '#FFD166'], r);
-  poly(c, s * 0.05, -s * 0.92, s * 0.05, -s * 0.24, s * 0.46, -s * 0.24);
-  c.fillStyle = 'rgba(255, 255, 255, 0.85)';
-  poly(c, -s * 0.05, -s * 0.82, -s * 0.05, -s * 0.24, -s * 0.34, -s * 0.24);
-  c.fillStyle = pick(['#2F6DA8', '#C8453E', '#2A8C7E'], rnd(Math.floor(r * 997), 4));
-  poly(c, -s * 0.48, -s * 0.19, s * 0.52, -s * 0.19, s * 0.36, 0, -s * 0.34, 0);
+const warning =
+  (text: string, colour: string, ink = '#14122B'): Painter =>
+  (c, s, r) => {
+    c.rotate((r - 0.5) * 0.2);
+    c.fillStyle = '#2B2440';
+    box(c, -s * 0.03, -s * 0.6, s * 0.06, s * 0.6);
+    c.fillStyle = colour;
+    box(c, -s * 0.42, -s * 0.82, s * 0.84, s * 0.32, s * 0.03);
+    c.fillStyle = ink;
+    c.font = `800 ${s * 0.13}px 'Bricolage Grotesque', system-ui, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(text, 0, -s * 0.65, s * 0.76);
+  };
+
+const shipwreck: Painter = (c, s, r, time) => {
+  c.translate(0, Math.sin(time * 0.7 + r * 9) * s * 0.02);
+  c.rotate(-0.22 + r * 0.1);
+  c.fillStyle = '#152029';
+  poly(c, -s * 0.6, -s * 0.24, s * 0.55, -s * 0.3, s * 0.4, s * 0.1, -s * 0.45, s * 0.1);
+  c.strokeStyle = '#1F2E38';
+  c.lineWidth = s * 0.04;
+  c.beginPath();
+  c.moveTo(-s * 0.2, -s * 0.2);
+  c.lineTo(-s * 0.24, -s * 0.95);
+  c.moveTo(s * 0.22, -s * 0.25);
+  c.lineTo(s * 0.26, -s * 0.72);
+  c.moveTo(-s * 0.46, -s * 0.72);
+  c.lineTo(s * 0.04, -s * 0.7);
+  c.stroke();
+  // What is left of the sails.
+  c.fillStyle = 'rgba(150, 190, 175, 0.55)';
+  poly(c, -s * 0.44, -s * 0.71, s * 0.02, -s * 0.69, -s * 0.04, -s * 0.44, -s * 0.14, -s * 0.52, -s * 0.22, -s * 0.38);
+  c.fillStyle = `rgba(120, 255, 190, ${0.5 + 0.3 * Math.sin(time * 3 + r * 8)})`;
+  for (const x of [-0.3, -0.05, 0.2]) blob(c, s * x, -s * 0.12, s * 0.035);
 };
 
-const lighthouse: Painter = (c, s, _r, time) => {
-  c.fillStyle = '#8D8478';
+const deadLight: Painter = (c, s, _r, time) => {
+  c.fillStyle = '#17242C';
   blob(c, 0, 0, s * 0.42, s * 0.1);
-  c.fillStyle = '#FFFFFF';
-  poly(c, -s * 0.13, 0, s * 0.13, 0, s * 0.085, -s * 0.74, -s * 0.085, -s * 0.74);
-  c.fillStyle = '#E2574C';
-  for (const y of [0.1, 0.4]) {
-    const a = 0.13 - y * 0.061;
-    const b = 0.13 - (y + 0.15) * 0.061;
-    poly(c, -s * a, -s * y, s * a, -s * y, s * b, -s * (y + 0.15), -s * b, -s * (y + 0.15));
-  }
-  const flash = Math.max(0, Math.sin(time * 1.3));
-  c.fillStyle = `rgba(255, 236, 160, ${0.16 * flash})`;
-  poly(c, 0, -s * 0.81, -s * 1.5, -s * 1.05, -s * 1.5, -s * 0.62);
-  poly(c, 0, -s * 0.81, s * 1.5, -s * 1.05, s * 1.5, -s * 0.62);
-  c.fillStyle = '#FFE48F';
-  box(c, -s * 0.06, -s * 0.87, s * 0.12, s * 0.13);
-  c.fillStyle = '#3B4568';
-  box(c, -s * 0.11, -s * 0.76, s * 0.22, s * 0.03);
-  poly(c, -s * 0.09, -s * 0.86, s * 0.09, -s * 0.86, 0, -s * 0.98);
+  poly(c, -s * 0.12, 0, s * 0.12, 0, s * 0.08, -s * 0.74, -s * 0.08, -s * 0.74);
+  c.fillStyle = '#26404A';
+  poly(c, -s * 0.12, 0, -s * 0.02, 0, -s * 0.02, -s * 0.74, -s * 0.08, -s * 0.74);
+  const turn = Math.sin(time * 0.8);
+  c.fillStyle = `rgba(150, 255, 200, ${0.12 + 0.1 * Math.abs(turn)})`;
+  poly(c, 0, -s * 0.81, s * 2.2 * turn, -s * 1.15, s * 2.2 * turn, -s * 0.55);
+  c.fillStyle = '#B8FFDC';
+  box(c, -s * 0.05, -s * 0.87, s * 0.1, s * 0.13);
+  c.fillStyle = '#17242C';
+  box(c, -s * 0.1, -s * 0.76, s * 0.2, s * 0.03);
+  poly(c, -s * 0.09, -s * 0.86, s * 0.09, -s * 0.86, 0, -s);
 };
 
-const palm: Painter = (c, s, r, time) => {
-  const lean = (r - 0.5) * s * 0.3;
-  c.strokeStyle = '#A9764B';
-  c.lineWidth = s * 0.06;
+/** One lazy arm of something much bigger. */
+const tentacle: Painter = (c, s, r, time) => {
+  c.lineCap = 'round';
+  const curl = Math.sin(time * 1.1 + r * 20);
+  for (let i = 0; i < 14; i++) {
+    const t = i / 13;
+    const a = t * t * (2.6 + curl * 0.8);
+    const x = Math.sin(a) * s * 0.42 * t;
+    const y = -s * 0.95 * t + (1 - Math.cos(a)) * s * 0.2;
+    c.fillStyle = i % 2 ? '#7B2F63' : '#8D3A70';
+    blob(c, x, y, s * 0.105 * (1 - t * 0.75));
+    if (i % 2) continue;
+    c.fillStyle = '#E58FB4';
+    blob(c, x - s * 0.05 * (1 - t), y, s * 0.028 * (1 - t * 0.6));
+  }
+};
+
+const spire: Painter = (c, s, r, time) => {
+  const w = s * (0.18 + r * 0.1);
+  c.fillStyle = '#1C0715';
+  box(c, -w / 2, -s * 0.68, w, s * 0.68);
+  poly(c, -w * 0.72, -s * 0.66, w * 0.72, -s * 0.66, 0, -s);
+  for (const x of [-0.5, -0.17, 0.17]) box(c, w * x, -s * 0.7, w * 0.2, s * 0.05);
+  c.fillStyle = `rgba(255, 190, 90, ${0.7 + 0.2 * Math.sin(time * 4 + r * 30)})`;
+  box(c, -w * 0.12, -s * 0.56, w * 0.24, s * 0.12, w * 0.12);
+};
+
+const gargoyle: Painter = (c, s, r, time) => {
+  c.scale(r > 0.5 ? 1 : -1, 1);
+  c.fillStyle = '#3A1428';
+  box(c, -s * 0.2, -s * 0.34, s * 0.4, s * 0.34, s * 0.02);
+  c.fillStyle = '#4E1F38';
+  box(c, -s * 0.25, -s * 0.4, s * 0.5, s * 0.08, s * 0.02);
+  c.fillStyle = '#6B3550';
+  poly(c, -s * 0.05, -s * 0.62, -s * 0.42, -s * 0.95, -s * 0.36, -s * 0.66, -s * 0.24, -s * 0.6, -s * 0.18, -s * 0.44);
+  blob(c, 0, -s * 0.54, s * 0.14, s * 0.17);
+  blob(c, s * 0.1, -s * 0.76, s * 0.11);
+  poly(c, s * 0.0, -s * 0.8, s * 0.06, -s * 0.84, s * 0.0, -s * 0.98);
+  poly(c, s * 0.12, -s * 0.84, s * 0.19, -s * 0.8, s * 0.2, -s * 0.98);
+  c.fillStyle = `rgba(255, 70, 60, ${0.6 + 0.4 * Math.sin(time * 2 + r * 12)})`;
+  blob(c, s * 0.14, -s * 0.78, s * 0.026);
+};
+
+const coffin: Painter = (c, s, r, time) => {
+  c.rotate((r - 0.5) * 0.3);
+  c.fillStyle = '#2B0F1E';
+  poly(
+    c,
+    -s * 0.14,
+    0,
+    s * 0.14,
+    0,
+    s * 0.24,
+    -s * 0.56,
+    s * 0.12,
+    -s * 0.8,
+    -s * 0.12,
+    -s * 0.8,
+    -s * 0.24,
+    -s * 0.56,
+  );
+  // The lid is not quite shut.
+  const open = Math.max(0, Math.sin(time * 0.9 + r * 30)) * s * 0.07;
+  c.fillStyle = '#FF5A5A';
+  if (open > s * 0.03) for (const x of [-0.17, -0.12]) blob(c, s * x, -s * 0.55, s * 0.02);
+  c.translate(open, 0);
+  c.fillStyle = '#6A2340';
+  poly(
+    c,
+    -s * 0.12,
+    -s * 0.02,
+    s * 0.12,
+    -s * 0.02,
+    s * 0.2,
+    -s * 0.55,
+    s * 0.1,
+    -s * 0.77,
+    -s * 0.1,
+    -s * 0.77,
+    -s * 0.2,
+    -s * 0.55,
+  );
+  c.fillStyle = '#D9A441';
+  box(c, -s * 0.02, -s * 0.66, s * 0.04, s * 0.32);
+  box(c, -s * 0.08, -s * 0.58, s * 0.16, s * 0.04);
+};
+
+/** A small ghost that has nowhere to be. */
+const wisp: Painter = (c, s, r, time) => {
+  c.translate(Math.sin(time * 0.6 + r * 20) * s * 0.2, -s * 0.25 + Math.sin(time * 1.3 + r * 9) * s * 0.08);
+  c.globalAlpha *= 0.62;
+  c.fillStyle = '#C8FFE9';
+  c.beginPath();
+  c.moveTo(-s * 0.2, 0);
+  c.lineTo(-s * 0.2, -s * 0.36);
+  c.arc(0, -s * 0.36, s * 0.2, Math.PI, 0);
+  c.lineTo(s * 0.2, 0);
+  for (let i = 0; i < 4; i++)
+    c.quadraticCurveTo(
+      s * (0.15 - i * 0.1),
+      (i % 2 ? 0.08 : -0.1) * s + Math.sin(time * 5 + i) * s * 0.02,
+      s * (0.1 - i * 0.1),
+      0,
+    );
+  c.fill();
+  c.fillStyle = '#12312B';
+  blob(c, -s * 0.06, -s * 0.38, s * 0.035, s * 0.055);
+  blob(c, s * 0.08, -s * 0.38, s * 0.035, s * 0.055);
+  blob(c, s * 0.01, -s * 0.26, s * 0.035, s * 0.05);
+};
+
+const deadSignal: Painter = (c, s, r, time) => {
+  c.fillStyle = '#1B2A2B';
+  box(c, -s * 0.025, -s * 0.8, s * 0.05, s * 0.8);
+  box(c, -s * 0.09, -s, s * 0.18, s * 0.34, s * 0.05);
+  const on = Math.sin(time * 2 + r * 20) > 0;
+  c.fillStyle = on ? '#FF4545' : '#4C2024';
+  blob(c, 0, -s * 0.91, s * 0.055);
+  c.fillStyle = on ? '#16382C' : '#5BFFB0';
+  blob(c, 0, -s * 0.76, s * 0.055);
+};
+
+const ribs: Painter = (c, s, r) => {
+  c.strokeStyle = '#E8D3B4';
+  c.lineCap = 'round';
+  c.lineWidth = s * 0.055;
+  c.beginPath();
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * s * 0.24;
+    const tall = s * (0.75 - Math.abs(i - 1.8) * 0.13) * (0.85 + r * 0.2);
+    c.moveTo(x - s * 0.1, s * 0.03);
+    c.quadraticCurveTo(x - s * 0.22, -tall * 0.75, x + s * 0.12, -tall);
+  }
+  c.stroke();
+  c.strokeStyle = 'rgba(90, 30, 50, 0.35)';
+  c.lineWidth = s * 0.02;
+  c.stroke();
+};
+
+const skull: Painter = (c, s, r) => {
+  c.scale(r > 0.5 ? 0.8 : -0.8, 0.8);
+  c.rotate(0.15);
+  c.strokeStyle = '#D9BE9A';
+  c.lineWidth = s * 0.07;
   c.lineCap = 'round';
   c.beginPath();
-  c.moveTo(0, 0);
-  c.quadraticCurveTo(lean * 0.2, -s * 0.5, lean, -s * 0.78);
+  c.moveTo(-s * 0.16, -s * 0.42);
+  c.quadraticCurveTo(-s * 0.46, -s * 0.44, -s * 0.44, -s * 0.72);
+  c.moveTo(s * 0.12, -s * 0.44);
+  c.quadraticCurveTo(s * 0.4, -s * 0.5, s * 0.34, -s * 0.76);
   c.stroke();
-  c.lineWidth = s * 0.055;
-  for (let i = 0; i < 6; i++) {
-    const a = -Math.PI * (0.02 + (i / 5) * 0.96) + Math.sin(time + i + r * 8) * 0.04;
-    c.strokeStyle = i % 2 ? '#3E9B63' : '#56B873';
-    c.beginPath();
-    c.moveTo(lean, -s * 0.78);
-    c.quadraticCurveTo(
-      lean + Math.cos(a) * s * 0.24,
-      -s * 0.86 + Math.sin(a) * s * 0.22,
-      lean + Math.cos(a) * s * 0.42,
-      -s * 0.7 + Math.sin(a) * s * 0.14,
-    );
-    c.stroke();
-  }
+  c.fillStyle = '#F0DDBF';
+  poly(
+    c,
+    -s * 0.22,
+    -s * 0.5,
+    s * 0.18,
+    -s * 0.52,
+    s * 0.14,
+    -s * 0.24,
+    s * 0.08,
+    0,
+    -s * 0.1,
+    0,
+    -s * 0.18,
+    -s * 0.24,
+  );
+  c.fillStyle = '#3B1530';
+  blob(c, -s * 0.11, -s * 0.34, s * 0.055, s * 0.065);
+  blob(c, s * 0.08, -s * 0.35, s * 0.055, s * 0.065);
+  poly(c, -s * 0.05, -s * 0.05, -s * 0.02, -s * 0.13, 0, -s * 0.05);
+  poly(c, s * 0.01, -s * 0.05, s * 0.03, -s * 0.13, s * 0.06, -s * 0.05);
 };
 
-const cactus: Painter = (c, s, r) => {
-  c.strokeStyle = r > 0.5 ? '#4F8F5B' : '#5E9F62';
-  c.lineCap = 'round';
-  c.lineJoin = 'round';
+const blackCactus: Painter = (c, s, r) => {
+  c.strokeStyle = r > 0.5 ? '#2E1A3C' : '#3B2147';
+  c.lineCap = c.lineJoin = 'round';
   c.lineWidth = s * 0.15;
   c.beginPath();
   c.moveTo(0, 0);
@@ -344,11 +501,15 @@ const cactus: Painter = (c, s, r) => {
   c.lineTo(s * 0.22, -s * 0.44);
   c.lineTo(s * 0.22, -s * 0.7);
   c.stroke();
-  c.fillStyle = '#FF7AA2';
-  blob(c, 0, -s * 0.9, s * 0.05);
+  c.strokeStyle = 'rgba(255, 150, 80, 0.55)';
+  c.lineWidth = s * 0.02;
+  c.beginPath();
+  c.moveTo(s * 0.055, -s * 0.1);
+  c.lineTo(s * 0.055, -s * 0.84);
+  c.stroke();
 };
 
-const rock =
+const boulder =
   (light: string, dark: string): Painter =>
   (c, s, r) => {
     c.fillStyle = dark;
@@ -357,99 +518,69 @@ const rock =
     poly(c, -s * 0.3, -s * (0.2 + r * 0.14), s * 0.02, -s * 0.38, s * 0.08, -s * 0.14, -s * 0.14, -s * 0.08);
   };
 
-const chalet: Painter = (c, s, r) => {
-  c.fillStyle = '#F6E7D0';
-  box(c, -s * 0.42, -s * 0.24, s * 0.84, s * 0.24);
-  c.fillStyle = '#9C6238';
-  box(c, -s * 0.42, -s * 0.52, s * 0.84, s * 0.3);
-  c.fillStyle = '#6A3F28';
-  poly(
-    c,
-    -s * 0.6,
-    -s * 0.46,
-    0,
-    -s * 0.9,
-    s * 0.6,
-    -s * 0.46,
-    s * 0.52,
-    -s * 0.42,
-    0,
-    -s * 0.78,
-    -s * 0.52,
-    -s * 0.42,
-  );
-  c.fillStyle = '#9C6238';
-  poly(c, -s * 0.4, -s * 0.5, 0, -s * 0.78, s * 0.4, -s * 0.5);
-  c.fillStyle = '#FFE7A3';
-  for (const x of [-0.28, 0.12]) box(c, s * x, -s * 0.45, s * 0.16, s * 0.15);
-  c.fillStyle = r > 0.5 ? '#F2545B' : '#FF8FB0';
-  for (const x of [-0.26, -0.2, -0.14, 0.14, 0.2, 0.26]) blob(c, s * x, -s * 0.28, s * 0.035);
-};
+const NEON = ['#FF3DA5', '#29E7FF', '#B6FF3C', '#FFB52E', '#A96BFF'] as const;
 
-const goat: Painter = (c, s, r, time) => {
-  c.scale(r > 0.5 ? 0.75 : -0.75, 0.75);
-  c.fillStyle = '#EDE6DA';
-  for (const x of [-0.24, -0.12, 0.1, 0.2]) box(c, s * x, -s * 0.3, s * 0.05, s * 0.3);
-  box(c, -s * 0.28, -s * 0.56, s * 0.56, s * 0.3, s * 0.12);
-  const up = Math.max(0, Math.sin(time * 0.9 + r * 30)) * s * 0.05;
-  box(c, s * 0.2, -s * 0.78 - up, s * 0.15, s * 0.32, s * 0.06);
-  box(c, s * 0.22, -s * 0.84 - up, s * 0.24, s * 0.14, s * 0.06);
-  c.strokeStyle = '#7C6A58';
-  c.lineWidth = s * 0.035;
-  c.beginPath();
-  c.moveTo(s * 0.26, -s * 0.82 - up);
-  c.quadraticCurveTo(s * 0.2, -s - up, s * 0.08, -s * 0.98 - up);
-  c.stroke();
-  c.fillStyle = '#2B2B35';
-  blob(c, s * 0.34, -s * 0.79 - up, s * 0.017);
-};
-
-const reeds: Painter = (c, s, r, time) => {
-  c.lineCap = 'round';
-  for (let i = 0; i < 7; i++) {
-    const x = (i - 3) * s * 0.09;
-    const top = -s * (0.45 + rnd(i, r * 88) * 0.35);
-    const sway = Math.sin(time * 1.2 + i * 0.6 + r * 5) * s * 0.03;
-    c.strokeStyle = '#6E8F78';
-    c.lineWidth = s * 0.022;
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.quadraticCurveTo(x, top * 0.5, x + sway, top);
-    c.stroke();
-    if (i % 2) continue;
-    c.strokeStyle = '#7A5B46';
-    c.lineWidth = s * 0.055;
-    c.beginPath();
-    c.moveTo(x + sway, top);
-    c.lineTo(x + sway, top + s * 0.12);
-    c.stroke();
-  }
-};
-
-const tower: Painter = (c, s, r) => {
+const tower: Painter = (c, s, r, time) => {
   const w = s * (0.3 + rnd(Math.floor(r * 991), 1) * 0.25);
   const h = s * (0.55 + r * 0.45);
-  c.fillStyle = pick(['#232B57', '#2B3468', '#1E2550'], r);
-  box(c, -w / 2, -h, w, h, s * 0.02);
-  if (r > 0.6) poly(c, -w / 2, -h, w / 2, -h, 0, -h - s * 0.16);
-  const cols = 3;
+  c.fillStyle = pick(['#0D0F26', '#121330', '#0A0B1E'], r);
+  box(c, -w / 2, -h, w, h);
+  if (r > 0.6) box(c, -w * 0.04, -h - s * 0.2, w * 0.08, s * 0.2);
+  const neon = pick(NEON, rnd(Math.floor(r * 997), 9));
+  c.fillStyle = neon;
+  if (r > 0.5) box(c, -w / 2, -h, w * 0.05, h);
+  if (r > 0.6 && Math.sin(time * 2 + r * 40) > 0) blob(c, 0, -h - s * 0.2, s * 0.02);
   const rows = Math.floor(h / (s * 0.12));
-  for (let x = 0; x < cols; x++)
+  for (let x = 0; x < 3; x++)
     for (let y = 0; y < rows; y++) {
       const q = rnd(x * 31 + y * 7, r * 4096);
-      if (q < 0.45) continue;
-      c.fillStyle = q > 0.86 ? '#8FD3FF' : '#FFD67A';
-      box(c, -w / 2 + w * (0.14 + x * 0.28), -h + s * (0.05 + y * 0.12), w * 0.16, s * 0.06);
+      if (q < 0.55) continue;
+      c.fillStyle = q > 0.9 ? neon : 'rgba(255, 214, 130, 0.75)';
+      box(c, -w / 2 + w * (0.14 + x * 0.28), -h + s * (0.05 + y * 0.12), w * 0.16, s * 0.05);
     }
 };
 
-const streetLamp: Painter = (c, s) => {
-  c.fillStyle = '#141A38';
+const SIGNS = ['NOODLES', 'RUN', 'OPEN 25H', 'BASS', 'NO EXIT', 'LOUD'];
+const neonSign: Painter = (c, s, r, time) => {
+  const neon = pick(NEON, rnd(Math.floor(r * 995), 3));
+  c.fillStyle = '#0C0D20';
+  box(c, -s * 0.03, -s * 0.5, s * 0.06, s * 0.5);
+  box(c, -s * 0.46, -s * 0.92, s * 0.92, s * 0.44, s * 0.05);
+  // One of them always flickers.
+  c.globalAlpha = r > 0.6 && Math.sin(time * 13 + r * 40) * Math.sin(time * 3.1) > 0.55 ? 0.35 : 1;
+  c.strokeStyle = c.fillStyle = neon;
+  c.lineWidth = s * 0.025;
+  c.beginPath();
+  c.roundRect(-s * 0.41, -s * 0.87, s * 0.82, s * 0.34, s * 0.04);
+  c.stroke();
+  c.font = `800 ${s * 0.17}px 'Bricolage Grotesque', system-ui, sans-serif`;
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(pick(SIGNS, r), 0, -s * 0.69, s * 0.72);
+  c.globalAlpha = 1;
+};
+
+const barrier: Painter = (c, s, r) => {
+  c.rotate((r - 0.5) * 0.3);
+  c.fillStyle = '#20223F';
+  box(c, -s * 0.34, -s * 0.3, s * 0.06, s * 0.3);
+  box(c, s * 0.28, -s * 0.3, s * 0.06, s * 0.3);
+  for (let i = 0; i < 6; i++) {
+    c.fillStyle = i % 2 ? '#14152B' : '#FFB52E';
+    const x = -s * 0.42 + i * s * 0.14;
+    poly(c, x, -s * 0.26, x + s * 0.14, -s * 0.26, x + s * 0.18, -s * 0.44, x + s * 0.04, -s * 0.44);
+  }
+};
+
+const cityLamp: Painter = (c, s, r) => {
+  const neon = pick(NEON, r);
+  c.fillStyle = '#0C0D20';
   box(c, -s * 0.015, -s * 0.8, s * 0.03, s * 0.8);
-  c.fillStyle = 'rgba(255, 214, 122, 0.18)';
-  blob(c, 0, -s * 0.84, s * 0.3);
-  c.fillStyle = '#FFE3A0';
-  blob(c, 0, -s * 0.84, s * 0.065);
+  c.globalAlpha = 0.2;
+  c.fillStyle = neon;
+  blob(c, 0, -s * 0.84, s * 0.28);
+  c.globalAlpha = 1;
+  box(c, -s * 0.12, -s * 0.86, s * 0.24, s * 0.045, s * 0.02);
 };
 
 const nothing: Painter = () => {};
@@ -467,10 +598,10 @@ interface PropLayer {
 
 export interface SceneLook {
   sky: [string, string, string];
-  light: { x: number; y: number; r: number; colour: string; glow: string; moon?: boolean } | null;
+  light: { x: number; y: number; r: number; colour: string; glow: string; moon?: boolean };
   stars?: boolean;
   clouds: string | null;
-  far: { shape: 'hills' | 'peaks' | 'mesas' | 'sea' | 'city'; back: string; front: string; cap?: string };
+  far: { shape: 'hills' | 'peaks' | 'mesas' | 'sea' | 'city' | 'castle'; back: string; front: string; cap?: string };
   mid: string;
   near: string;
   ground: string;
@@ -480,279 +611,270 @@ export interface SceneLook {
   rockDark: string;
   midThings: PropLayer;
   nearThings: PropLayer;
-  weather?: 'snow' | 'fireflies' | 'birds' | 'petals' | 'dust';
-  /** Colour laid over the train and the land so they belong in this light. */
-  tint?: string;
-  /** Lamps and windows glow. */
-  dark?: boolean;
+  weather: 'snow' | 'bats' | 'rain' | 'embers' | 'wisps';
+  aurora?: boolean;
+  /** The colour of this journey's rings and signs. */
+  neon: string;
 }
 
-const COTTAGES = ['#FFF3DC', '#FBE3C4', '#F7F1E8'];
-const ROOFS = ['#D9694F', '#C2553F', '#B8664A'];
-
 export const LOOKS: Record<TrainScene, SceneLook> = {
-  meadow: {
-    sky: ['#6EC3F4', '#A9DEF9', '#E8F7F2'],
-    light: { x: 0.8, y: 0.2, r: 1.5, colour: '#FFE27A', glow: 'rgba(255, 238, 160, 0.55)' },
-    clouds: '#FFFFFF',
-    far: { shape: 'hills', back: '#A8D8C0', front: '#8CCB9B' },
-    mid: '#7CC46C',
-    near: '#67B656',
-    ground: '#58A548',
-    groundDark: '#46903A',
-    ballast: '#B7A48C',
-    rock: '#8E9A78',
-    rockDark: '#6C795A',
+  graveyard: {
+    sky: ['#140B33', '#4A2170', '#E0567E'],
+    light: { x: 0.74, y: 0.3, r: 2.6, colour: '#FFE9A8', glow: 'rgba(255, 190, 140, 0.45)', moon: true },
+    stars: true,
+    clouds: '#6B2F80',
+    far: { shape: 'hills', back: '#6A2F72', front: '#4A2562' },
+    mid: '#372052',
+    near: '#2C1B47',
+    ground: '#231640',
+    groundDark: '#170E2D',
+    ballast: '#4B4166',
+    rock: '#54437A',
+    rockDark: '#352A57',
     midThings: {
       depth: 0.42,
-      gap: 3.4,
-      size: [2, 3.2],
+      gap: 3,
+      size: [2, 3.6],
+      things: [deadTree('#1A1030'), tombstone, crypt, deadTree('#1A1030'), tombstone, railings('#1A1030')],
+    },
+    nearThings: {
+      depth: 0.75,
+      gap: 2.7,
+      size: [1.5, 2.3],
+      things: [tombstone, pumpkin, graveHand, tombstone, railings('#150C29'), eyeBush('#150C29'), tombstone],
+    },
+    weather: 'bats',
+    neon: '#9DFF4F',
+  },
+  forest: {
+    sky: ['#04141F', '#0D4150', '#5BB39A'],
+    light: { x: 0.24, y: 0.3, r: 2.9, colour: '#EFFFF2', glow: 'rgba(160, 255, 220, 0.4)', moon: true },
+    stars: true,
+    clouds: '#1B5A62',
+    far: { shape: 'peaks', back: '#1F6468', front: '#144A50' },
+    mid: '#0E363D',
+    near: '#0A2A31',
+    ground: '#082228',
+    groundDark: '#04161B',
+    ballast: '#3A5054',
+    rock: '#2C5358',
+    rockDark: '#183A40',
+    midThings: {
+      depth: 0.4,
+      gap: 2.1,
+      size: [2.8, 5.2],
       things: [
-        roundTree(['#4F9F4A', '#5DAF52', '#6FBB58'], '#8BD071'),
-        roundTree(['#5DAF52', '#74BF5C'], '#97D67B'),
-        house(COTTAGES, ROOFS),
-        cow,
+        spookyPine('#06222A', '#11434A'),
+        spookyPine('#06222A', '#11434A'),
+        deadTree('#051A20'),
+        spookyPine('#082A32', '#164E55'),
         nothing,
-        roundTree(['#4F9F4A', '#5DAF52'], '#8BD071'),
       ],
     },
     nearThings: {
       depth: 0.75,
-      gap: 3.1,
-      size: [1.5, 2.2],
+      gap: 2.6,
+      size: [1.6, 2.6],
       things: [
-        flowers(['#FF7AA2', '#FFD34F', '#FFFFFF', '#B79CFF']),
-        cow,
-        bush('#4C9A45', '#FF6F7F'),
-        pond,
-        flowers(['#FFFFFF', '#FFD34F']),
-        sheep,
+        eyeBush('#04181D'),
+        eyeBush('#04181D', '#FF7A3D'),
+        warning('GO BACK', '#D9C38C'),
+        eyeBush('#04181D'),
+        boulder('#24474C', '#12292E'),
+        deadTree('#04181D'),
       ],
     },
-    weather: 'birds',
+    weather: 'bats',
+    neon: '#FFB02E',
   },
-  hills: {
-    sky: ['#57B0EE', '#9BD6F5', '#FDF2D8'],
-    light: { x: 0.2, y: 0.24, r: 1.4, colour: '#FFE07A', glow: 'rgba(255, 232, 150, 0.5)' },
-    clouds: '#FFFFFF',
-    far: { shape: 'peaks', back: '#9FBFD8', front: '#7FB59B', cap: '#F6FBFF' },
-    mid: '#8CC25A',
-    near: '#74B04A',
-    ground: '#649F3F',
-    groundDark: '#528A33',
-    ballast: '#B9A58B',
-    rock: '#A08D74',
-    rockDark: '#7B6A54',
+  snow: {
+    sky: ['#060D30', '#1E3F86', '#86B9E6'],
+    light: { x: 0.76, y: 0.24, r: 1.5, colour: '#F2F8FF', glow: 'rgba(190, 220, 255, 0.45)', moon: true },
+    stars: true,
+    clouds: null,
+    aurora: true,
+    far: { shape: 'peaks', back: '#3A62A6', front: '#5E88C4', cap: '#D7EAFF' },
+    mid: '#7FA5D6',
+    near: '#A3C2E6',
+    ground: '#C6DBF3',
+    groundDark: '#93B4DA',
+    ballast: '#6C83A8',
+    rock: '#5D81B5',
+    rockDark: '#3A5A8C',
     midThings: {
-      depth: 0.4,
-      gap: 3.8,
-      size: [2.2, 3.8],
+      depth: 0.42,
+      gap: 2.7,
+      size: [2.4, 4.4],
       things: [
-        windmill,
-        pine('#3F8455', '#4F9A62'),
-        roundTree(['#7DB148', '#5E9D45'], '#A5CF66'),
-        pine('#3F8455', '#4F9A62'),
-        house(COTTAGES, ROOFS),
+        spookyPine('#12305A', '#1D4478', '#C6DEF8'),
+        shard('#E4F4FF', '#8EC5F2', '#4E8FD0'),
+        spookyPine('#12305A', '#1D4478', '#C6DEF8'),
         nothing,
       ],
+    },
+    nearThings: {
+      depth: 0.75,
+      gap: 3.4,
+      size: [1.5, 2.4],
+      things: [
+        scaredSnowman,
+        shard('#F1FAFF', '#9BD0F7', '#5B9ADB'),
+        nothing,
+        warning('NOT A PET', '#FFD24D'),
+        boulder('#E6F1FC', '#7FA2CC'),
+      ],
+    },
+    weather: 'snow',
+    neon: '#FF3DA5',
+  },
+  bay: {
+    sky: ['#07131C', '#1C4450', '#7CC2A2'],
+    light: { x: 0.68, y: 0.36, r: 1.7, colour: '#E9FFE8', glow: 'rgba(170, 255, 200, 0.45)', moon: true },
+    clouds: '#16333E',
+    far: { shape: 'sea', back: '#1D5160', front: '#133D4C' },
+    mid: '#133D4C',
+    near: '#2A2F3C',
+    ground: '#20242F',
+    groundDark: '#14171F',
+    ballast: '#484E5C',
+    rock: '#3E5360',
+    rockDark: '#263842',
+    midThings: {
+      depth: 0.3,
+      gap: 4.2,
+      size: [2.2, 3.8],
+      things: [shipwreck, tentacle, deadLight, tentacle, shipwreck, nothing],
+    },
+    nearThings: {
+      depth: 0.75,
+      gap: 3.5,
+      size: [1.6, 2.6],
+      things: [
+        boulder('#46515F', '#171B25'),
+        warning('NO SWIMMING', '#E8E4D4'),
+        skull,
+        railings('#11141C'),
+        tentacle,
+        boulder('#46515F', '#171B25'),
+      ],
+    },
+    weather: 'rain',
+    neon: '#29E7FF',
+  },
+  castle: {
+    sky: ['#1B0414', '#6E1030', '#F0573F'],
+    light: { x: 0.3, y: 0.34, r: 3, colour: '#FFC48A', glow: 'rgba(255, 110, 70, 0.5)', moon: true },
+    clouds: '#4A0C26',
+    far: { shape: 'castle', back: '#7A1A35', front: '#4E1129' },
+    mid: '#3A0C22',
+    near: '#2C091B',
+    ground: '#240716',
+    groundDark: '#17040E',
+    ballast: '#54303F',
+    rock: '#5C2A40',
+    rockDark: '#3A1829',
+    midThings: {
+      depth: 0.4,
+      gap: 2.9,
+      size: [2.4, 4.6],
+      things: [spire, deadTree('#1C0715'), spire, nothing, deadTree('#1C0715')],
     },
     nearThings: {
       depth: 0.75,
       gap: 3,
-      size: [1.5, 2.3],
-      things: [sheep, bush('#5B9A3E'), flowers(['#FF8A3D', '#FFD34F', '#FFFFFF']), sheep, rock('#C9BBA4', '#A08D74')],
+      size: [1.7, 2.6],
+      things: [gargoyle, coffin, railings('#16040D'), eyeBush('#16040D', '#FF4D4D'), gargoyle, tombstone],
     },
-    weather: 'birds',
+    weather: 'bats',
+    neon: '#FF4D6D',
   },
-  snow: {
-    sky: ['#8FB7E3', '#C6DBF2', '#F7E9EC'],
-    light: { x: 0.74, y: 0.3, r: 1.2, colour: '#FFF4DB', glow: 'rgba(255, 244, 220, 0.6)' },
-    clouds: '#F6FAFF',
-    far: { shape: 'peaks', back: '#B4C9E4', front: '#CBDCF0', cap: '#FFFFFF' },
-    mid: '#E3EDF8',
-    near: '#F1F6FC',
-    ground: '#FFFFFF',
-    groundDark: '#D7E4F2',
-    ballast: '#C3CEDD',
-    rock: '#A9BBD2',
-    rockDark: '#8298B5',
+  ghost: {
+    sky: ['#0A1518', '#2F4C4E', '#A6CFBE'],
+    light: { x: 0.62, y: 0.3, r: 1.5, colour: '#F0FFF6', glow: 'rgba(200, 255, 230, 0.55)', moon: true },
+    clouds: '#45686A',
+    far: { shape: 'hills', back: '#5E8583', front: '#456866' },
+    mid: '#335250',
+    near: '#294341',
+    ground: '#203634',
+    groundDark: '#142523',
+    ballast: '#566A68',
+    rock: '#4B6664',
+    rockDark: '#304846',
     midThings: {
-      depth: 0.42,
-      gap: 2.5,
+      depth: 0.4,
+      gap: 3,
       size: [2.4, 4],
-      things: [
-        pine('#3E7466', '#4C8776', true),
-        pine('#3E7466', '#4C8776', true),
-        house(['#C9705A', '#B8604E', '#D99A6C'], ['#7A5A50'], true, true),
-        pine('#467C6D', '#56927F', true),
-        nothing,
-      ],
-    },
-    nearThings: {
-      depth: 0.75,
-      gap: 4.2,
-      size: [1.5, 2.3],
-      things: [snowman, bush('#E8F0F9'), nothing, pine('#3E7466', '#4C8776', true), rock('#FFFFFF', '#B9C9DE')],
-    },
-    weather: 'snow',
-  },
-  harbour: {
-    sky: ['#5A6FC0', '#F29E86', '#FFD9A0'],
-    light: { x: 0.68, y: 0.5, r: 1.9, colour: '#FFE9A8', glow: 'rgba(255, 205, 130, 0.65)' },
-    clouds: '#FFC2A8',
-    far: { shape: 'sea', back: '#5E8FC4', front: '#4478B0' },
-    mid: '#4E86BC',
-    near: '#E9C894',
-    ground: '#DDB67C',
-    groundDark: '#C79C62',
-    ballast: '#B08F6C',
-    rock: '#B98A68',
-    rockDark: '#8E654B',
-    midThings: {
-      depth: 0.3,
-      gap: 5,
-      size: [1.7, 3.1],
-      things: [boat, boat, lighthouse, boat, nothing],
-    },
-    nearThings: {
-      depth: 0.75,
-      gap: 3.7,
-      size: [1.8, 3.6],
-      things: [
-        palm,
-        house(['#FFB4A2', '#FFE0A3', '#A7D8DE'], ['#C25B4A', '#4C6A9A']),
-        palm,
-        rock('#D9B48C', '#B98A68'),
-        bush('#6FA36B'),
-      ],
-    },
-    weather: 'birds',
-    tint: 'rgba(255, 170, 120, 0.13)',
-  },
-  alps: {
-    sky: ['#3F8FE0', '#8CC8F3', '#DDF2FB'],
-    light: { x: 0.3, y: 0.18, r: 1.3, colour: '#FFF1A8', glow: 'rgba(255, 246, 190, 0.5)' },
-    clouds: '#FFFFFF',
-    far: { shape: 'peaks', back: '#8FA9D2', front: '#6E8FC0', cap: '#FFFFFF' },
-    mid: '#5FAE6A',
-    near: '#6DBE63',
-    ground: '#5CAB52',
-    groundDark: '#499444',
-    ballast: '#A9A9B4',
-    rock: '#8D95A8',
-    rockDark: '#6A7287',
-    midThings: {
-      depth: 0.4,
-      gap: 3.1,
-      size: [2, 3.7],
-      things: [
-        pine('#2F6F52', '#3C8462'),
-        chalet,
-        pine('#2F6F52', '#3C8462'),
-        nothing,
-        pine('#377A5A', '#47916C'),
-        chalet,
-      ],
-    },
-    nearThings: {
-      depth: 0.75,
-      gap: 3.2,
-      size: [1.5, 2.4],
-      things: [
-        goat,
-        flowers(['#FFFFFF', '#6E8BFF', '#FFD34F']),
-        rock('#C6CCD9', '#8D95A8'),
-        cow,
-        flowers(['#FF7AA2', '#FFFFFF']),
-      ],
-    },
-    weather: 'petals',
-  },
-  mist: {
-    sky: ['#9FB4C6', '#C9D6DA', '#F0E8DC'],
-    light: { x: 0.62, y: 0.3, r: 1.3, colour: '#FFF6E0', glow: 'rgba(255, 246, 224, 0.7)' },
-    clouds: '#E9EFF0',
-    far: { shape: 'hills', back: '#B7C8CE', front: '#A3BAB9' },
-    mid: '#93AFA4',
-    near: '#83A390',
-    ground: '#77967F',
-    groundDark: '#63826D',
-    ballast: '#A7A096',
-    rock: '#8B9890',
-    rockDark: '#6B7A73',
-    midThings: {
-      depth: 0.4,
-      gap: 3.6,
-      size: [2.4, 3.8],
-      things: [willow, cypress('#6F917F'), nothing, willow, cypress('#7A9B88')],
+      things: [deadTree('#1A2E2D'), wisp, deadTree('#1A2E2D'), nothing, deadSignal],
     },
     nearThings: {
       depth: 0.75,
       gap: 2.8,
-      size: [1.5, 2.2],
-      things: [reeds, pond, reeds, bush('#6B8C74'), nothing],
-    },
-  },
-  canyon: {
-    sky: ['#3FA0D8', '#9AD4E6', '#FFE3B8'],
-    light: { x: 0.82, y: 0.22, r: 1.5, colour: '#FFF0B0', glow: 'rgba(255, 232, 160, 0.6)' },
-    clouds: '#FFF6E8',
-    far: { shape: 'mesas', back: '#E8A67E', front: '#D98158' },
-    mid: '#E0A066',
-    near: '#E9B377',
-    ground: '#DFA365',
-    groundDark: '#C98A4E',
-    ballast: '#A98264',
-    rock: '#C4704A',
-    rockDark: '#984F34',
-    midThings: {
-      depth: 0.4,
-      gap: 3.6,
-      size: [1.8, 3],
-      things: [cactus, rock('#E39A6E', '#B9653F'), nothing, cactus, rock('#E39A6E', '#C4704A')],
-    },
-    nearThings: {
-      depth: 0.75,
-      gap: 3.4,
-      size: [1.5, 2.5],
-      things: [cactus, bush('#A8A35C'), rock('#EBB487', '#C4704A'), nothing, bush('#8F9A55')],
-    },
-    weather: 'dust',
-  },
-  night: {
-    sky: ['#0B1033', '#1C2459', '#45407E'],
-    light: { x: 0.78, y: 0.24, r: 1.3, colour: '#FFF6D8', glow: 'rgba(200, 210, 255, 0.35)', moon: true },
-    stars: true,
-    clouds: '#3A4380',
-    far: { shape: 'city', back: '#2A3270', front: '#1D2456' },
-    mid: '#1F3357',
-    near: '#1A2C4C',
-    ground: '#16263F',
-    groundDark: '#101D33',
-    ballast: '#3C4460',
-    rock: '#39406B',
-    rockDark: '#262C50',
-    midThings: {
-      depth: 0.4,
-      gap: 2.7,
-      size: [1.8, 3.2],
+      size: [1.6, 2.5],
       things: [
-        house(['#33406F', '#3B4A7E'], ['#222B52'], true),
-        cypress('#14233F'),
-        house(['#33406F', '#2D3864'], ['#1E2649'], true),
+        wisp,
+        eyeBush('#12211F', '#8CFFD0'),
+        warning('LINE CLOSED', '#B9C9B8'),
+        deadSignal,
         nothing,
-        roundTree(['#17294A', '#1B3055'], '#223B66', '#141B36'),
+        railings('#12211F'),
       ],
     },
+    weather: 'wisps',
+    neon: '#6BFFC2',
+  },
+  canyon: {
+    sky: ['#2A0B36', '#B5304F', '#FFA347'],
+    light: { x: 0.8, y: 0.5, r: 3.4, colour: '#FFE08A', glow: 'rgba(255, 190, 90, 0.6)' },
+    clouds: '#7D2049',
+    far: { shape: 'mesas', back: '#8E2B4C', front: '#5E1D40' },
+    mid: '#8A3040',
+    near: '#6E2540',
+    ground: '#C2583A',
+    groundDark: '#8E3A33',
+    ballast: '#6E4148',
+    rock: '#7E3040',
+    rockDark: '#521E36',
+    midThings: {
+      depth: 0.4,
+      gap: 3.4,
+      size: [2, 3.8],
+      things: [ribs, blackCactus, boulder('#A53E48', '#4A1A34'), nothing, blackCactus],
+    },
     nearThings: {
       depth: 0.75,
-      gap: 4.4,
-      size: [1.6, 2.8],
-      things: [streetLamp, bush('#132441'), roundTree(['#122240'], '#1A2F56', '#0E1630'), bush('#132441')],
+      gap: 3.1,
+      size: [1.6, 2.6],
+      things: [skull, blackCactus, warning('NO SNACKS', '#FFD24D'), ribs, boulder('#A8443F', '#4A1A34'), nothing],
     },
-    weather: 'fireflies',
-    tint: 'rgba(24, 30, 92, 0.34)',
-    dark: true,
+    weather: 'embers',
+    neon: '#FFD23D',
+  },
+  city: {
+    sky: ['#04050F', '#1B0F45', '#8A2390'],
+    light: { x: 0.8, y: 0.2, r: 1.4, colour: '#FFD9F2', glow: 'rgba(255, 90, 200, 0.35)', moon: true },
+    clouds: '#3A1763',
+    far: { shape: 'city', back: '#1A1240', front: '#0E0D26' },
+    mid: '#12112E',
+    near: '#0D0D24',
+    ground: '#0B0B1D',
+    groundDark: '#050510',
+    ballast: '#2F3152',
+    rock: '#2C2D5A',
+    rockDark: '#1A1B3D',
+    midThings: {
+      depth: 0.4,
+      gap: 2.6,
+      size: [2.6, 4.6],
+      things: [tower, neonSign, tower, tower, nothing],
+    },
+    nearThings: {
+      depth: 0.75,
+      gap: 3.2,
+      size: [1.7, 2.9],
+      things: [cityLamp, neonSign, barrier, cityLamp, nothing, barrier],
+    },
+    weather: 'rain',
+    neon: '#FF3DA5',
   },
 };
 
@@ -855,11 +977,61 @@ function things(
   }
 }
 
+/** Curtains of green light over the snow. */
+function aurora(c: Ctx, v: View, time: number): void {
+  const { w, u, rail } = v;
+  for (let band = 0; band < 2; band++) {
+    const colour = band ? '180, 110, 255' : '90, 255, 180';
+    const step = u * 0.55;
+    for (let x = 0; x < w + step; x += step) {
+      const wave = Math.sin(x / (u * 5) + time * 0.25 + band * 2) + Math.sin(x / (u * 2.3) - time * 0.4) * 0.4;
+      const y = rail * (0.22 + band * 0.1) + wave * u * 0.8;
+      c.fillStyle = `rgba(${colour}, ${0.1 + 0.07 * Math.sin(x / (u * 1.3) + time * 0.9)})`;
+      c.fillRect(x, y - u * 1.5, step + 1, u * 2.4);
+      c.fillRect(x, y - u * 0.4, step + 1, u * 1.1);
+    }
+  }
+}
+
+/** Somebody's home, `s` tall. The lights are on. */
+function castle(c: Ctx, x: number, base: number, s: number, time: number): void {
+  c.save();
+  c.translate(x, base);
+  c.fillStyle = '#25071A';
+  poly(c, -s * 0.95, 0, -s * 0.5, -s * 0.24, s * 0.5, -s * 0.24, s * 0.95, 0);
+  box(c, -s * 0.42, -s * 0.56, s * 0.84, s * 0.36);
+  for (let i = 0; i < 9; i++) box(c, -s * 0.42 + i * s * 0.098, -s * 0.6, s * 0.05, s * 0.06);
+  for (const [tx, tall, wide] of [
+    [-0.42, 0.78, 0.13],
+    [-0.16, 0.98, 0.12],
+    [0.13, 0.86, 0.16],
+    [0.42, 0.7, 0.12],
+  ] as const) {
+    box(c, s * (tx - wide / 2), -s * tall, s * wide, s * tall);
+    poly(c, s * (tx - wide * 0.72), -s * tall, s * (tx + wide * 0.72), -s * tall, s * tx, -s * (tall + 0.26));
+  }
+  for (const [i, [lx, ly]] of (
+    [
+      [-0.42, 0.66],
+      [-0.16, 0.84],
+      [0.13, 0.72],
+      [0.42, 0.58],
+      [-0.28, 0.4],
+      [0.28, 0.42],
+      [0, 0.42],
+    ] as const
+  ).entries()) {
+    c.fillStyle = `rgba(255, 196, 92, ${0.75 + 0.2 * Math.sin(time * 5 + i * 2.1)})`;
+    box(c, s * (lx - 0.018), -s * ly, s * 0.036, s * 0.075, s * 0.018);
+  }
+  c.restore();
+}
+
 /** The sky never changes size or colour during a ride, so its gradients are made once. */
 interface Skies {
   key: string;
   sky: CanvasGradient;
-  glow: CanvasGradient | null;
+  glow: CanvasGradient;
 }
 const skies = new WeakMap<Ctx, Skies>();
 
@@ -867,19 +1039,16 @@ const skies = new WeakMap<Ctx, Skies>();
 export function drawBackdrop(c: Ctx, v: View, look: SceneLook, along: number, time: number): void {
   const { w, u, rail } = v;
   const l = look.light;
-  const lx = l ? l.x * w : 0;
-  const ly = l ? l.y * rail : 0;
+  const lx = l.x * w;
+  const ly = l.y * rail;
   const key = `${look.sky.join()}|${w}|${v.h}`;
   let cached = skies.get(c);
   if (cached?.key !== key) {
     const sky = c.createLinearGradient(0, 0, 0, rail - u);
     look.sky.forEach((colour, i) => sky.addColorStop(i / 2, colour));
-    let glow: CanvasGradient | null = null;
-    if (l) {
-      glow = c.createRadialGradient(lx, ly, l.r * u * 0.6, lx, ly, l.r * u * 5);
-      glow.addColorStop(0, l.glow);
-      glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    }
+    const glow = c.createRadialGradient(lx, ly, l.r * u * 0.6, lx, ly, l.r * u * 4);
+    glow.addColorStop(0, l.glow);
+    glow.addColorStop(1, l.glow.replace(/[\d.]+\)$/, '0)'));
     cached = { key, sky, glow };
     skies.set(c, cached);
   }
@@ -892,17 +1061,22 @@ export function drawBackdrop(c: Ctx, v: View, look: SceneLook, along: number, ti
       const s = 0.7 + rnd(i, 4) * 1.4;
       c.fillRect(rnd(i, 1) * w, rnd(i, 2) * rail * 0.62, s, s);
     }
-  if (l && cached.glow) {
-    c.fillStyle = cached.glow;
-    c.fillRect(0, 0, w, rail);
-    c.fillStyle = l.colour;
-    blob(c, lx, ly, l.r * u * 0.62);
-    if (l.moon) {
-      c.fillStyle = 'rgba(190, 185, 170, 0.35)';
-      blob(c, lx - u * 0.25, ly - u * 0.15, u * 0.16);
-      blob(c, lx + u * 0.2, ly + u * 0.2, u * 0.22);
-      blob(c, lx + u * 0.3, ly - u * 0.32, u * 0.1);
-    }
+  if (look.aurora) aurora(c, v, time);
+  c.fillStyle = cached.glow;
+  c.fillRect(0, 0, w, rail);
+  c.fillStyle = l.colour;
+  const big = l.r * u * 0.62;
+  blob(c, lx, ly, big);
+  if (l.moon) {
+    c.fillStyle = 'rgba(90, 60, 110, 0.16)';
+    for (const [x, y, q] of [
+      [-0.38, -0.25, 0.24],
+      [0.3, 0.32, 0.3],
+      [0.42, -0.42, 0.15],
+      [-0.3, 0.46, 0.17],
+      [0.02, 0.02, 0.1],
+    ] as const)
+      blob(c, lx + big * x, ly + big * y, big * q);
   }
   if (look.clouds) {
     const gap = u * 9;
@@ -912,11 +1086,11 @@ export function drawBackdrop(c: Ctx, v: View, look: SceneLook, along: number, ti
       const x = i * gap - shift + rnd(i, 21) * gap * 0.5;
       const y = rail * (0.1 + rnd(i, 22) * 0.3);
       const s = u * (0.55 + rnd(i, 23) * 0.6);
-      c.globalAlpha = 0.6 + rnd(i, 24) * 0.3;
+      c.globalAlpha = 0.45 + rnd(i, 24) * 0.3;
       c.beginPath();
-      c.ellipse(x, y, s * 1.9, s * 0.42, 0, 0, Math.PI * 2);
-      c.ellipse(x - s * 0.6, y - s * 0.35, s * 0.7, s * 0.6, 0, 0, Math.PI * 2);
-      c.ellipse(x + s * 0.35, y - s * 0.5, s * 0.85, s * 0.75, 0, 0, Math.PI * 2);
+      c.ellipse(x, y, s * 3.6, s * 0.3, 0, 0, Math.PI * 2);
+      c.ellipse(x - s * 1.4, y - s * 0.28, s * 1.7, s * 0.24, 0, 0, Math.PI * 2);
+      c.ellipse(x + s * 1.2, y + s * 0.3, s * 2, s * 0.2, 0, 0, Math.PI * 2);
       c.fill();
     }
     c.globalAlpha = 1;
@@ -927,7 +1101,14 @@ export function drawBackdrop(c: Ctx, v: View, look: SceneLook, along: number, ti
   const { far } = look;
   if (far.shape === 'peaks') {
     peaks(c, v, along * 0.05, horizon + u, u * 5.4, 31, far.back, far.cap);
-    if (far.front) hill(c, v, along * 0.12, horizon - u * 0.1, u * 0.7, 4, far.front);
+    hill(c, v, along * 0.12, horizon - u * 0.1, u * 0.7, 4, far.front);
+  } else if (far.shape === 'castle') {
+    peaks(c, v, along * 0.05, horizon + u, u * 4.4, 31, far.back);
+    const gap = u * 24;
+    const shift = along * 0.08;
+    for (let i = Math.floor(shift / gap) - 1; i * gap - shift < w + gap; i++)
+      castle(c, i * gap - shift + u * 9, horizon + u * 0.6, u * 7, time);
+    hill(c, v, along * 0.12, horizon - u * 0.1, u * 0.7, 4, far.front);
   } else if (far.shape === 'mesas') {
     mesas(c, v, along * 0.05, horizon + u, u * 3.9, 33, far.back);
     mesas(c, v, along * 0.11, horizon + u, u * 2.9, 36, far.front);
@@ -936,8 +1117,8 @@ export function drawBackdrop(c: Ctx, v: View, look: SceneLook, along: number, ti
     c.fillRect(0, horizon - u * 0.9, w, v.h);
     c.fillStyle = far.front;
     c.fillRect(0, horizon + u * 0.6, w, v.h);
-    // Sunlight on the water.
-    c.fillStyle = 'rgba(255, 226, 160, 0.5)';
+    // Moonlight on the water.
+    c.fillStyle = 'rgba(190, 255, 215, 0.45)';
     for (let i = 0; i < 16; i++) {
       const y = horizon - u * 0.8 + i * u * 0.17;
       const len = u * (0.5 + rnd(i, 7) * 1.4) * (0.7 + 0.3 * Math.sin(time * 2 + i * 1.7));
@@ -958,7 +1139,7 @@ export function drawBackdrop(c: Ctx, v: View, look: SceneLook, along: number, ti
     hill(c, v, along * 0.12, horizon - u * 0.1, u * 0.8, 4, far.front);
   }
 
-  // The fields.
+  // The land close by.
   const midShift = along * look.midThings.depth;
   if (far.shape === 'sea') {
     things(c, v, look.midThings, midShift, () => rail - u * 1.7, 51, time);
@@ -971,7 +1152,7 @@ export function drawBackdrop(c: Ctx, v: View, look: SceneLook, along: number, ti
   things(c, v, look.nearThings, nearShift, nearTop, 71, time);
 }
 
-/** Snow, birds, petals, dust or fireflies, in front of the land. */
+/** Snow, bats, rain, embers or wisps of light, in front of the land. */
 export function drawWeather(c: Ctx, v: View, look: SceneLook, along: number, time: number): void {
   const { w, h, u, rail } = v;
   const wrap = (x: number, size: number) => ((x % size) + size) % size;
@@ -985,39 +1166,65 @@ export function drawWeather(c: Ctx, v: View, look: SceneLook, along: number, tim
         blob(c, x, y, u * 0.035 + depth * u * 0.055);
       }
       break;
-    case 'birds':
-      c.strokeStyle = 'rgba(40, 50, 90, 0.55)';
-      c.lineWidth = Math.max(1.2, u * 0.05);
-      c.lineCap = 'round';
-      for (let i = 0; i < 5; i++) {
-        const x = wrap(rnd(i, 5) * w * 1.6 + time * u * (0.5 + rnd(i, 6) * 0.5) - along * 0.06, w * 1.4) - w * 0.2;
-        const y = rail * (0.22 + rnd(i, 7) * 0.2) + Math.sin(time * 0.8 + i) * u * 0.3;
-        const flap = Math.sin(time * 7 + i * 2) * u * 0.14;
-        c.beginPath();
-        c.moveTo(x - u * 0.3, y - flap);
-        c.quadraticCurveTo(x - u * 0.1, y - u * 0.1, x, y);
-        c.quadraticCurveTo(x + u * 0.1, y - u * 0.1, x + u * 0.3, y - flap);
-        c.stroke();
+    case 'bats':
+      c.fillStyle = 'rgba(12, 6, 26, 0.88)';
+      for (let i = 0; i < 9; i++) {
+        const s = u * (0.22 + rnd(i, 8) * 0.24);
+        const x = wrap(rnd(i, 5) * w * 1.6 + time * u * (1 + rnd(i, 6) * 1.4) - along * 0.1, w * 1.4) - w * 0.2;
+        const y = rail * (0.12 + rnd(i, 7) * 0.32) + Math.sin(time * 1.7 + i * 2) * u * 0.6;
+        const flap = Math.sin(time * 13 + i * 2) * s * 0.7;
+        poly(
+          c,
+          ...[x, y - s * 0.12, x + s * 0.5, y - s * 0.4 - flap, x + s * 1.3, y - s * 0.1 - flap, x + s * 0.8, y],
+          ...[x + s * 0.45, y - s * 0.02, x, y + s * 0.4, x - s * 0.45, y - s * 0.02, x - s * 0.8, y],
+          ...[x - s * 1.3, y - s * 0.1 - flap, x - s * 0.5, y - s * 0.4 - flap],
+        );
+        poly(
+          c,
+          x - s * 0.16,
+          y,
+          x - s * 0.13,
+          y - s * 0.36,
+          x,
+          y - s * 0.12,
+          x + s * 0.13,
+          y - s * 0.36,
+          x + s * 0.16,
+          y,
+        );
       }
       break;
-    case 'petals':
-    case 'dust':
-      c.fillStyle = look.weather === 'dust' ? 'rgba(255, 232, 190, 0.5)' : 'rgba(255, 255, 255, 0.8)';
-      for (let i = 0; i < 26; i++) {
-        const x = wrap(rnd(i, 2) * w - along * (0.5 + rnd(i, 1) * 0.5) + time * u * 0.4, w + 20) - 10;
-        const y = rail * (0.35 + rnd(i, 3) * 0.62) + Math.sin(time * 1.4 + i * 2) * u * 0.35;
-        blob(c, x, y, u * (0.03 + rnd(i, 4) * 0.04));
+    case 'rain':
+      c.strokeStyle = 'rgba(190, 220, 255, 0.34)';
+      c.lineWidth = Math.max(1, u * 0.03);
+      c.beginPath();
+      for (let i = 0; i < 80; i++) {
+        const fast = 14 + rnd(i, 1) * 9;
+        const x = wrap(rnd(i, 2) * w * 1.3 - along * 0.8 - time * u * 2, w + u * 2) - u;
+        const y = wrap(rnd(i, 3) * h + time * u * fast, h + u * 2) - u;
+        c.moveTo(x, y);
+        c.lineTo(x - u * 0.16, y + u * (0.4 + rnd(i, 4) * 0.5));
+      }
+      c.stroke();
+      break;
+    case 'embers':
+      for (let i = 0; i < 40; i++) {
+        const x =
+          wrap(rnd(i, 2) * w - along * (0.4 + rnd(i, 1) * 0.6) + Math.sin(time * 1.4 + i) * u * 0.3, w + 20) - 10;
+        const y = rail - wrap(rnd(i, 3) * rail + time * u * (0.4 + rnd(i, 5)), rail);
+        c.fillStyle = `rgba(255, ${150 + Math.floor(rnd(i, 6) * 90)}, 80, ${0.45 + 0.4 * Math.sin(time * 5 + i * 3)})`;
+        blob(c, x, y, u * (0.03 + rnd(i, 4) * 0.05));
       }
       break;
-    case 'fireflies':
-      for (let i = 0; i < 22; i++) {
+    case 'wisps':
+      for (let i = 0; i < 18; i++) {
         const x = wrap(rnd(i, 2) * w - along * 0.7 + Math.sin(time * 0.7 + i) * u, w + 20) - 10;
-        const y = rail - u * (0.4 + rnd(i, 3) * 2.6) + Math.sin(time * 1.1 + i * 3) * u * 0.3;
+        const y = rail - u * (0.4 + rnd(i, 3) * 4) + Math.sin(time * 1.1 + i * 3) * u * 0.4;
         const glow = Math.max(0, Math.sin(time * 1.6 + i * 1.9));
-        c.fillStyle = `rgba(210, 255, 140, ${0.16 * glow})`;
-        blob(c, x, y, u * 0.24);
-        c.fillStyle = `rgba(235, 255, 180, ${0.9 * glow})`;
-        blob(c, x, y, u * 0.055);
+        c.fillStyle = `rgba(110, 255, 190, ${0.16 * glow})`;
+        blob(c, x, y, u * 0.34);
+        c.fillStyle = `rgba(215, 255, 235, ${0.9 * glow})`;
+        blob(c, x, y, u * 0.07);
       }
   }
 }

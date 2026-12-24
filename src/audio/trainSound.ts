@@ -1,15 +1,16 @@
 /**
- * Train Driver's sound: the band (jam instruments playing the tunes in
- * music/trainTunes.ts), the click, and a steam engine made from filtered noise
- * (puffs, rumble, whistle, brakes). Music is booked a moment ahead on the audio
- * clock, lined up with the moment it will be *heard*, so the bells on screen,
- * the click and the player's presses all share one clock.
+ * Runaway Train's sound: the band (jam instruments playing the tunes in
+ * music/trainTunes.ts), the click, the engine, and whatever is chasing it, all
+ * made here from noise and oscillators (fire, horn, roars, the blast from the
+ * speakers, the bass drop after a tunnel). Music is booked a moment ahead on
+ * the audio clock, lined up with the moment it will be *heard*, so the rings on
+ * screen, the click and the player's presses all share one clock.
  *
  * With a microphone listening, everything with a pitch is left out, so the app
  * can only hear the player's own piano.
  */
 import { markAppSounding, micGate } from '../input/bus';
-import { countIn, stretches, type Rating, type Stretch, type TrainLevel } from '../music/train';
+import { countIn, stretches, type Rating, type Monster, type Stretch, type TrainLevel } from '../music/train';
 import { TRAIN_TUNES, bandStep, soundsOf, type BandEvent, type TrainTune } from '../music/trainTunes';
 import { JamSound } from './jam/sound';
 import { getInstrument, type Part } from './jam/instruments';
@@ -20,8 +21,8 @@ import { VOICES, type VoiceDef } from './voices';
 const LOOKAHEAD = 0.25;
 /** The click's pitches (see synth.click), kept away from the microphone. */
 const CLICK_NOTES = [88, 93];
-/** The whistle's chord: G, C, E, a little sharp like a real one. */
-const WHISTLE = [67, 72, 76];
+/** The horn's chord: a big ugly A minor. */
+const HORN = [45, 52, 57, 60];
 
 /** The band under the player's piano. */
 const MIX: Record<Part, number> = {
@@ -39,16 +40,104 @@ const MIX: Record<Part, number> = {
 /** A long, dark, brick-walled echo. */
 const TUNNEL_ROOM: RoomSound = { tail: 3.4, wet: 0.6, predelay: 0.03, tone: 2600 };
 
-/** The track-side bells: rounder than the app's plain bell voice. */
-const BELL: VoiceDef = {
+/** A ring lighting up: an electric ping. */
+const PING: VoiceDef = {
   ...VOICES.bells,
   partials: [
-    { type: 'sine', mult: 1, gain: 1 },
-    { type: 'sine', mult: 2, gain: 0.3 },
-    { type: 'sine', mult: 3.01, gain: 0.16 },
-    { type: 'sine', mult: 5.4, gain: 0.05 },
+    { type: 'triangle', mult: 1, gain: 1 },
+    { type: 'square', mult: 1, gain: 0.16 },
+    { type: 'triangle', mult: 2, gain: 0.3 },
   ],
-  level: 0.11,
+  level: 0.085,
+};
+
+/** A monster's voice: a rough note that slides, shaken by a growl, with breath over it. */
+interface Voice {
+  wave: OscillatorType;
+  /** Pitch in Hz: at the start, at its highest and at the end. */
+  pitch: [number, number, number];
+  /** Shakes per second, and how hard. */
+  growl: [number, number];
+  /** The shape of the mouth: a filter that opens and shuts. */
+  mouth: [number, number];
+  breath: number;
+  dur: number;
+  gain: number;
+}
+
+const VOICE: Record<Monster, Voice> = {
+  zombies: {
+    wave: 'sawtooth',
+    pitch: [92, 118, 70],
+    growl: [23, 0.5],
+    mouth: [420, 900],
+    breath: 0.07,
+    dur: 1.1,
+    gain: 0.2,
+  },
+  wolf: {
+    wave: 'sawtooth',
+    pitch: [110, 164, 82],
+    growl: [38, 0.75],
+    mouth: [500, 1500],
+    breath: 0.13,
+    dur: 0.95,
+    gain: 0.2,
+  },
+  yeti: {
+    wave: 'sawtooth',
+    pitch: [62, 88, 48],
+    growl: [31, 0.8],
+    mouth: [380, 1100],
+    breath: 0.16,
+    dur: 1.3,
+    gain: 0.26,
+  },
+  kraken: {
+    wave: 'square',
+    pitch: [52, 76, 40],
+    growl: [11, 0.9],
+    mouth: [240, 760],
+    breath: 0.12,
+    dur: 1.4,
+    gain: 0.24,
+  },
+  bat: {
+    wave: 'triangle',
+    pitch: [210, 260, 120],
+    growl: [6.5, 1],
+    mouth: [900, 1800],
+    breath: 0.1,
+    dur: 1.2,
+    gain: 0.2,
+  },
+  ghost: {
+    wave: 'triangle',
+    pitch: [233, 311, 196],
+    growl: [5, 0.45],
+    mouth: [800, 1500],
+    breath: 0.09,
+    dur: 1.5,
+    gain: 0.17,
+  },
+  worm: {
+    wave: 'sawtooth',
+    pitch: [70, 190, 45],
+    growl: [52, 0.7],
+    mouth: [600, 2400],
+    breath: 0.2,
+    dur: 1.1,
+    gain: 0.18,
+  },
+  robot: {
+    wave: 'square',
+    pitch: [82, 82, 55],
+    growl: [16, 1],
+    mouth: [700, 1600],
+    breath: 0.04,
+    dur: 0.8,
+    gain: 0.17,
+  },
 };
 
 /** The audio time that is heard at `perfMs` (performance.now() time). */
@@ -76,6 +165,7 @@ export class TrainSound {
   /** Beats before this are only counted in with the click. */
   private from = 0;
   private tunnel = false;
+  private roaredAt = -Infinity;
   /** Set when the microphone is listening. */
   drumsOnly = false;
 
@@ -114,7 +204,7 @@ export class TrainSound {
     this.timer = 0;
   }
 
-  /** Hush the band at once (pause, or out of steam). */
+  /** Hush the band at once (pause, or caught). */
   hush(): void {
     this.stopMusic();
     this.jam?.out.gain.setTargetAtTime(0, this.jam.ctx.currentTime, 0.06);
@@ -170,8 +260,10 @@ export class TrainSound {
     const next = this.track[i + 1];
     if (whole && (here.kind === 'open' || (here.kind === 'mist' && beat % bar === 0)))
       this.click(beat % bar === 0, when);
-    // Two toots before a tunnel, on the beat.
-    if (whole && next?.kind === 'tunnel' && here.kind === 'open' && here.to - beat <= 2) this.whistle(0.2, when, 0.5);
+    // Two blows of the horn before a tunnel, on the beat.
+    if (whole && next?.kind === 'tunnel' && here.kind === 'open' && here.to - beat <= 2) this.horn(0.22, when, 0.6);
+    // And the drop on the first beat out of it.
+    if (beat === here.from && this.track[i - 1]?.kind === 'tunnel') this.drop(when);
     const until = next && next.kind !== here.kind ? here.to : Infinity;
     for (const e of bandStep(this.tune, step, { kind: here.kind, until, drumsOnly: this.drumsOnly }))
       this.play(e, e.at === beat ? when : timeOf(e.at));
@@ -205,10 +297,10 @@ export class TrainSound {
     jam.drum('kit-studio', 'kick', when, 90);
     jam.drum('kit-studio', 'crash', when, 60);
     if (this.drumsOnly) return;
-    jam.play(this.tune.bass.sound, this.fit(this.tune.bass.sound, 36), when, 2.4, 92);
-    jam.chord(this.tune.chord.sound, [48, 55, 60, 64, 67], when, 2.4, 78);
+    jam.play(this.tune.bass.sound, this.fit(this.tune.bass.sound, 33), when, 2.4, 92);
+    jam.chord(this.tune.chord.sound, [45, 52, 57, 60, 64], when, 2.4, 78);
     const { sound, shift } = this.tune.melody;
-    [72, 76, 79, 84].forEach((m, i) => jam.play(sound, this.fit(sound, m + shift), when + i * 0.09, 1.6, 74));
+    [69, 72, 76, 81].forEach((m, i) => jam.play(sound, this.fit(sound, m + shift), when + i * 0.09, 1.6, 74));
   }
 
   private click(accent: boolean, when: number): void {
@@ -227,8 +319,8 @@ export class TrainSound {
     return this.noise;
   }
 
-  /** A burst of steam: noise through a filter that slides from one pitch to another. */
-  private steam(o: { at?: number; gain: number; from: number; to: number; dur: number; attack?: number; q?: number }) {
+  /** A burst of air or fire: noise through a filter that slides from one pitch to another. */
+  private air(o: { at?: number; gain: number; from: number; to: number; dur: number; attack?: number; q?: number }) {
     const graph = synth.graph();
     if (!graph) return;
     const { ctx, master } = graph;
@@ -250,117 +342,206 @@ export class TrainSound {
     src.onended = () => g.disconnect();
   }
 
-  /** The engine puffs with each press: a round "chuff" on the beat, a thin "pfft" off it. */
-  puff(rating: Rating | 'extra'): void {
-    if (rating === 'perfect' || rating === 'good') {
-      this.steam({ gain: rating === 'perfect' ? 0.42 : 0.34, from: 1500, to: 380, dur: 0.2 });
-      this.thump();
-    } else this.steam({ gain: 0.16, from: 3800, to: 2200, dur: 0.12, q: 1.2 });
+  /** A low note that falls: the punch under a shot, a blast or a drop. */
+  private boom(from: number, to: number, dur: number, gain: number, when?: number): void {
+    const graph = synth.graph();
+    if (!graph) return;
+    const { ctx, master } = graph;
+    const t = when ?? ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.7);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(master);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+    o.onended = () => g.disconnect();
   }
 
-  /** The piston's push under a good puff. */
-  private thump(): void {
+  /** The chimney fires with each press: a jet of flame on the beat, a cough off it. */
+  shot(rating: Rating | 'extra'): void {
+    if (rating === 'perfect' || rating === 'good') {
+      const best = rating === 'perfect';
+      this.air({ gain: best ? 0.36 : 0.3, from: 2400, to: 240, dur: 0.3 });
+      this.air({ gain: 0.1, from: 5200, to: 2600, dur: 0.09 });
+      this.boom(118, 42, 0.2, 0.28);
+    } else {
+      this.air({ gain: 0.15, from: 900, to: 420, dur: 0.13, q: 2.5 });
+      this.air({ gain: 0.09, from: 3400, to: 2900, dur: 0.07, q: 6 });
+    }
+  }
+
+  /** A ring lights up. */
+  ping(midi: number, loud: boolean): void {
+    if (this.drumsOnly) return;
+    synth.tone(PING, midi, synth.now(), 0.25, loud ? 100 : 66);
+    markAppSounding(midi, 0.7);
+  }
+
+  /** The speakers fire: a wobbling wall of bass. */
+  blast(): void {
+    this.boom(150, 34, 0.55, 0.42);
+    this.air({ gain: 0.3, from: 1500, to: 120, dur: 0.5 });
+    const graph = synth.graph();
+    if (!graph || this.drumsOnly) return;
+    const { ctx, master } = graph;
+    const t = ctx.currentTime;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = 7;
+    // The "wub": the filter opens and shuts three times.
+    for (let i = 0; i < 3; i++) {
+      lp.frequency.setValueAtTime(1500 - i * 350, t + i * 0.15);
+      lp.frequency.exponentialRampToValueAtTime(130, t + i * 0.15 + 0.14);
+    }
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.setValueAtTime(0.15, t + 0.36);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    lp.connect(g).connect(master);
+    const oscs = [55, 55.6, 110.3].map((f) => {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = f;
+      o.connect(lp);
+      o.start(t);
+      o.stop(t + 0.52);
+      return o;
+    });
+    [33, 45].forEach((m) => markAppSounding(m, 0.7));
+    oscs[0]!.onended = () => g.disconnect();
+  }
+
+  /** The band comes crashing back in after a tunnel. */
+  private drop(when: number): void {
+    this.jam?.drum('kit-studio', 'crash', when, 84);
+    this.jam?.drum('kit-studio', 'kick', when, 100);
+    this.boom(110, 27, 1.3, 0.42, when);
+    this.air({ at: when, gain: 0.16, from: 5200, to: 300, dur: 0.9 });
+  }
+
+  /** The monster has something to say. Not more than every few seconds, unless it matters. */
+  roar(loud = 1, always = true): void {
     const graph = synth.graph();
     if (!graph) return;
     const { ctx, master } = graph;
     const t = ctx.currentTime;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.setValueAtTime(92, t);
-    o.frequency.exponentialRampToValueAtTime(46, t + 0.12);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.22, t + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
-    o.connect(g).connect(master);
-    o.start(t);
-    o.stop(t + 0.18);
-    o.onended = () => g.disconnect();
-  }
-
-  /** Ring a track-side bell. */
-  bell(midi: number, loud: boolean): void {
+    if (!always && t - this.roaredAt < 4) return;
+    this.roaredAt = t;
+    const v = VOICE[this.level.monster];
+    const { dur } = v;
+    const top = t + dur * 0.3;
+    this.air({ gain: v.breath * loud, from: v.mouth[1] * 1.6, to: v.mouth[0], dur, attack: 0.08 });
     if (this.drumsOnly) return;
-    synth.tone(BELL, midi, synth.now(), 0.5, loud ? 100 : 66);
-    markAppSounding(midi, 1);
+    const mouth = ctx.createBiquadFilter();
+    mouth.type = 'lowpass';
+    mouth.Q.value = 4;
+    mouth.frequency.setValueAtTime(v.mouth[0], t);
+    mouth.frequency.exponentialRampToValueAtTime(v.mouth[1], top);
+    mouth.frequency.exponentialRampToValueAtTime(v.mouth[0] * 0.7, t + dur);
+    const shaken = ctx.createGain();
+    shaken.gain.value = 1 - v.growl[1] / 2;
+    const growl = ctx.createOscillator();
+    growl.type = 'triangle';
+    growl.frequency.value = v.growl[0];
+    const deep = ctx.createGain();
+    deep.gain.value = v.growl[1] / 2;
+    growl.connect(deep).connect(shaken.gain);
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0, t);
+    out.gain.linearRampToValueAtTime(v.gain * loud, t + 0.07);
+    out.gain.setValueAtTime(v.gain * loud, t + dur * 0.55);
+    out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    mouth.connect(shaken).connect(out).connect(master);
+    for (const tune of [1, 1.013, 0.5]) {
+      const o = ctx.createOscillator();
+      o.type = v.wave;
+      o.frequency.setValueAtTime(v.pitch[0] * tune, t);
+      o.frequency.exponentialRampToValueAtTime(v.pitch[1] * tune, top);
+      o.frequency.exponentialRampToValueAtTime(v.pitch[2] * tune, t + dur);
+      o.connect(mouth);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    }
+    growl.start(t);
+    growl.stop(t + dur + 0.02);
+    growl.onended = () => out.disconnect();
   }
 
-  /** A steam whistle: three pipes that slide up into tune, with a breath of steam. */
-  whistle(seconds: number, when?: number, loud = 1): void {
+  /** The train's horn: four flat pipes at once. */
+  horn(seconds: number, when?: number, loud = 1): void {
     const graph = synth.graph();
     if (!graph || this.drumsOnly) return;
     const { ctx, master } = graph;
     const t = when ?? ctx.currentTime + 0.01;
     const out = ctx.createGain();
+    const level = 0.06 * loud;
     out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(0.075 * loud, t + 0.05);
-    out.gain.setValueAtTime(0.075 * loud, t + Math.max(0.06, seconds - 0.05));
-    out.gain.exponentialRampToValueAtTime(0.0001, t + seconds + 0.18);
+    out.gain.linearRampToValueAtTime(level, t + 0.03);
+    out.gain.setValueAtTime(level, t + Math.max(0.04, seconds - 0.04));
+    out.gain.exponentialRampToValueAtTime(0.0001, t + seconds + 0.14);
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 2600;
+    lp.frequency.value = 1900;
     lp.connect(out).connect(master);
-    const wobble = ctx.createOscillator();
-    wobble.frequency.value = 5.5;
-    const depth = ctx.createGain();
-    depth.gain.value = 7;
-    wobble.connect(depth);
-    const oscs: AudioScheduledSourceNode[] = [wobble];
-    for (const [i, midi] of WHISTLE.entries())
-      for (const cents of [-6, 7]) {
+    const oscs: OscillatorNode[] = [];
+    for (const midi of HORN) {
+      for (const cents of [-9, 8]) {
         const o = ctx.createOscillator();
-        o.type = 'triangle';
+        o.type = 'sawtooth';
         const f = 440 * 2 ** ((midi - 69) / 12);
-        o.frequency.setValueAtTime(f * 0.9, t);
-        o.frequency.exponentialRampToValueAtTime(f, t + 0.07 + i * 0.015);
-        // It sags as the steam is shut off.
+        o.frequency.setValueAtTime(f * 0.94, t);
+        o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+        // It sags as the air is shut off.
         o.frequency.setValueAtTime(f, t + seconds);
-        o.frequency.exponentialRampToValueAtTime(f * 0.93, t + seconds + 0.16);
+        o.frequency.exponentialRampToValueAtTime(f * 0.9, t + seconds + 0.13);
         o.detune.value = cents;
-        depth.connect(o.detune);
         o.connect(lp);
+        o.start(t);
+        o.stop(t + seconds + 0.16);
         oscs.push(o);
-        markAppSounding(midi, t - ctx.currentTime + seconds + 0.3);
       }
-    oscs.forEach((o) => {
-      o.start(t);
-      o.stop(t + seconds + 0.2);
-    });
-    wobble.onended = () => out.disconnect();
-    this.steam({ at: t, gain: 0.05 * loud, from: 2400, to: 1800, dur: seconds + 0.15, attack: 0.04 });
+      markAppSounding(midi, t - ctx.currentTime + seconds + 0.3);
+    }
+    oscs[0]!.onended = () => out.disconnect();
   }
 
-  /** All aboard: a long whistle as the train sets off. */
+  /** Setting off: a roar from behind, and the horn answers. */
   depart(): void {
     if (!this.drumsOnly) micGate.until = performance.now() + 900;
-    this.whistle(0.22);
+    this.roar(0.8);
     const graph = synth.graph();
-    if (graph) this.whistle(0.42, graph.ctx.currentTime + 0.34);
-    this.steam({ gain: 0.2, from: 5200, to: 2600, dur: 0.9, attack: 0.1 });
+    if (graph) this.horn(0.36, graph.ctx.currentTime + 0.42);
   }
 
-  /** Pulling in: brakes, a sigh of steam and a happy whistle. */
+  /** Made it: one last blast, brakes, and the horn. */
   arrive(): void {
+    this.blast();
     const graph = synth.graph();
     if (!graph) return;
     const t = graph.ctx.currentTime;
     const stop = this.spb * 4;
-    this.steam({ at: t + stop * 0.35, gain: 0.035, from: 3100, to: 2500, dur: stop * 0.6, attack: 0.3, q: 9 });
-    this.steam({ at: t + stop * 0.95, gain: 0.24, from: 5200, to: 1500, dur: 1.4, attack: 0.05 });
-    this.whistle(0.14, t + stop * 0.55, 0.8);
-    this.whistle(0.14, t + stop * 0.55 + 0.24, 0.8);
-    this.whistle(0.5, t + stop * 0.55 + 0.48, 0.8);
+    this.air({ at: t + stop * 0.35, gain: 0.03, from: 3100, to: 2500, dur: stop * 0.6, attack: 0.3, q: 9 });
+    this.air({ at: t + stop * 0.95, gain: 0.2, from: 5200, to: 900, dur: 1.2, attack: 0.05 });
+    this.horn(0.12, t + stop * 0.55, 0.9);
+    this.horn(0.5, t + stop * 0.55 + 0.24, 0.9);
   }
 
-  /** Out of steam: tired, slowing puffs and a long hiss. */
-  stall(): void {
+  /** Caught: the band stops dead, a roar, and the jaws shut. */
+  caught(): void {
     this.hush();
+    this.roar(1.5);
     const graph = synth.graph();
     if (!graph) return;
-    const t = graph.ctx.currentTime;
-    [0.05, 0.45, 1.0, 1.75].forEach((at, i) =>
-      this.steam({ at: t + at, gain: 0.26 - i * 0.05, from: 1100 - i * 180, to: 260, dur: 0.24 + i * 0.05 }),
-    );
-    this.steam({ at: t + 2.1, gain: 0.14, from: 4200, to: 1200, dur: 1.6, attack: 0.1 });
+    const t = graph.ctx.currentTime + 0.8;
+    this.boom(90, 26, 0.7, 0.5, t);
+    this.air({ at: t, gain: 0.4, from: 1200, to: 160, dur: 0.35 });
+    // Crunch.
+    for (const at of [0.05, 0.12, 0.17, 0.27])
+      this.air({ at: t + at, gain: 0.2, from: 2600, to: 1100, dur: 0.05, q: 3 });
   }
 
   /** The rumble of the wheels, 0–1. */

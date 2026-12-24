@@ -1,19 +1,24 @@
 /**
- * Train Driver: your steady beat drives the train. Bells hang over the track,
- * one for every beat to play, and each key press is a puff of steam from the
- * chimney: press as the chimney reaches a bell and it rings. Any key works.
+ * Runaway Train: something big is chasing your train, and only a steady beat
+ * keeps you ahead of it. Rings hang over the track, one for every beat to
+ * play, and each key press fires the chimney: press as it passes under a ring
+ * and the ring lights up. Any key works.
+ *
+ * Every hit opens the gap to the monster; every miss lets it closer, until it
+ * catches you. A run of hits switches on another speaker on the wagon and
+ * blasts the monster back.
  *
  * The help fades as you improve, which is what builds an inner pulse:
- *  - "open" track has every bell, the click and the band;
+ *  - "open" track has every ring, the click and the band;
  *  - "mist" only shows (and clicks) the first beat of each bar;
  *  - a "tunnel" has nothing at all: keep going, and see whether you come out
- *    with the beat.
+ *    with the beat, in time for the drop.
  *
  * In a tunnel each press is compared with the player's own pulse (so one early
  * press isn't counted again and again), and how far that pulse wandered from
  * the real beat is told on the way out.
  *
- * Pure logic, in seconds from the first bell (`t`, negative in the count-in).
+ * Pure logic, in seconds from the first ring (`t`, negative in the count-in).
  * The screen calls `update(t)` every frame and `press(t)` for each key.
  */
 
@@ -22,17 +27,27 @@ export type TrackKind = 'open' | 'mist' | 'tunnel';
 export interface TrackDef {
   kind: TrackKind;
   beats: number;
-  /** Beats from one bell to the next: 1, 2 (half notes), 3 (dotted halves) or 0.5 (eighths). */
+  /** Beats from one ring to the next: 1, 2 (half notes), 3 (dotted halves) or 0.5 (eighths). */
   every?: number;
 }
 
-export type TrainScene = 'meadow' | 'hills' | 'snow' | 'harbour' | 'alps' | 'mist' | 'canyon' | 'night';
+export type TrainScene = 'graveyard' | 'forest' | 'snow' | 'bay' | 'castle' | 'ghost' | 'canyon' | 'city';
+
+export type Monster = 'zombies' | 'wolf' | 'yeti' | 'kraken' | 'bat' | 'ghost' | 'worm' | 'robot';
 
 export interface TrainLevel {
   id: string;
   title: string;
   blurb: string;
+  /** What's new here, on the card before setting off. */
+  tip: string;
   scene: TrainScene;
+  /** What is chasing the train, and what to call it. */
+  monster: Monster;
+  chaser: string;
+  /** The card at the end: caught by it (a title and a line), or got away. */
+  caught: { title: string; line: string };
+  escaped: string;
   /** Station names, at the start and at the end. */
   from: string;
   to: string;
@@ -46,11 +61,16 @@ export interface TrainLevel {
 export const TRAIN_LEVELS: readonly TrainLevel[] = [
   {
     id: 'meadow',
-    title: 'Meadow Line',
-    blurb: 'Ring a bell on every beat',
-    scene: 'meadow',
-    from: 'Buttercup',
-    to: 'Duck Pond',
+    title: 'Graveyard Shift',
+    blurb: 'Hit every beat or get bitten',
+    tip: 'Zombies. Slow, but they never stop. Press any key each time the chimney reaches a ring, right on the click.',
+    scene: 'graveyard',
+    monster: 'zombies',
+    chaser: 'the zombies',
+    caught: { title: 'Zombie snack', line: 'The zombies give you four stars. Crunchy.' },
+    escaped: 'The zombies are writing you a bad review. Slowly.',
+    from: 'Dead End',
+    to: 'Coffin Corner',
     bpm: 76,
     beatsPerBar: 4,
     ease: 1.35,
@@ -58,11 +78,16 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
   },
   {
     id: 'hills',
-    title: 'First Tunnel',
-    blurb: 'Keep going when it goes dark',
-    scene: 'hills',
-    from: 'Duck Pond',
-    to: 'Windmill Hill',
+    title: 'Wolf Tunnel',
+    blurb: 'Lights out. Hold the beat.',
+    tip: "In the tunnels, the lights go out and the click stops. The werewolf doesn't. Keep hitting the beat in the dark.",
+    scene: 'forest',
+    monster: 'wolf',
+    chaser: 'the werewolf',
+    caught: { title: 'Dog food', line: 'The werewolf says thanks for the chew toy.' },
+    escaped: 'The werewolf is sulking. Do not throw it a stick.',
+    from: 'Coffin Corner',
+    to: 'Howl Hill',
     bpm: 84,
     beatsPerBar: 4,
     ease: 1.25,
@@ -78,11 +103,16 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
   },
   {
     id: 'snow',
-    title: 'Slow Snow Train',
-    blurb: 'Slow is harder than it looks',
+    title: 'Yeti Pass',
+    blurb: 'Slow, heavy, no rushing',
+    tip: 'This train is slow, and so is the yeti. Wait for each ring. Slow is harder than it looks.',
     scene: 'snow',
-    from: 'Windmill Hill',
-    to: 'Snowdrop',
+    monster: 'yeti',
+    chaser: 'the yeti',
+    caught: { title: 'Frozen dinner', line: 'The yeti is saving the last carriage for later.' },
+    escaped: 'The yeti had to sit down. Turns out it is mostly hair.',
+    from: 'Howl Hill',
+    to: 'Frostbite',
     bpm: 60,
     beatsPerBar: 4,
     ease: 1.25,
@@ -96,11 +126,16 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
   },
   {
     id: 'harbour',
-    title: 'Harbour Line',
-    blurb: 'Long notes: one puff, two beats',
-    scene: 'harbour',
-    from: 'Snowdrop',
-    to: 'Seagull Bay',
+    title: 'Kraken Bay',
+    blurb: 'Long notes: one hit, two beats',
+    tip: 'Some rings are far apart. Hit once, then hold on for two whole beats. The kraken loves it when you rush.',
+    scene: 'bay',
+    monster: 'kraken',
+    chaser: 'the kraken',
+    caught: { title: 'Catch of the day', line: 'Eight arms and not one bit of manners.' },
+    escaped: 'The kraken let go. No high eights for you.',
+    from: 'Frostbite',
+    to: 'Wreck Bay',
     bpm: 88,
     beatsPerBar: 4,
     ease: 1.15,
@@ -115,11 +150,16 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
   },
   {
     id: 'waltz',
-    title: 'Mountain Waltz',
-    blurb: 'Count in threes: 1, 2, 3',
-    scene: 'alps',
-    from: 'Seagull Bay',
-    to: 'Eagle Peak',
+    title: 'Vampire Waltz',
+    blurb: 'Count in threes, just like he does',
+    tip: 'Vampires count in threes. One, two, three. One, two, three. So should you.',
+    scene: 'castle',
+    monster: 'bat',
+    chaser: 'the vampire',
+    caught: { title: 'A pain in the neck', line: 'The vampire wants to know if you come in other flavours.' },
+    escaped: 'The vampire went home. The sun is up and he burns easily.',
+    from: 'Wreck Bay',
+    to: 'Castle Fang',
     bpm: 104,
     beatsPerBar: 3,
     ease: 1.1,
@@ -135,11 +175,16 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
   },
   {
     id: 'mist',
-    title: 'Misty Valley',
-    blurb: 'You only get beat 1 of each bar',
-    scene: 'mist',
-    from: 'Eagle Peak',
-    to: 'Willow Lake',
+    title: 'Ghost Line',
+    blurb: 'You only get beat 1',
+    tip: 'You only get the first beat of each bar. The rest is up to you, and the ghost train is not going to help.',
+    scene: 'ghost',
+    monster: 'ghost',
+    chaser: 'the ghost train',
+    caught: { title: 'You got ghosted', line: 'The ghost train went straight through you. Rude.' },
+    escaped: 'You ghosted a ghost. Respect.',
+    from: 'Castle Fang',
+    to: 'Nowhere',
     bpm: 92,
     beatsPerBar: 4,
     ease: 1.1,
@@ -154,11 +199,16 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
   },
   {
     id: 'canyon',
-    title: 'Canyon Express',
-    blurb: 'Two quick puffs in every beat',
+    title: 'Sandworm Canyon',
+    blurb: 'Two fast hits in every beat',
+    tip: 'Small rings mean two fast hits in every beat. Sandworms can feel you miss.',
     scene: 'canyon',
-    from: 'Willow Lake',
-    to: 'Cactus Creek',
+    monster: 'worm',
+    chaser: 'the sandworm',
+    caught: { title: 'Down the hatch', line: 'It is dark in here, and it smells of old trains.' },
+    escaped: 'The sandworm bit its own tail. Nobody laugh.',
+    from: 'Nowhere',
+    to: 'Bone Canyon',
     bpm: 80,
     beatsPerBar: 4,
     ease: 1.1,
@@ -174,11 +224,16 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
   },
   {
     id: 'night',
-    title: 'Night Mail',
-    blurb: 'Long, dark tunnels, top speed',
-    scene: 'night',
-    from: 'Cactus Creek',
-    to: 'Moon City',
+    title: 'Last Train Out',
+    blurb: 'Top speed, long blackouts',
+    tip: 'Top speed. Long tunnels. No click. Just you, the beat, and a very angry robot.',
+    scene: 'city',
+    monster: 'robot',
+    chaser: 'the robot',
+    caught: { title: 'Error 404: train not found', line: 'The robot has filed you under scrap.' },
+    escaped: 'The robot is restarting. It will say it was an update.',
+    from: 'Bone Canyon',
+    to: 'Neon City',
     bpm: 108,
     beatsPerBar: 4,
     ease: 1,
@@ -194,7 +249,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
   },
 ];
 
-/** perfect and good ring the bell; early and late puff beside it. */
+/** perfect and good light the ring; early and late miss it. */
 export type Rating = 'perfect' | 'good' | 'early' | 'late';
 
 export interface Target {
@@ -202,15 +257,15 @@ export interface Target {
   /** Beats until the next one. */
   every: number;
   kind: TrackKind;
-  /** A bell can be seen (and its click heard). */
-  bell: boolean;
+  /** A ring can be seen (and its click heard). */
+  ring: boolean;
   state: 'waiting' | 'hit' | 'missed';
   rating?: Rating;
   /** Seconds from the real beat (minus = early), once hit. */
   off?: number;
 }
 
-/** A stretch of track, in beats from the first bell. */
+/** A stretch of track, in beats from the first ring. */
 export interface Stretch {
   kind: TrackKind;
   every: number;
@@ -235,30 +290,33 @@ export function targetsOf(level: TrainLevel): Target[] {
         beat,
         every: s.every,
         kind: s.kind,
-        bell: s.kind === 'open' || (s.kind === 'mist' && beat % level.beatsPerBar === 0),
+        ring: s.kind === 'open' || (s.kind === 'mist' && beat % level.beatsPerBar === 0),
         state: 'waiting' as const,
       };
     }),
   );
 }
 
-/** Seconds from the beat that still ring the bell (before the level's `ease`). */
+/** Seconds from the beat that still light the ring (before the level's `ease`). */
 const PERFECT = 0.055;
 const GOOD = 0.11;
 /** Furthest a press can be from its beat and still belong to it. */
 const REACH = 0.3;
-/** Presses this close together are one puff: a chord, or both hands. */
+/** Presses this close together are one hit: a chord, or both hands. */
 const TOGETHER = 0.07;
 
 const POINTS: Record<Rating, number> = { perfect: 1, good: 0.85, early: 0.4, late: 0.4 };
-const STEAM: Record<Rating, number> = { perfect: 0.07, good: 0.05, early: -0.02, late: -0.02 };
-const MISS_STEAM = 0.13;
-const EXTRA_STEAM = 0.05;
-const START_STEAM = 0.75;
+/** What each press does to the gap between the train and the monster (0 = caught, 1 = far ahead). */
+const GAP: Record<Rating, number> = { perfect: 0.05, good: 0.035, early: -0.02, late: -0.02 };
+const MISS_GAP = 0.13;
+const EXTRA_GAP = 0.06;
+const START_GAP = 0.65;
+/** How far a blast from the speakers throws the monster back. */
+const BLAST_GAP = 0.2;
 
-/** Steady puffs in a row that bring another passenger aboard, and how many fit. */
-export const PASSENGER_EVERY = 6;
-export const MAX_PASSENGERS = 6;
+/** Hits in a row that switch on another speaker and fire a blast, and how many speakers there are. */
+export const BLAST_EVERY = 6;
+export const MAX_SPEAKERS = 6;
 
 /** Coming out of a tunnel this close to the beat (in beats) is "right on time". */
 const ON_TIME = 0.15;
@@ -271,14 +329,14 @@ export type TrainEvent =
   | { type: 'tunnelOut'; result: TunnelResult; drift: number }
   | { type: 'mistIn' }
   | { type: 'sign'; every: number }
-  | { type: 'stall' }
+  | { type: 'caught' }
   | { type: 'arrive' };
 
 export type PressResult =
-  | { type: 'puff'; rating: Rating; off: number; target: Target; passenger: boolean }
-  /** A press that belongs to no beat (too many puffs). */
+  | { type: 'hit'; rating: Rating; off: number; target: Target; blast: boolean }
+  /** A press that belongs to no beat (too many hits). */
   | { type: 'extra' }
-  /** Before the first bell, after the last, or the second note of a chord. */
+  /** Before the first ring, after the last, or the second note of a chord. */
   | { type: 'free' };
 
 export interface TunnelLog {
@@ -294,11 +352,12 @@ export class TrainGame {
   readonly targets: Target[];
   readonly stretches: Stretch[];
   readonly length: number;
-  steam = START_STEAM;
+  /** How far ahead of the monster the train is, 0–1. */
+  gap = START_GAP;
   run = 0;
   bestRun = 0;
   extras = 0;
-  passengers = 0;
+  speakers = 0;
   over = false;
   won = false;
   tunnels: TunnelLog[] = [];
@@ -326,7 +385,7 @@ export class TrainGame {
     this.lag = lag;
   }
 
-  /** The stretch of track under the chimney (half a beat before its first bell counts as in it). */
+  /** The stretch of track under the chimney (half a beat before its first ring counts as in it). */
   stretchAt(beat: number): Stretch {
     return this.stretches.find((s) => beat < s.to - Math.min(0.5, s.every / 2)) ?? this.stretches.at(-1)!;
   }
@@ -345,7 +404,7 @@ export class TrainGame {
     if (this.over) return events;
     const beat = t / this.spb;
 
-    // Beats that went by without a puff.
+    // Beats that went by without a hit.
     for (const target of this.targets) {
       if (target.state !== 'waiting') continue;
       const shift = target.kind === 'tunnel' ? this.drift : 0;
@@ -353,7 +412,7 @@ export class TrainGame {
       target.state = 'missed';
       this.run = 0;
       // Finding the beat again after a tunnel takes a moment, so that one is free.
-      if (!this.isFirstOut(target)) this.addSteam(-MISS_STEAM * Math.min(1, target.every));
+      if (!this.isFirstOut(target)) this.addGap(-MISS_GAP * Math.min(1, target.every));
       events.push({ type: 'miss', target });
     }
 
@@ -372,9 +431,9 @@ export class TrainGame {
       if (next.every !== now.every) events.push({ type: 'sign', every: next.every });
     }
 
-    if (this.steam <= 0) {
+    if (this.gap <= 0) {
       this.over = true;
-      events.push({ type: 'stall' });
+      events.push({ type: 'caught' });
     } else if (beat >= this.length) {
       this.over = true;
       this.won = true;
@@ -403,12 +462,12 @@ export class TrainGame {
       if (at < -this.spb / 2 || at > (this.length - 0.5) * this.spb) return { type: 'free' };
       this.extras++;
       this.run = 0;
-      this.addSteam(-EXTRA_STEAM);
+      this.addGap(-EXTRA_GAP);
       return { type: 'extra' };
     }
 
     const { ease } = this.level;
-    // Quick puffs come close together, so they need tighter timing to mean anything.
+    // Quick hits come close together, so they need tighter timing to mean anything.
     const room = Math.min(ease, (target.every * this.spb) / 0.4);
     const size = Math.abs(off);
     const rating: Rating =
@@ -421,23 +480,24 @@ export class TrainGame {
       this.hitsInTunnel++;
       const max = this.spb * 0.9;
       this.drift = Math.max(-max, Math.min(max, this.drift + off * 0.7));
-    } else if (target.bell) {
+    } else if (target.ring) {
       // The first few presses teach the lag quickly, later ones only nudge it.
       const pace = this.heardPresses++ < 6 ? 0.25 : 0.06;
       this.lag = Math.max(-0.05, Math.min(0.16, this.lag + off * pace));
     }
 
-    this.addSteam(STEAM[rating] * Math.min(1, target.every));
-    let passenger = false;
+    this.addGap(GAP[rating] * Math.min(1, target.every));
+    let blast = false;
     if (rating === 'perfect' || rating === 'good') {
       this.run++;
       this.bestRun = Math.max(this.bestRun, this.run);
-      if (this.run % PASSENGER_EVERY === 0 && this.passengers < MAX_PASSENGERS) {
-        this.passengers++;
-        passenger = true;
+      if (this.run % BLAST_EVERY === 0) {
+        this.speakers = Math.min(MAX_SPEAKERS, this.speakers + 1);
+        this.addGap(BLAST_GAP);
+        blast = true;
       }
     } else this.run = 0;
-    return { type: 'puff', rating, off, target, passenger };
+    return { type: 'hit', rating, off, target, blast };
   }
 
   /** How steady the ride was, 0–100. */
@@ -462,12 +522,12 @@ export class TrainGame {
     return this.won ? starsFor(this.steadiness) : 0;
   }
 
-  private addSteam(by: number): void {
+  private addGap(by: number): void {
     const change = by < 0 ? by / this.level.ease : by;
-    this.steam = Math.max(0, Math.min(1, this.steam + change));
+    this.gap = Math.max(0, Math.min(1, this.gap + change));
   }
 
-  /** The first bell after a tunnel, where the player finds the beat again. */
+  /** The first ring after a tunnel, where the player finds the beat again. */
   private isFirstOut(target: Target): boolean {
     return target.kind !== 'tunnel' && this.stretches.some((s) => s.kind === 'tunnel' && s.to === target.beat);
   }
@@ -520,14 +580,14 @@ export function habitOf(game: TrainGame): Habit {
 }
 
 export const HABIT_TIPS: Record<Habit, string> = {
-  steady: 'Steady as a clock! Your beat hardly wobbled.',
-  rushes: 'You like to go fast! Wait for each bell to reach the chimney.',
-  drags: 'You are a little behind the bells. Get ready before each one comes.',
-  rushesInTunnels: 'You sped up in the dark. Try counting out loud in the tunnel.',
-  dragsInTunnels: 'You slowed down in the dark. Keep tapping your foot in the tunnel.',
-  misses: 'Some bells got away. Tap your foot with the click and don’t stop.',
-  extras: 'Lots of extra puffs! Press just once for each bell.',
-  uneven: 'Some puffs came early and some late. Listen for the click and lean on it.',
+  steady: 'Rock solid. Drummers wish they had your timing.',
+  rushes: 'You keep jumping the gun. Let each ring reach the chimney.',
+  drags: 'You are chasing the beat. Get ready before each ring, not after it.',
+  rushesInTunnels: 'You sped up in the dark. Panic does that. Count out loud next time.',
+  dragsInTunnels: 'You slowed down in the dark. Keep your foot tapping right through.',
+  misses: 'Some rings got away. Tap your foot with the click and keep hitting.',
+  extras: 'Too many hits. One press per ring. This is not a button masher.',
+  uneven: 'Some early, some late. Lock on to the click and let it do the work.',
 };
 
 /* ---------------- Moving the train ---------------- */
@@ -535,14 +595,14 @@ export const HABIT_TIPS: Record<Habit, string> = {
 /** Beats it takes to pull out of the station, and to stop at the next one. */
 export const STOP_BEATS = 4;
 
-/** Beats counted in before the first bell: a bar, or two short ones in three-time. */
+/** Beats counted in before the first ring: a bar, or two short ones in three-time. */
 export function countIn(level: TrainLevel): number {
   return level.beatsPerBar === 3 ? 6 : 4;
 }
 
 /**
  * Where the chimney is along the track (in beats) at a moment of the song. It
- * is exactly on the beat between the first and the last bell, pulls out of the
+ * is exactly on the beat between the first and the last ring, pulls out of the
  * station during the count-in, and rolls to a stop after the end.
  */
 export function trackPosition(beat: number, length: number, lead: number): number {
