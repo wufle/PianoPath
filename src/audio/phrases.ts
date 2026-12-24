@@ -9,7 +9,6 @@
  */
 import { ALL_LESSONS } from '../content/course';
 import { SONGS } from '../content/songs';
-import { FROG_LEVELS, hopRule, hopWords } from '../music/frog';
 import { CHEF_LEVELS, moodOf, type Order } from '../music/chef';
 import { noteName } from '../music/notes';
 import { bars } from '../music/practice';
@@ -145,7 +144,6 @@ const FUN = {
   parrotWrong: ['Squawk! Lost a feather. Watch the keys!', 'Oops! One feather gone. Watch the keys this time.'],
   parrotOver: ['Out of feathers! That was epic.', 'All out of feathers! What a run.'],
   trainOut: ['Out of steam! Shovel in some coal and go again!', 'Choo choo, uh oh! Out of steam. One more go!'],
-  frogRun: ['Golden pads! Read ahead and go, go, go!', 'Golden run! Look ahead and keep hopping!'],
 };
 
 /** Praise for a finished song. */
@@ -269,17 +267,8 @@ export const say = {
   get trainOut() {
     return fun ? oneOf(FUN.trainOut) : 'Out of steam! Have another go, nice and steady.';
   },
-  frogIntro:
-    'This is Pip the frog! Pip crosses the pond by hopping from note to note. You play the note where Pip should land.',
-  frogTeach: (teach: string) => teach,
-  /** The hop to play, called out as the frog lands: "Skip up!" */
-  frogCue: (words: string) => `${words}!`,
-  frogRule: (rule: string) => rule,
-  get frogRun() {
-    return fun ? oneOf(FUN.frogRun) : 'Golden pads! Look ahead and keep hopping.';
-  },
-  frogSunk: 'Splash! That pad sank. Hop a little sooner.',
-  chefIntro: 'Welcome to your kitchen, chef! Customers order a chord, and you cook it by playing its notes together.',
+  chefIntro:
+    'Welcome to your kitchen, chef! Customers order a chord, and you cook it by playing its notes together.',
   /** What a customer says at the counter. */
   chefOrder: (o: Order) => {
     if (o.kind === 'mood') return `Something ${moodOf(o.chord)}, please!`;
@@ -426,7 +415,6 @@ export function allPhrases(): string[] {
     add(say.trainIntro);
     Object.values(say.trainTips).forEach(add);
     all(() => say.trainOut);
-    all(() => say.frogRun);
     Object.values(say.done).forEach((d) => add(say.doneLine(d)));
   }
   fun = wasFun;
@@ -439,15 +427,6 @@ export function allPhrases(): string[] {
   Object.values(say.setup).forEach(add);
   add(say.voiceTest);
   add(say.jamIntro);
-  add(say.frogIntro);
-  add(say.frogSunk);
-  for (const level of FROG_LEVELS) {
-    add(say.frogTeach(level.teach));
-    for (const size of level.sizes) {
-      add(say.frogRule(hopRule(size, level.unit)));
-      for (const up of [true, false]) add(say.frogCue(hopWords({ size, up }, level.unit)));
-    }
-  }
   add(say.chefIntro);
   add(say.chefCritic);
   add(say.chefClosed);

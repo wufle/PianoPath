@@ -249,7 +249,7 @@ export function Home({
             <FrogArt />
             <span className="title">Frog Leap</span>
             <span className="meta">
-              <span className="tag">Hop by steps and skips</span>
+              <span className="tag">Outrun the gator</span>
             </span>
           </button>
           <button

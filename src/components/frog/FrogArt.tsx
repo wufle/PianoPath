@@ -1,13 +1,19 @@
 import { useEffect, useRef } from 'react';
-import type { FrogLevel } from '../../music/frog';
-import { SITTING, drawFrog } from './frogDraw';
-import { PONDS, drawFly, drawGlow, drawLily, drawPad, fitCanvas } from './pondArt';
+import type { FrogLevel, FrogSkinId } from '../../music/frog';
+import { LOOKS, SITTING, drawFrog } from './frogDraw';
+import { PONDS, drawFly, drawGator, drawGlow, drawPad, fitCanvas } from './pondArt';
 
 /**
- * A little pond picture: Pip on a pad, and a dotted hop to the pad this level
+ * A little swamp picture: the frog on a pad, the gator behind, and a dotted hop to the pad this level
  * is about. Without a level it's the picture for the Home tile.
  */
-export function FrogArt({ level }: { level?: Pick<FrogLevel, 'sizes' | 'unit' | 'sky' | 'cues'> }) {
+export function FrogArt({
+  level,
+  skin = 'volt',
+}: {
+  level?: Pick<FrogLevel, 'sizes' | 'unit' | 'sky' | 'cues'>;
+  skin?: FrogSkinId;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -17,12 +23,12 @@ export function FrogArt({ level }: { level?: Pick<FrogLevel, 'sizes' | 'unit' | 
       if (!fit) return;
       const { ctx, w, h } = fit;
       const k = w / 120;
-      const c = PONDS[level?.sky ?? 'morning'];
+      const c = PONDS[level?.sky ?? 'night'];
       const g = ctx.createLinearGradient(0, 0, 0, h);
       c.water.forEach((col, i) => g.addColorStop(i / 2, col));
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
-      drawGlow(ctx, w * 0.82, 0, w * 0.5, '255, 250, 220', 0.55);
+      drawGlow(ctx, w * 0.82, 0, w * 0.5, '255, 255, 255', 0.22);
       ctx.strokeStyle = c.glint;
       ctx.lineCap = 'round';
       ctx.globalAlpha = 0.35;
@@ -76,20 +82,27 @@ export function FrogArt({ level }: { level?: Pick<FrogLevel, 'sizes' | 'unit' | 
           ctx.fill();
         }
       }
-      drawFrog(ctx, from[0] * k, (from[1] + 1) * k, 11 * k, { ...SITTING, lookX: 0.9, lookY: -0.7 });
+      drawGator(ctx, Math.max(24, from[0] + 30) * k, 45 * k, 8.5 * k, 1, level ? 0.4 : 0.9);
+      drawFrog(
+        ctx,
+        from[0] * k,
+        (from[1] + 1) * k,
+        11 * k,
+        { ...SITTING, lookX: 0.9, alarm: level ? 0 : 0.6 },
+        LOOKS[skin],
+      );
       drawFly(ctx, to[0] * k, (to[1] - 9) * k, 2.2 * k, 0, true);
       if (level) {
         if (level.cues.includes('staff')) drawStaffCard(ctx, 97 * k, 53 * k, k, hops[0]!);
         if (level.cues.includes('ear')) drawSinging(ctx, from[0] * k, (from[1] - 12) * k, k);
         return;
       }
-      drawLily(ctx, 104 * k, 55 * k, 7 * k, c.petal);
     };
     draw();
     const ro = new ResizeObserver(draw);
     ro.observe(canvas);
     return () => ro.disconnect();
-  }, [level]);
+  }, [level, skin]);
   return <canvas ref={ref} className="art frog-art" aria-hidden />;
 }
 
@@ -98,14 +111,14 @@ function drawStaffCard(ctx: CanvasRenderingContext2D, x: number, y: number, k: n
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(k, k);
-  ctx.fillStyle = '#FFF9EA';
-  ctx.strokeStyle = '#B9834A';
+  ctx.fillStyle = '#0B0E22';
+  ctx.strokeStyle = '#5CE6FF';
   ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.roundRect(-19, -10, 38, 18, 3.5);
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = '#8F8A86';
+  ctx.strokeStyle = '#8A93C8';
   ctx.lineWidth = 0.45;
   for (let l = -2; l <= 2; l++) {
     ctx.beginPath();
@@ -116,7 +129,7 @@ function drawStaffCard(ctx: CanvasRenderingContext2D, x: number, y: number, k: n
   [0, size - 1].forEach((step, i) => {
     const nx = i ? 7 : -7;
     const ny = 4.6 - step * 1.4;
-    ctx.fillStyle = i ? '#1B1F3B' : '#3F9A34';
+    ctx.fillStyle = i ? '#FFFFFF' : '#5DFF9B';
     ctx.beginPath();
     ctx.ellipse(nx, ny, 2.1, 1.5, -0.35, 0, 7);
     ctx.fill();
@@ -125,7 +138,7 @@ function drawStaffCard(ctx: CanvasRenderingContext2D, x: number, y: number, k: n
   ctx.restore();
 }
 
-/** Sound rings either side of Pip's head: this pond is about listening. */
+/** Sound rings beside the frog's head: this pond is about listening. */
 function drawSinging(ctx: CanvasRenderingContext2D, x: number, y: number, k: number) {
   ctx.save();
   ctx.strokeStyle = '#FFE58A';
@@ -138,4 +151,26 @@ function drawSinging(ctx: CanvasRenderingContext2D, x: number, y: number, k: num
     ctx.stroke();
   }
   ctx.restore();
+}
+
+/** One frog on its own, for picking who to play as. Locked ones are just a shape. */
+export function FrogPortrait({ skin, locked = false }: { skin: FrogSkinId; locked?: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    const fit = canvas && fitCanvas(canvas);
+    if (!fit) return;
+    const { ctx, w, h } = fit;
+    ctx.clearRect(0, 0, w, h);
+    const look = LOOKS[skin];
+    if (!locked) drawGlow(ctx, w / 2, h * 0.55, w * 0.55, look.glow, 0.5);
+    drawFrog(ctx, w / 2, h * 0.9, w * 0.33, SITTING, look);
+    if (locked) {
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = '#3A3F5E';
+      ctx.fillRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }, [skin, locked]);
+  return <canvas ref={ref} className="frog-portrait" aria-hidden />;
 }
