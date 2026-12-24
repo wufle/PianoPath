@@ -6,15 +6,17 @@ interface Props {
   mood?: GhostMood;
   hat?: GhostPose['hat'];
   tint?: string;
-  /** A dark shape, for a friend you haven't met yet. */
+  /** Only a shape, for one you haven't got the file on yet. */
   hidden?: boolean;
   /** Bob about. */
   alive?: boolean;
   look?: number;
+  eyes?: GhostPose['eyes'];
+  horns?: boolean;
 }
 
 /** One of the game's ghosts as a picture, for menus and messages. */
-export function GhostPic({ size, mood = 'happy', hat, tint = '#A8F0D0', hidden, alive, look }: Props) {
+export function GhostPic({ size, mood = 'happy', hat, tint = '#8FE3C8', hidden, alive, look, eyes, horns }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -31,22 +33,24 @@ export function GhostPic({ size, mood = 'happy', hat, tint = '#A8F0D0', hidden, 
       drawGhost(ctx, {
         x: size * 0.5,
         y: size * 0.58 + (still ? 0 : Math.sin(t * 2) * size * 0.025),
-        r: size * 0.27,
+        r: size * 0.25,
         t,
         mood,
         hat,
         tint,
         look,
+        eyes,
+        horns,
       });
       if (!still) raf = requestAnimationFrame(draw);
     };
     draw(performance.now());
     return () => cancelAnimationFrame(raf);
-  }, [size, mood, hat, tint, alive, look]);
+  }, [size, mood, hat, tint, alive, look, eyes, horns]);
   return (
     <canvas
       ref={ref}
-      className={`ghost-pic${hidden ? ' hidden-friend' : ''}`}
+      className={`ghost-pic${hidden ? ' unknown' : ''}`}
       style={{ width: size, height: size }}
       aria-hidden
     />

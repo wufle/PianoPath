@@ -89,15 +89,15 @@ export function TouchCheck({ kind, onDone, onBack }: Props) {
 
   const text = {
     soft: {
-      h: 'Play 4 notes, as softly as you can',
-      p: 'Press slowly, as if the key were a sleeping kitten. Any keys.',
+      h: 'Show me quiet. 4 notes, as soft as you can',
+      p: 'Push the key down slowly. If it wakes up, you were too loud. Any keys.',
     },
-    loud: { h: 'Now 4 notes, nice and loud!', p: 'Let your arm feel heavy and drop into the keys. Any keys.' },
-    ok: { h: 'Perfect!', p: 'Now I know your soft and your loud.' },
-    close: { h: 'Those sounded almost the same', p: 'Make your soft notes softer, and your loud notes louder.' },
+    loud: { h: 'Now 4 LOUD ones', p: 'Drop the weight of your whole arm into it. Any keys.' },
+    ok: { h: 'Got it.', p: 'I know what quiet and loud mean for you now. So does the house.' },
+    close: { h: 'Those were basically the same', p: 'Softer on the soft ones. Much bigger on the loud ones.' },
     flat: {
-      h: 'This keyboard plays every note equally loud',
-      p: 'Some keyboards have a setting called “touch” that turns this on. Until then, you can pick soft or loud with a slider.',
+      h: 'This keyboard plays every note at the same volume',
+      p: 'Some keyboards have a setting called “touch” that turns this on. Until then, there’s a slider.',
     },
   }[step];
 
@@ -114,8 +114,7 @@ export function TouchCheck({ kind, onDone, onBack }: Props) {
         <GhostPic
           size={170}
           alive
-          tint={step === 'loud' ? '#FFB3D1' : '#B9A8FF'}
-          hat={step === 'soft' ? 'nightcap' : 'none'}
+          tint={step === 'loud' ? '#D9566B' : '#6FD6B8'}
           mood={
             step === 'soft'
               ? 'sleep'
@@ -124,7 +123,7 @@ export function TouchCheck({ kind, onDone, onBack }: Props) {
                   ? 'shock'
                   : 'awake'
                 : step === 'ok'
-                  ? 'giggle'
+                  ? 'happy'
                   : 'peek'
           }
         />

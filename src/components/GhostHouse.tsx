@@ -1,7 +1,7 @@
-/** Ghost House: creep past sleeping ghosts with soft notes and boo the grumpy ones away with loud ones. */
+/** Ghost House: sneak past what's asleep with soft notes, and blow away what isn't with loud ones. */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../AppContext';
-import { praiseFor, say } from '../audio/phrases';
+import { say } from '../audio/phrases';
 import { speak, stopSpeaking } from '../audio/speech';
 import { Spooky, type SpookyMood } from '../audio/spooky';
 import { synth } from '../audio/synth';
@@ -10,7 +10,7 @@ import { bus, markAppSounding, micGate } from '../input/bus';
 import { computerKeyLabels } from '../input/useComputerKeys';
 import { useMidiPress } from '../input/useMidiPress';
 import {
-  CANDLES,
+  BATTERIES,
   GHOST_LEVELS,
   GhostGame,
   SIGNS,
@@ -27,7 +27,7 @@ import { dialStrength, type TouchSource } from '../music/touch';
 import { usePlayerState } from '../usePlayerState';
 import { avatarLook } from './Avatar';
 import { GhostPic } from './ghosthouse/GhostPic';
-import { Candle, TouchGraph, TouchMeter, TouchSign, TuneStrip } from './ghosthouse/Sign';
+import { Battery, TouchGraph, TouchMeter, TouchSign, TuneStrip } from './ghosthouse/Sign';
 import { Stage, touchColour } from './ghosthouse/stage';
 import { TouchCheck } from './ghosthouse/TouchCheck';
 import { useTouch, type Touch } from './ghosthouse/useTouch';
@@ -55,6 +55,7 @@ export default function GhostHouse({ avatar, onBack }: Props) {
   const [levelIndex, setLevelIndex] = useState<number | null>(null);
   const [round, setRound] = useState(0);
   const [checking, setChecking] = useState(false);
+  const [scares, setScares] = usePlayerState('ghostScares', true, isBool);
 
   useEffect(() => {
     synth.setRoom(HOUSE_ECHO);
@@ -94,8 +95,10 @@ export default function GhostHouse({ avatar, onBack }: Props) {
         level={level}
         avatar={avatar}
         touch={touch}
-        friendIsNew={!records[level.id]?.stars}
-        onFinish={(stars, percent) => setRecords((r) => withGhostBest(r, level.id, stars, percent))}
+        firstTime={!records[level.id]?.stars}
+        scares={scares}
+        best={records[level.id]?.score ?? 0}
+        onFinish={(stars, percent, score) => setRecords((r) => withGhostBest(r, level.id, stars, percent, score))}
         onAgain={() => setRound((r) => r + 1)}
         onNext={GHOST_LEVELS[levelIndex + 1] ? () => open(levelIndex + 1) : undefined}
         onLevels={() => setLevelIndex(null)}
@@ -103,14 +106,14 @@ export default function GhostHouse({ avatar, onBack }: Props) {
     );
   }
 
-  const friends = GHOST_LEVELS.filter((l) => records[l.id]?.stars).length;
+  const files = GHOST_LEVELS.filter((l) => records[l.id]?.stars).length;
   const howto: Record<TouchSource, string> = {
     midi: touch.flat
-      ? 'Your keyboard plays every note equally loud, so pick soft or loud with the slider.'
-      : 'Your keyboard feels how hard you press. The harder, the louder.',
-    mic: 'The microphone listens for how loudly you play. A quiet room helps.',
-    screen: 'Tap near the top of a key for soft, and near the bottom for loud. A real piano keyboard is even better!',
-    keys: 'Press the up and down arrows to pick soft or loud, then play. A real piano keyboard is even better!',
+      ? 'Your keyboard plays every note at the same volume, so set soft or loud with the slider.'
+      : 'Your keyboard feels how hard you hit it. So do they.',
+    mic: 'The microphone is listening to how loud you play. Kick everyone else out of the room.',
+    screen: 'Tap high on a key for soft, low for loud. A real keyboard is scarier.',
+    keys: 'Up and down arrows set how loud, then play. A real keyboard is scarier.',
   };
 
   return (
@@ -125,9 +128,16 @@ export default function GhostHouse({ avatar, onBack }: Props) {
       <main className="ghost-menu">
         <section className="ghost-hero">
           <div className="ghost-hero-words">
-            <p>
-              Play <b className="soft">softly</b> to tiptoe past sleeping ghosts. Play <b className="loud">loudly</b> to
-              scare off the grumpy ones. A little friend waits at the end of every room.
+            <p className="ghost-rules">
+              <span>
+                <b className="soft">Soft</b> gets you past the ones asleep.
+              </span>
+              <span>
+                <b className="loud">LOUD</b> gets rid of the ones that aren’t.
+              </span>
+              <span>
+                <b>Nothing at all</b> when the eye is open.
+              </span>
             </p>
             <p className="ghost-input">
               <Icon name={touch.source === 'mic' ? 'mic' : 'keyboard'} size={18} />
@@ -138,22 +148,27 @@ export default function GhostHouse({ avatar, onBack }: Props) {
                     {touch.flat ? 'Check my keyboard again' : 'Check my touch again'}
                   </button>
                 )}
-                {!feels && midi.devices.length === 0 && mic.status !== 'on' && ' Plug one in any time.'}
+                {!feels && midi.devices.length === 0 && mic.status !== 'on' && ' Plug one in whenever.'}
               </span>
             </p>
           </div>
           <div className="ghost-hero-pics">
-            <GhostPic size={112} mood="sleep" hat="nightcap" tint="#8FD3FF" alive />
-            <GhostPic size={132} mood="grump" tint="#C9A7FF" alive />
+            <GhostPic size={112} mood="sleep" tint="#6FD6B8" alive />
+            <GhostPic size={150} mood="grump" tint="#D9566B" eyes={3} horns alive />
           </div>
         </section>
-        <h2 className="ghost-friends">
-          {friends === 0
-            ? 'Pick a room'
-            : friends === GHOST_LEVELS.length
-              ? 'You’ve met every friend!'
-              : `Friends found: ${friends} of ${GHOST_LEVELS.length}`}
-        </h2>
+        <div className="ghost-files">
+          <h2>
+            {files === 0
+              ? 'Pick a room. No refunds.'
+              : files === GHOST_LEVELS.length
+                ? 'Every file closed. They’re scared of you now.'
+                : `Case files: ${files} of ${GHOST_LEVELS.length}`}
+          </h2>
+          <button className="btn small ghost" onClick={() => setScares(!scares)} aria-pressed={scares}>
+            Jump scares: {scares ? 'on' : 'off'}
+          </button>
+        </div>
         <div className="tiles">
           {GHOST_LEVELS.map((level, i) => {
             const best = records[level.id];
@@ -166,14 +181,26 @@ export default function GhostHouse({ avatar, onBack }: Props) {
               >
                 <span className={`art ghost-art room-${level.room}`}>
                   <span className="level-num">{i + 1}</span>
-                  <GhostPic size={92} hat={level.friend.hat} hidden={!best?.stars} mood="happy" />
+                  <GhostPic
+                    size={92}
+                    hat={level.resident.hat}
+                    tint={level.resident.tint}
+                    hidden={!best?.stars}
+                    mood="happy"
+                  />
                   <TouchSign ask={level.teach} size={26} />
                 </span>
                 <span className="title">{level.title}</span>
-                <span className="blurb">{level.blurb}</span>
+                {best?.stars ? (
+                  <span className="blurb file">
+                    <b>{level.resident.name}</b> ({level.resident.died}). {level.resident.file}
+                  </span>
+                ) : (
+                  <span className="blurb">{level.blurb}</span>
+                )}
                 <span className="meta">
                   <Stars n={best?.stars ?? 0} size={14} />
-                  {best?.stars ? <span className="tag">{level.friend.name}</span> : null}
+                  {best?.score ? <span className="tag">{best.score.toLocaleString('en')}</span> : null}
                 </span>
               </button>
             );
@@ -193,18 +220,24 @@ interface Message {
 }
 
 const DO: Record<Ask, string> = {
-  soft: 'Tiptoe! Play softly',
-  medium: 'Knock! Not soft, not loud',
-  loud: 'Boo! Play loudly',
-  grow: 'Louder and louder',
-  fade: 'Softer and softer',
+  soft: 'Shh. Play softly',
+  medium: 'Knock. Medium. Don’t overdo it',
+  loud: 'IN YOUR WAY. Play LOUD',
+  grow: 'Each note louder',
+  fade: 'Each note softer',
+  still: 'Don’t. Play. Anything.',
 };
 const PASSED: Record<Ask, string[]> = {
-  soft: ['Past them! Not a peep.', 'Quiet as a mouse.', 'Nobody heard a thing.'],
-  medium: ['The door creaks open.', 'A perfect knock.'],
-  loud: ['Whoosh! Gone.', 'That showed them!', 'Off it goes!'],
-  grow: ['Look at it shine!', 'What a glow!'],
-  fade: ['Fast asleep. Shhh.', 'Sweet dreams, little ghost.'],
+  soft: ['Never even knew you were there.', 'Like a ninja. A nervous one.', 'Still snoring. Keep moving.'],
+  medium: ['The door hates you, but it’s open.', 'Fine. Come in.'],
+  loud: ['Splat. That’s going to stain.', 'And don’t come back.', 'It’s on the ceiling now.'],
+  grow: ['Lights on. It left. Rude.', 'Too bright for it. Good.'],
+  fade: ['Finally. Some peace.', 'Out cold. Back away slowly.'],
+  still: ['It looked right at you. Nice nerve.', 'Eye closed. You can breathe.'],
+};
+const CAUGHT = {
+  front: 'You just stood there! Hit it LOUD next time.',
+  behind: 'Something got you from behind. Don’t hang about.',
 };
 
 /** How to do it differently, for the way they're playing. */
@@ -213,26 +246,28 @@ function tip(fix: 'softer' | 'louder', touch: Touch): string {
   if (touch.source === 'screen')
     return fix === 'softer' ? 'Tap nearer the top of the key.' : 'Tap nearer the bottom of the key.';
   return fix === 'softer'
-    ? 'Press the key slowly, like sinking into a pillow.'
-    : 'Let your whole arm feel heavy, and drop.';
+    ? 'Press the key down slowly instead of hitting it.'
+    : 'Use the weight of your whole arm, and drop it in.';
 }
 
 function problem(r: Extract<GhostResult, { type: 'played' }>): string {
   switch (r.ask) {
     case 'soft':
-      return r.candleLost ? 'Uh-oh, you woke one up!' : 'Careful, that was a bit loud.';
+      return r.batteryLost ? 'Well, everyone’s awake now.' : 'Too loud. One of them moved.';
     case 'medium':
-      return r.fix === 'louder' ? 'Nobody heard that. A bit louder.' : 'Ouch! A gentler knock, please.';
+      return r.fix === 'louder' ? 'The door didn’t hear that. Bit louder.' : 'Whoa. Knock, don’t demolish.';
     case 'loud':
-      return r.verdict === 'miss' ? 'Hee hee, that tickles! Much louder.' : 'Nearly! A bit louder.';
+      return r.verdict === 'miss' ? 'It’s laughing at you. MUCH louder.' : 'It flinched. Louder!';
     case 'grow':
-      if (r.index === 0) return 'Too bright to start! Begin very softly.';
-      return r.restarted
-        ? 'Softer than the last, so the lamps went out. Start softly again.'
-        : 'A bit louder than the last one.';
+      if (r.index === 0) return 'Start quieter, or there’s nowhere left to go.';
+      return r.restarted ? 'That was quieter. Lights out. Start again, soft.' : 'Needs to be louder than the last one.';
     case 'fade':
-      if (r.index === 0) return 'They can’t hear you yet. Begin loudly.';
-      return r.restarted ? 'That was louder, and woke them up. Start loudly again.' : 'A bit softer than the last one.';
+      if (r.index === 0) return 'It can’t hear you over the screaming. Start loud.';
+      return r.restarted
+        ? 'That was louder. It’s furious. Start again, loud.'
+        : 'Needs to be softer than the last one.';
+    case 'still':
+      return 'It HEARD that. Hands off the keys until the eye shuts.';
   }
 }
 
@@ -240,19 +275,33 @@ interface RoundProps {
   level: GhostLevel;
   avatar: string;
   touch: Touch;
-  friendIsNew: boolean;
-  onFinish: (stars: number, percent: number) => void;
+  firstTime: boolean;
+  /** The score to beat. */
+  best: number;
+  scares: boolean;
+  onFinish: (stars: number, percent: number, score: number) => void;
   onAgain: () => void;
   onNext?: () => void;
   onLevels: () => void;
 }
 
-function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNext, onLevels }: RoundProps) {
+function GhostRound({
+  level,
+  avatar,
+  touch,
+  firstTime,
+  best,
+  scares,
+  onFinish,
+  onAgain,
+  onNext,
+  onLevels,
+}: RoundProps) {
   const { held, setKeysBase, touch: touchScreen, settings, mic } = useApp();
   const [music, setMusic] = usePlayerState('ghostMusic', true, isBool);
   const game = useMemo(() => new GhostGame(level), [level]);
   const calm = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
-  const stage = useMemo(() => new Stage(level, avatarLook(avatar), calm), [level, avatar, calm]);
+  const stage = useMemo(() => new Stage(level, avatarLook(avatar), calm, scares), [level, avatar, calm, scares]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [phase, setPhase] = useState<Phase>('ready');
   const phaseRef = useRef<Phase>('ready');
@@ -263,7 +312,8 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
   const [flash, setFlash] = useState<{ midi: number; colour: string } | null>(null);
   const spooky = useRef<Spooky | null>(null);
   const finished = useRef(false);
-  const newFriend = useRef(friendIsNew);
+  const wasNew = useRef(firstTime);
+  const toBeat = useRef(best);
   const [demo, setDemo] = useState<{ midi: number; level: number } | null>(null);
   const timers = useRef<number[]>([]);
   const sounding = useRef<((at: number) => void)[]>([]);
@@ -310,9 +360,11 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
       medium: 'knock',
       loud: 'danger',
       grow: 'lamps',
-      fade: 'lullaby',
+      fade: 'scream',
+      still: 'still',
     };
-    s.setMood(moods[e.ask], e.ask === 'loud' ? game.near : game.done / e.count);
+    const tension = { loud: game.near, still: game.held, soft: game.behind, medium: game.behind }[e.ask as string];
+    s.setMood(moods[e.ask], tension ?? game.done / e.count);
   }, [sound, game, level]);
 
   const stopDemo = useCallback(() => {
@@ -357,14 +409,13 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
       if (won) s?.win();
       else s?.lose();
       micGate.until = performance.now() + 2500;
-      if (won) finishRef.current(game.stars, Math.round(game.touch * 100));
+      if (won) finishRef.current(game.stars, Math.round(game.touch * 100), game.score);
       // Let the ending play out before the score covers it.
       timers.current.push(
         window.setTimeout(
           () => {
             setPhase('done');
-            const praise = praiseFor(game.stars);
-            speak(won ? praise[Math.floor(Math.random() * praise.length)]! : say.ghost.lost);
+            speak(won ? say.ghost.won[game.stars]! : say.ghost.lost);
           },
           won ? 3000 : 2200,
         ),
@@ -386,9 +437,14 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
         for (const e of game.update(dt)) {
           if (e.type === 'caught') {
             micGate.until = performance.now() + 700;
-            stage.caught();
+            stage.caught(e.from, game.at);
             sound()?.wake();
-            setMessage({ text: 'Too slow, it got you! Boo it away with a loud note.', good: false });
+            setMessage({ text: CAUGHT[e.from], good: false });
+            redraw();
+          } else if (e.type === 'survived') {
+            stage.survived(e.at);
+            sound()?.eyeShuts();
+            setMessage({ text: PASSED.still[e.at % 2]!, good: true });
             redraw();
           } else end(e.won);
         }
@@ -432,7 +488,7 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
         }
         return;
       }
-      if (r.candleLost) {
+      if (r.batteryLost) {
         micGate.until = performance.now() + 800;
         return s.wake();
       }
@@ -463,7 +519,7 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
           sound()?.creak(0.03);
           setFlash({ midi: ev.midi, colour: WRONG_KEY });
           setMessage({
-            text: `A creaky floorboard! Look for ${encounter.names?.[game.done] ?? 'the lit key'}.`
+            text: `Creak. Wrong key. Look for ${encounter.names?.[game.done] ?? 'the lit key'}.`
               .replace('#', '♯')
               .replace(/([A-G])b\b/, '$1♭'),
             good: false,
@@ -502,20 +558,29 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
     setPhase((p) => (p === 'play' ? 'paused' : p === 'paused' ? 'play' : p));
     spooky.current?.setMood('silent');
   };
+  const record = game.won && game.score > toBeat.current && toBeat.current > 0;
   const percent = Math.round(game.touch * 100);
 
   return (
     <div className="ghosthouse">
       <header className="lesson-head">
-        <button className="icon-btn" onClick={onLevels}>
+        <button className="icon-btn" onClick={onLevels} aria-label="Rooms">
           <Icon name="back" size={20} />
           <span>Rooms</span>
         </button>
         <h1>{level.title}</h1>
         <span className="spacer" />
-        <span className="candles" role="img" aria-label={`${game.candles} of ${CANDLES} candles left`}>
-          {Array.from({ length: CANDLES }, (_, i) => (
-            <Candle key={i} lit={i < game.candles} />
+        <span className="ghost-score" aria-label={`Score ${game.score}, times ${game.multiplier}`}>
+          <b>{game.score.toLocaleString('en')}</b>
+          {game.multiplier > 1 && (
+            <i key={game.multiplier} className={`x${game.multiplier}`}>
+              ×{game.multiplier}
+            </i>
+          )}
+        </span>
+        <span className="batteries" role="img" aria-label={`${game.batteries} of ${BATTERIES} batteries left`}>
+          {Array.from({ length: BATTERIES }, (_, i) => (
+            <Battery key={i} lit={i < game.batteries} />
           ))}
         </span>
         <span className="house-progress" role="img" aria-label={`${game.progress} of ${game.total} notes`}>
@@ -527,10 +592,10 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
           disabled={listening}
           title={
             listening
-              ? 'The house is quiet so the microphone hears only you'
+              ? 'No music, so the microphone only hears you'
               : music
-                ? 'Spooky music is on (tap to turn it off)'
-                : 'Spooky music is off (tap to turn it on)'
+                ? 'Music is on (tap to turn it off)'
+                : 'Music is off (tap to turn it on)'
           }
           aria-pressed={musicOn}
         >
@@ -560,7 +625,7 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
         ) : (
           <div className="ghost-ask">
             <span>
-              <strong>{game.won ? 'You made it!' : ' '}</strong>
+              <strong>{game.won ? 'You’re out.' : ' '}</strong>
             </span>
           </div>
         )}
@@ -599,7 +664,7 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
                   <Icon name="ear" size={18} /> Listen
                 </button>
                 <button className="btn primary big" onClick={start} autoFocus>
-                  Creep in <Icon name="play" size={18} />
+                  Go in <Icon name="play" size={18} />
                 </button>
               </div>
               <MidiHint />
@@ -609,9 +674,9 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
         {phase === 'paused' && (
           <div className="ghost-overlay">
             <div className="ghost-card">
-              <h2>Shhh… paused</h2>
+              <h2>Paused. They’ll wait.</h2>
               <button className="btn primary big" onClick={togglePause} autoFocus>
-                Go on <Icon name="play" size={18} />
+                Keep going <Icon name="play" size={18} />
               </button>
             </div>
           </div>
@@ -622,34 +687,47 @@ function GhostRound({ level, avatar, touch, friendIsNew, onFinish, onAgain, onNe
               <div className="result-who">
                 {game.won ? (
                   <>
-                    <GhostPic size={96} hat={level.friend.hat} mood="giggle" alive />
-                    <h2>
-                      {newFriend.current
-                        ? `${level.friend.name} is your new friend!`
-                        : `${level.friend.name} says hello again!`}
-                    </h2>
+                    <GhostPic size={96} hat={level.resident.hat} tint={level.resident.tint} mood="happy" alive />
+                    <h2>{wasNew.current ? 'Case file unlocked' : 'You got out. Again.'}</h2>
+                    <p className="case-file">
+                      <b>{level.resident.name}</b> ({level.resident.died}). {level.resident.file}
+                    </p>
                     <Stars n={game.stars} size={34} />
                   </>
                 ) : (
                   <>
-                    <GhostPic size={96} mood="giggle" tint="#C9A7FF" alive />
-                    <h2>The lights went out!</h2>
+                    <GhostPic size={96} mood="happy" hat="beanie" tint={avatarLook(avatar).colour} alive />
+                    <h2>You live here now.</h2>
+                    <p className="case-file">Your torch died. The house kept you.</p>
                   </>
                 )}
               </div>
               {game.notes.length > 1 && (
                 <div className="result-touch">
+                  {game.won && (
+                    <p className="final-score">
+                      <b>{game.score.toLocaleString('en')}</b>
+                      <span>
+                        {record
+                          ? 'New high score!'
+                          : toBeat.current
+                            ? `Best: ${Math.max(toBeat.current, game.score).toLocaleString('en')}`
+                            : 'points'}
+                        {' · '}best streak {game.bestStreak}
+                      </span>
+                    </p>
+                  )}
                   <TouchGraph notes={game.notes} />
                   <p>
                     {game.won
-                      ? `${percent}% of your notes had just the right touch.`
-                      : 'This is how loud each note was. Look at the sign, then get your hand ready.'}
+                      ? `${percent}% of your notes were on target.`
+                      : 'This is how loud each note was. Read the sign first, then play.'}
                   </p>
                 </div>
               )}
               <div className="row center">
                 <button className={`btn big ${game.won && onNext ? 'ghost' : 'primary'}`} onClick={onAgain}>
-                  <Icon name="restart" size={18} /> Play again
+                  <Icon name="restart" size={18} /> {game.won ? 'Go again' : 'Crawl back out'}
                 </button>
                 {game.won && onNext && (
                   <button className="btn primary big" onClick={onNext} autoFocus>

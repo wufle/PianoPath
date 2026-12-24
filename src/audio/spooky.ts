@@ -1,41 +1,39 @@
 /**
- * Everything Ghost House sounds like apart from the piano: wind, sneaky music
- * that changes with the room, and the ghosts. All made with Web Audio, no
+ * Everything Ghost House sounds like apart from the piano: wind, a slow dark
+ * beat that changes with the room, and the ghosts. All made with Web Audio, no
  * recordings. It stays well under the piano, because hearing your own soft
  * notes is the point of the game.
  */
 import { midiToFreq } from '../music/notes';
 
 /** What the music is doing. */
-export type SpookyMood = 'sneak' | 'danger' | 'knock' | 'lamps' | 'lullaby' | 'silent';
+export type SpookyMood = 'sneak' | 'danger' | 'knock' | 'lamps' | 'scream' | 'still' | 'silent';
 
-const BPM = 100;
-/** One eighth note. */
-const STEP = 60 / BPM / 2;
+const BPM = 74;
+/** One sixteenth: four to a beat, sixteen to a bar. */
+const STEP = 60 / BPM / 4;
+const LOOP = 64;
 /** The music sits below even a soft piano note (measured in the browser). */
 const MUSIC = 0.27;
 const WIND = 0.09;
 /** Schedule this far ahead. */
 const AHEAD = 0.25;
 
-/** Four bars, one chord each: root, third, fifth. */
-const MINOR = [
-  [45, 48, 52],
-  [45, 48, 52],
-  [50, 53, 57],
-  [40, 44, 47],
+/** Four bars, one low note each: A, A, B flat (the nasty one), E. */
+const BASS = [33, 33, 34, 28] as const;
+const CHORDS = [
+  [57, 60, 64],
+  [57, 60, 65],
+  [58, 62, 65],
+  [56, 59, 64],
 ] as const;
-const SLEEPY = [
-  [48, 52, 55],
-  [53, 57, 60],
-  [55, 59, 62],
-  [48, 52, 55],
-] as const;
-/** The tiptoe tune: one note per eighth over four bars (0 = rest). */
+/** A music box somebody should have thrown out: one note per sixteenth (0 = rest). */
 // prettier-ignore
-const TIPTOE = [
-  0, 0, 76, 0, 0, 77, 76, 0,  0, 0, 72, 0, 0, 0, 0, 0,
-  0, 0, 74, 0, 0, 77, 74, 0,  0, 71, 0, 68, 0, 0, 0, 0,
+const BOX = [
+  81, 0, 0, 0, 84, 0, 0, 0,  83, 0, 0, 0, 0, 0, 0, 0,
+  81, 0, 0, 0, 84, 0, 0, 0,  87, 0, 86, 0, 0, 0, 0, 0,
+  82, 0, 0, 0, 86, 0, 0, 0,  85, 0, 0, 0, 0, 0, 82, 0,
+  80, 0, 0, 0, 0, 0, 83, 0,  0, 0, 0, 0, 76, 0, 0, 0,
 ];
 
 export class Spooky {
@@ -101,7 +99,7 @@ export class Spooky {
     // A new mood starts on a new bar.
     if (this.mood === 'silent' || mood === 'silent') this.nextAt = Math.max(this.nextAt, this.ctx.currentTime + 0.05);
     this.mood = mood;
-    this.step = (Math.ceil(this.step / 8) * 8) % 32;
+    this.step = (Math.ceil(this.step / 16) * 16) % LOOP;
   }
 
   private startWind(): void {
@@ -137,49 +135,83 @@ export class Spooky {
     if (this.nextAt < this.ctx.currentTime - 0.5) this.nextAt = this.ctx.currentTime + 0.05;
     while (this.nextAt < until) {
       if (this.musicOn && this.mood !== 'silent') this.playStep(this.step, this.nextAt);
-      this.step = (this.step + 1) % 32;
+      this.step = (this.step + 1) % LOOP;
       this.nextAt += STEP;
     }
   }
 
   private playStep(step: number, t0: number): void {
-    const bar = Math.floor(step / 8);
-    const i = step % 8;
-    // Off-beats lean back a little, like creeping feet.
-    const t = t0 + (i % 2 ? STEP * 0.16 : 0);
+    const bar = Math.floor(step / 16);
+    const i = step % 16;
+    // Off-beats lean back a little.
+    const t = t0 + (i % 2 ? STEP * 0.14 : 0);
     const out = this.music;
-    const chord = (this.mood === 'lullaby' ? SLEEPY : MINOR)[bar]!;
-    const [root, third, fifth] = chord;
+    const root = BASS[bar]!;
+    const chord = CHORDS[bar]!;
+    const k = this.tension;
     switch (this.mood) {
       case 'sneak':
-        if (i === 0) this.pizz(root, t, 0.2, out);
-        if (i === 3) this.pizz(fifth, t, 0.11, out);
-        if (i === 4) this.pizz(root - (root > 45 ? 5 : -7), t, 0.16, out);
-        if (TIPTOE[step]) this.box(TIPTOE[step]!, t, 0.045, out);
+        if (i === 0) this.sub(root, t, 0.3, 0.9, out);
+        if (i === 10) this.sub(root + (bar === 2 ? 1 : 0), t, 0.2, 0.4, out);
+        if (i === 0 || i === 7) this.kick(t, 0.16, out);
+        if (i === 8) this.snap(t, 0.1, out);
+        if (i % 2 === 0) this.hat(t, i % 4 ? 0.014 : 0.024, out);
+        if (bar % 2 && i >= 13) this.hat(t, 0.016, out);
+        if (BOX[step]) this.box(BOX[step]!, t, 0.042, out, 14);
         break;
       case 'danger': {
-        // Low strings trot faster in the ear as the ghost floats closer.
-        const g = 0.1 + this.tension * 0.12;
-        this.pizz(root - 12, t, i % 2 ? g * 0.55 : g, out);
-        if (this.tension > 0.45 || i % 4 === 0) this.thump(t, 0.1 + this.tension * 0.16, out);
-        if (i === 6) this.pizz([third, root + 3, third, fifth][bar]! + 12, t, 0.09, out);
+        // The closer it gets, the busier it gets.
+        if ([0, 3, 6, 10].includes(i)) this.growl(i === 6 ? root + 1 : root, t, 0.1 + k * 0.08, STEP * 2.4, out);
+        if (i === 0 || i === 6 || i === 10) this.kick(t, 0.3, out);
+        if (i === 8) this.snap(t, 0.2, out);
+        if (i % 2 === 0 || k > 0.35) this.hat(t, 0.03 + (i % 4 ? 0 : 0.014), out);
+        if (k > 0.65) this.hat(t + STEP / 2, 0.03, out);
+        if (i === 14) this.stab(chord, t, 0.05 + k * 0.04, out);
         break;
       }
       case 'knock':
-        if (i === 0 || i === 4) this.pizz(i ? fifth - 12 : root, t, 0.15, out);
-        if (i % 2 === 0) this.wood(i % 4 ? 760 : 980, t, 0.05, out);
+        if (i === 0 || i === 6) this.sub(root, t, 0.26, 0.4, out);
+        if (i === 0 || i === 10) this.kick(t, 0.2, out);
+        if (i === 8) this.snap(t, 0.13, out);
+        if ([2, 5, 12, 14].includes(i)) this.wood(i % 3 ? 620 : 840, t, 0.06, out);
+        if (i % 2 === 0) this.hat(t, 0.018, out);
         break;
       case 'lamps': {
-        const up = [root, third, fifth, root + 12, third + 12, fifth + 12, root + 24, third + 24];
-        const lit = 3 + Math.round(this.tension * 5);
-        if (i < lit) this.pizz(up[i]!, t, 0.09 + this.tension * 0.06, out);
+        // Climbs as more lamps are lit.
+        const up = [0, 1, 2, 0, 1, 2, 0, 1].map((n, q) => chord[n]! + 12 * Math.floor(q / 3) - 12);
+        const lit = 3 + Math.round(k * 5);
+        if (i % 2 === 0 && i / 2 < lit) this.pizz(up[i / 2]!, t, 0.1 + k * 0.07, out);
+        if (i === 0) this.sub(root, t, 0.24, 0.8, out);
+        if (i % 4 === 0 && k > 0.2) this.kick(t, 0.1 + k * 0.14, out);
+        if (k > 0.5) this.hat(t, 0.022, out);
         break;
       }
-      case 'lullaby': {
-        const rock = [root + 12, 0, fifth + 12, 0, third + 24, 0, fifth + 12, 0][i]!;
-        if (rock) this.box(rock, t0, 0.17 * (1 - this.tension * 0.5), out);
+      case 'scream': {
+        // Wound up tight to begin with, and coming apart as she quietens.
+        const calm = 1 - k;
+        if (i % 4 === 0 && k < 0.7) this.kick(t, 0.2 * calm, out);
+        if (i % 8 === 0) this.stab(chord, t, 0.055 * calm + 0.01, out);
+        if (BOX[step]) this.box(BOX[step]! - 12, t, 0.07, out, 40 * calm);
+        if (i === 0) this.sub(root, t, 0.2, 1.2, out);
         break;
       }
+      case 'still':
+        // Only your own heart.
+        if (i === 0 || i === 8 || (k > 0.5 && i === 12)) {
+          this.thump(t, 0.42, out);
+          this.thump(t + 0.19, 0.28, out);
+        }
+        if (step === 0 || step === 32)
+          this.glide(
+            [
+              [0, 1390],
+              [6, 1480],
+            ],
+            t,
+            0.012,
+            { attack: 2, vibrato: 25, rate: 5, out },
+          );
+        break;
     }
   }
 
@@ -260,6 +292,72 @@ export class Spooky {
     src.stop(t + length + 0.05);
   }
 
+  /** A deep sine that bends up into its note. */
+  private sub(midi: number, t: number, peak: number, length: number, out: AudioNode): void {
+    const f = midiToFreq(midi + 12);
+    const path: [number, number][] = [
+      [0, f * 0.86],
+      [0.07, f],
+      [length, f],
+    ];
+    this.glide(path, t, peak, { attack: 0.01, out });
+    // A little edge, so small speakers can hear it too.
+    this.glide(path, t, peak * 0.16, { type: 'sawtooth', cutoff: 420, attack: 0.01, out });
+  }
+
+  /** A dirty bass note. */
+  private growl(midi: number, t: number, peak: number, length: number, out: AudioNode): void {
+    const f = midiToFreq(midi + 12);
+    for (const d of [0.994, 1.007])
+      this.glide(
+        [
+          [0, f * d],
+          [length, f * d],
+        ],
+        t,
+        peak,
+        { type: 'sawtooth', cutoff: 520 + this.tension * 900, attack: 0.008, out },
+      );
+  }
+
+  private stab(chord: readonly number[], t: number, peak: number, out: AudioNode): void {
+    // The extra note is a half step out, on purpose.
+    for (const m of [...chord, chord[0]! + 13]) {
+      const f = midiToFreq(m);
+      this.glide(
+        [
+          [0, f],
+          [0.3, f * 0.985],
+        ],
+        t,
+        peak,
+        { type: 'sawtooth', cutoff: 1500, attack: 0.006, hold: false, out },
+      );
+    }
+  }
+
+  private kick(t: number, peak: number, out: AudioNode): void {
+    this.glide(
+      [
+        [0, 150],
+        [0.05, 58],
+        [0.28, 44],
+      ],
+      t,
+      peak,
+      { attack: 0.003, hold: false, out },
+    );
+  }
+
+  private snap(t: number, peak: number, out: AudioNode): void {
+    this.hiss(t, 0.05, peak, 1900, 1700, 2.2, 0.002, out);
+    this.hiss(t + 0.012, 0.16, peak * 0.7, 2300, 1500, 1.1, 0.002, out);
+  }
+
+  private hat(t: number, peak: number, out: AudioNode): void {
+    this.hiss(t, 0.045, peak, 8500, 8000, 0.8, 0.001, out);
+  }
+
   /** A plucked double bass. */
   private pizz(midi: number, t: number, peak: number, out: AudioNode): void {
     const f = midiToFreq(midi);
@@ -284,9 +382,9 @@ export class Spooky {
     );
   }
 
-  /** A little music box. */
-  private box(midi: number, t: number, peak: number, out: AudioNode = this.bus): void {
-    const f = midiToFreq(midi);
+  /** A little music box, more or less in tune (`sour`, in hundredths of a half step). */
+  private box(midi: number, t: number, peak: number, out: AudioNode = this.bus, sour = 0): void {
+    const f = midiToFreq(midi + (Math.random() * 2 - 1) * (sour / 100));
     this.glide(
       [
         [0, f],
@@ -374,117 +472,142 @@ export class Spooky {
     );
   }
 
-  /** "Hm?" */
+  /** One of them turning over. */
   stir(): void {
     this.glide(
       [
-        [0, 290],
-        [0.12, 270],
-        [0.36, 400],
+        [0, 150],
+        [0.18, 128],
+        [0.6, 190],
       ],
       this.soon,
-      0.09,
-      { type: 'triangle', vibrato: 20, cutoff: 900 },
+      0.13,
+      { type: 'sawtooth', vibrato: 60, rate: 19, cutoff: 800, attack: 0.08 },
     );
+    this.hiss(this.soon, 0.6, 0.05, 500, 300, 1.5, 0.2);
   }
 
-  /** Somebody woke up. */
+  /** It's got you. Sudden rather than loud: about as loud as a strong piano note. */
   wake(): void {
     const t = this.soon;
+    for (const [m, d] of [
+      [69, 0],
+      [70, 0],
+      [75, 0.01],
+      [76, 0.01],
+      [82, 0.02],
+    ] as const) {
+      const f = midiToFreq(m);
+      this.glide(
+        [
+          [0, f * 0.7],
+          [0.05, f * 1.06],
+          [0.5, f],
+          [0.9, f * 0.8],
+        ],
+        t + d,
+        0.055,
+        { type: 'sawtooth', vibrato: 90, rate: 17, cutoff: 3200, attack: 0.008 },
+      );
+    }
     this.glide(
       [
-        [0, 330],
-        [0.16, 900],
-        [0.45, 820],
-        [0.85, 420],
+        [0, 500],
+        [0.07, 1500],
+        [0.4, 1300],
+        [0.75, 500],
       ],
       t,
-      0.11,
-      { vibrato: 55, rate: 7.5 },
+      0.12,
+      { vibrato: 140, rate: 23, attack: 0.01 },
     );
-    this.glide(
-      [
-        [0, 333],
-        [0.16, 912],
-        [0.45, 826],
-        [0.85, 418],
-      ],
-      t,
-      0.04,
-      { type: 'sawtooth', vibrato: 55, rate: 7.5, cutoff: 1500 },
-    );
-    for (const m of [57, 60, 63, 66]) this.pizz(m, t, 0.07, this.bus);
-    this.thump(t, 0.25);
-    this.blow(0.35);
+    this.hiss(t, 0.7, 0.2, 2600, 700, 0.6, 0.005);
+    this.thump(t, 0.4);
+    // The torch stutters.
+    for (const d of [0.95, 1.02, 1.12]) this.wood(2400, t + d, 0.04);
   }
 
-  /** A candle goes out. */
+  /** The eye closes. */
+  eyeShuts(): void {
+    const t = this.soon;
+    this.hiss(t, 0.14, 0.12, 900, 300, 2, 0.02);
+    this.wood(140, t + 0.12, 0.2);
+    this.hiss(t + 0.3, 1.1, 0.07, 420, 240, 1.2, 0.35);
+  }
+
+  /** A lamp goes out. */
   blow(delay = 0): void {
     this.hiss(this.soon + delay, 0.4, 0.13, 1800, 500, 0.8, 0.05);
   }
 
-  /** The ghost got such a fright that it whizzes off like a balloon. */
+  /** It bursts: a shriek cut short, then slime everywhere. */
   flee(big: boolean): void {
     const t = this.soon;
-    const k = big ? 0.62 : 1;
-    this.thump(t, 0.28);
-    this.hiss(t, 0.25, 0.16, 900, 2600, 0.7, 0.01);
+    const k = big ? 0.6 : 1;
     this.glide(
       [
-        [0, 520 * k],
-        [0.12, 1080 * k],
-        [0.3, 980 * k],
+        [0, 420 * k],
+        [0.12, 1250 * k],
+        [0.2, 1500 * k],
       ],
-      t + 0.02,
-      0.1,
-      { vibrato: 40, rate: 9 },
+      t,
+      0.13,
+      { type: 'sawtooth', vibrato: 120, rate: 28, cutoff: 2600, attack: 0.01 },
     );
-    this.glide(
-      [
-        [0, 980 * k],
-        [0.25, 620 * k],
-        [0.45, 1300 * k],
-        [0.65, 820 * k],
-        [0.85, 1650 * k],
-        [1.15, 2300 * k],
-      ],
-      t + 0.28,
-      0.075,
-      { vibrato: 70, rate: 11 },
-    );
-    this.hiss(t + 0.25, 0.9, 0.05, 1200, 5200, 1.2, 0.1);
-  }
-
-  /** A boo that lands, but the ghost isn't gone yet. */
-  hit(): void {
-    const t = this.soon;
-    this.thump(t, 0.28);
-    this.glide(
-      [
-        [0, 700],
-        [0.1, 430],
-        [0.34, 340],
-      ],
-      t + 0.02,
-      0.1,
-      { type: 'triangle', vibrato: 60, rate: 12, cutoff: 1600 },
-    );
-  }
-
-  giggle(): void {
-    const t = this.soon + 0.05;
-    [0, 1, 2, 3, 4].forEach((i) => {
-      const f = 640 + (i % 2) * 130 - i * 22;
+    this.thump(t + 0.18, big ? 0.55 : 0.4);
+    this.hiss(t + 0.18, big ? 0.5 : 0.3, 0.34, 1500, 220, 0.7, 0.004);
+    // Wet bits landing.
+    const bits = big ? 12 : 7;
+    for (let i = 0; i < bits; i++) {
+      const at = t + 0.28 + i * 0.07 + Math.random() * 0.05;
+      const f = 240 + Math.random() * 420;
       this.glide(
         [
-          [0, f * 0.86],
-          [0.04, f],
-          [0.105, f * 0.8],
+          [0, f],
+          [0.03, f * 0.45],
+          [0.09, f * 1.25],
         ],
-        t + i * 0.115,
-        0.11 - i * 0.01,
-        { type: 'triangle', cutoff: 2200, attack: 0.015 },
+        at,
+        0.12 * (1 - i / (bits + 3)),
+        { attack: 0.004, hold: false },
       );
+      this.hiss(at, 0.06, 0.09 * (1 - i / (bits + 3)), 1100, 400, 1.5, 0.003);
+    }
+  }
+
+  /** A shout that lands, but it isn't gone yet. */
+  hit(): void {
+    const t = this.soon;
+    this.thump(t, 0.35);
+    this.hiss(t, 0.14, 0.2, 1200, 300, 0.8, 0.003);
+    this.glide(
+      [
+        [0, 310],
+        [0.1, 190],
+        [0.42, 120],
+      ],
+      t + 0.02,
+      0.17,
+      { type: 'sawtooth', vibrato: 110, rate: 31, cutoff: 1300 },
+    );
+  }
+
+  /** "Heh. Heh. Heh." Not impressed. */
+  giggle(): void {
+    const t = this.soon + 0.05;
+    [0, 1, 2, 3].forEach((i) => {
+      const f = 205 - i * 14;
+      this.glide(
+        [
+          [0, f * 1.12],
+          [0.05, f],
+          [0.15, f * 0.78],
+        ],
+        t + i * 0.2,
+        0.2 - i * 0.025,
+        { type: 'sawtooth', cutoff: 1100, attack: 0.02, vibrato: 40, rate: 24 },
+      );
+      this.hiss(t + i * 0.2, 0.12, 0.05, 1100, 700, 2, 0.02);
     });
   }
 
@@ -510,9 +633,18 @@ export class Spooky {
     );
   }
 
-  /** Lamp number `i` catches, as brightly as it was played. */
+  /** Lamp number `i` comes on, as brightly as it was played. */
   lamp(i: number, level: number): void {
     const t = this.soon;
+    this.glide(
+      [
+        [0, 100],
+        [0.3 + level * 0.3, 100],
+      ],
+      t,
+      0.04 + level * 0.07,
+      { type: 'sawtooth', cutoff: 900 + level * 1600, attack: 0.004 },
+    );
     this.hiss(t, 0.16 + level * 0.35, 0.04 + level * 0.13, 700, 2600, 0.8, 0.03);
     this.box([69, 72, 76, 79, 81, 84][Math.min(5, i)]!, t + 0.04, 0.03 + level * 0.08);
   }
@@ -526,76 +658,73 @@ export class Spooky {
     [0, 0.09, 0.18].forEach((d) => this.blow(d));
   }
 
-  /** The crying ghost calms down a little. */
+  /** Winding down, one notch at a time. */
   soothe(i: number): void {
     this.glide(
       [
-        [0, 620 - i * 60],
-        [0.18, 700 - i * 70],
-        [0.5, 480 - i * 50],
+        [0, 760 - i * 90],
+        [0.12, 840 - i * 100],
+        [0.55, 420 - i * 45],
       ],
       this.soon + 0.08,
-      0.085 - i * 0.012,
-      { vibrato: 30, rate: 5 },
+      0.1 - i * 0.015,
+      { type: 'triangle', vibrato: 90 - i * 15, rate: 13 - i, cutoff: 2200 },
     );
   }
 
+  /** Dolly, at full blast. */
   sob(): void {
-    const t = this.soon + 0.05;
-    [0, 0.2, 0.38].forEach((d, i) =>
+    const t = this.soon + 0.04;
+    for (const d of [1, 1.06])
       this.glide(
         [
-          [0, 640 - i * 40],
-          [0.05, 760 - i * 40],
-          [0.17, 520 - i * 40],
+          [0, 620 * d],
+          [0.1, 1180 * d],
+          [0.5, 1080 * d],
+          [0.75, 640 * d],
         ],
-        t + d,
-        0.09,
-        { type: 'triangle', vibrato: 50, rate: 14, cutoff: 1800 },
-      ),
-    );
+        t,
+        0.07,
+        { type: 'sawtooth', vibrato: 130, rate: 21, cutoff: 2800 },
+      );
   }
 
-  /** Fast asleep: a long breath and a tiny whistle. */
+  /** Out cold: a long breath out, and something heavy hits the floor. */
   asleep(): void {
     const t = this.soon + 0.1;
-    this.hiss(t, 0.9, 0.05, 500, 260, 1.5, 0.3);
-    this.glide(
-      [
-        [0, 1150],
-        [0.5, 1500],
-        [0.9, 950],
-      ],
-      t + 0.8,
-      0.03,
-      { attack: 0.2, vibrato: 15 },
-    );
+    this.hiss(t, 1.0, 0.08, 600, 240, 1.4, 0.3);
+    this.thump(t + 0.95, 0.24);
   }
 
   win(): void {
     const t = this.soon + 0.25;
-    [57, 61, 64, 69, 73, 76, 81].forEach((m, i) => this.box(m + 12, t + i * 0.09, 0.08));
-    for (const m of [45, 52, 57, 61]) this.pizz(m, t + 0.68, 0.1, this.bus);
-    for (const m of [81, 85, 88, 93]) this.box(m, t + 0.68, 0.045);
-    this.thump(t + 0.68, 0.2);
-    window.setTimeout(() => this.giggle(), 1500);
+    // A riff, a gap, and one big chord.
+    [33, 33, 36, 33, 38, 36].forEach((m, i) => {
+      const at = t + [0, 0.16, 0.32, 0.56, 0.72, 0.88][i]!;
+      this.growl(m, at, 0.08, 0.15, this.bus);
+      this.kick(at, 0.16, this.bus);
+    });
+    const end = t + 1.2;
+    for (const m of [33, 40, 45]) this.growl(m, end, 0.08, 1.6, this.bus);
+    for (const m of [69, 73, 76, 81]) this.box(m, end, 0.08);
+    this.kick(end, 0.3, this.bus);
+    this.hiss(end, 1.2, 0.1, 7000, 3000, 0.5, 0.004);
   }
 
   lose(): void {
+    // The torch dies.
     const t = this.soon + 0.2;
-    [52, 51, 50, 49].forEach((m, i) => {
-      const f = midiToFreq(m);
-      const last = i === 3;
-      this.glide(
-        [
-          [0, f],
-          [last ? 1.1 : 0.3, f * (last ? 0.94 : 0.99)],
-        ],
-        t + i * 0.34,
-        0.13,
-        { type: 'sawtooth', vibrato: last ? 60 : 12, cutoff: 700 },
-      );
-    });
-    window.setTimeout(() => this.giggle(), 1900);
+    this.glide(
+      [
+        [0, 190],
+        [1.1, 34],
+      ],
+      t,
+      0.2,
+      { type: 'sawtooth', cutoff: 900, attack: 0.01 },
+    );
+    this.wood(1800, t, 0.08);
+    this.thump(t + 1.15, 0.4);
+    window.setTimeout(() => this.giggle(), 1700);
   }
 }

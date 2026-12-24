@@ -1,4 +1,4 @@
-/** The player's own character in a nightcap, creeping through the house with a lantern. */
+/** The player's own character in a beanie, sneaking through the house with a torch. */
 export interface HeroLook {
   colour: string;
   /** Outline in a 100 × 100 box. */
@@ -20,7 +20,7 @@ export interface HeroDraw {
   p: number;
   /** Where it is in its stride, in steps. */
   stride: number;
-  /** Lantern brightness, 0–1. */
+  /** Torch brightness, 0–1. */
   light: number;
 }
 
@@ -28,8 +28,12 @@ const INK = '#1B1F3B';
 const TAU = Math.PI * 2;
 const outlines = new Map<string, Path2D>();
 
-/** Draws the hero and returns where the lantern is, for the light. */
-export function drawHero(ctx: CanvasRenderingContext2D, look: HeroLook, d: HeroDraw): { x: number; y: number } {
+/** Draws the hero and returns where the torch is and which way it points, for the light. */
+export function drawHero(
+  ctx: CanvasRenderingContext2D,
+  look: HeroLook,
+  d: HeroDraw,
+): { x: number; y: number; angle: number } {
   const { size: s, pose, p, t } = d;
   let path = outlines.get(look.outline);
   if (!path) outlines.set(look.outline, (path = new Path2D(look.outline)));
@@ -89,13 +93,21 @@ export function drawHero(ctx: CanvasRenderingContext2D, look: HeroLook, d: HeroD
   ctx.quadraticCurveTo(-s * 0.52, -s * (up ? 0.5 : 0.3), -s * 0.52 + wave, -s * (up ? 0.86 : 0.18));
   ctx.stroke();
 
+  // Backpack.
+  ctx.fillStyle = '#2A2E42';
+  ctx.beginPath();
+  ctx.roundRect(-s * 0.56, -s * 0.56, s * 0.3, s * 0.42, s * 0.09);
+  ctx.fill();
+  ctx.fillStyle = '#FF4B3A';
+  ctx.fillRect(-s * 0.53, -s * 0.36, s * 0.16, s * 0.03);
+
   // Body: the player's character.
   ctx.save();
   ctx.scale(s / 100, s / 100);
   ctx.translate(-50, -92);
   ctx.fillStyle = look.colour;
   ctx.fill(path);
-  // Warm light from the lantern side, shade at the back.
+  // Torch light on the front, shade at the back.
   const shade = ctx.createLinearGradient(8, 0, 92, 30);
   shade.addColorStop(0, 'rgba(30, 14, 70, 0.42)');
   shade.addColorStop(0.55, 'rgba(30, 14, 70, 0.05)');
@@ -105,9 +117,9 @@ export function drawHero(ctx: CanvasRenderingContext2D, look: HeroLook, d: HeroD
   heroFace(ctx, look, pose, p, t);
   ctx.restore();
 
-  nightcap(ctx, s, t, jump, d.stride);
+  beanie(ctx, s, t, jump);
 
-  // Front arm with the lantern (or knocking).
+  // Front arm with the torch (or knocking).
   const knock = pose === 'knock' ? Math.sin(p * Math.PI) : 0;
   const hx = s * (0.58 + knock * 0.1);
   const hy = -s * (pose === 'boo' ? 0.74 : pose === 'fright' ? 0.66 : 0.44 + knock * 0.1);
@@ -117,11 +129,13 @@ export function drawHero(ctx: CanvasRenderingContext2D, look: HeroLook, d: HeroD
   ctx.moveTo(s * 0.3, -s * 0.34);
   ctx.quadraticCurveTo(s * 0.46, -s * 0.28, hx, hy);
   ctx.stroke();
-  const swing = Math.sin(t * 2.6 + d.stride) * 0.12 + (pose === 'fright' ? Math.sin(t * 22) * 0.3 : 0);
-  lantern(ctx, hx, hy, s, swing, d.light, t);
+  const angle =
+    Math.sin(t * 1.3 + d.stride) * 0.05 +
+    (pose === 'fright' ? Math.sin(t * 24) * 0.35 : pose === 'boo' ? -0.12 : pose === 'cheer' ? -0.9 : 0);
+  torch(ctx, hx, hy, s, angle, d.light);
   ctx.restore();
 
-  return { x: d.x + hx + lean * s * 0.4, y: d.y - jump * s - s * leg + hy + s * 0.2 };
+  return { x: d.x + hx + s * 0.2 + lean * s * 0.4, y: d.y - jump * s - s * leg + hy, angle: angle + lean * 0.5 };
 }
 
 function heroFace(ctx: CanvasRenderingContext2D, look: HeroLook, pose: HeroPose, p: number, t: number): void {
@@ -162,11 +176,17 @@ function heroFace(ctx: CanvasRenderingContext2D, look: HeroLook, pose: HeroPose,
       }
     }
   }
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-  for (const x of [26 + dx, 74 + dx]) {
+  // Brows: this one means business.
+  if (pose === 'boo' || pose === 'sneak' || pose === 'knock') {
+    ctx.lineWidth = 4;
+    const drop = pose === 'boo' ? 5 : 2.5;
     ctx.beginPath();
-    ctx.arc(x, 61, 5, 0, TAU);
-    ctx.fill();
+    ctx.moveTo(eyes[0]! - 7, 39);
+    ctx.lineTo(eyes[0]! + 6, 38 + drop);
+    ctx.moveTo(eyes[1]! - 6, 38 + drop);
+    ctx.lineTo(eyes[1]! + 7, 39);
+    ctx.stroke();
+    ctx.lineWidth = 4.5;
   }
   ctx.fillStyle = INK;
   const mx = 50 + dx;
@@ -185,103 +205,77 @@ function heroFace(ctx: CanvasRenderingContext2D, look: HeroLook, pose: HeroPose,
     ctx.stroke();
   } else if (pose === 'sneak') {
     ctx.beginPath();
-    ctx.ellipse(mx, 65, 3, 3.4, 0, 0, TAU);
-    ctx.fill();
+    ctx.moveTo(mx - 6, 66);
+    ctx.lineTo(mx + 6, 65);
+    ctx.stroke();
   } else {
     ctx.beginPath();
     ctx.moveTo(mx - 7, 63);
-    ctx.quadraticCurveTo(mx, pose === 'cheer' ? 76 : 70, mx + 7, 63);
+    if (pose === 'cheer') ctx.quadraticCurveTo(mx, 76, mx + 8, 63);
+    else ctx.lineTo(mx + 7, 64);
     ctx.stroke();
   }
 }
 
-/** A long striped nightcap that flops behind. */
-function nightcap(ctx: CanvasRenderingContext2D, s: number, t: number, jump: number, stride: number): void {
-  const flop = Math.sin(t * 2.1 + stride * 3) * 0.03 - jump * 0.6;
-  const tipX = -0.62;
-  const tipY = -0.52 + flop;
+/** A slouchy beanie. */
+function beanie(ctx: CanvasRenderingContext2D, s: number, t: number, jump: number): void {
+  const flop = Math.sin(t * 2.1) * 0.012 - jump * 0.18;
   ctx.save();
   ctx.scale(s, s);
   ctx.beginPath();
-  ctx.moveTo(-0.27, -0.71);
-  ctx.quadraticCurveTo(-0.12, -1.14, 0.0, -1.1);
-  ctx.quadraticCurveTo(0.2, -1.04, 0.28, -0.72);
-  ctx.quadraticCurveTo(0, -0.84, -0.27, -0.71);
-  ctx.moveTo(-0.02, -1.1);
-  ctx.quadraticCurveTo(-0.46, -1.16, tipX, tipY);
-  ctx.quadraticCurveTo(-0.42, -0.84, -0.26, -0.72);
-  ctx.quadraticCurveTo(-0.1, -0.86, 0.06, -1.06);
+  ctx.moveTo(-0.33, -0.68);
+  ctx.bezierCurveTo(-0.44, -0.9, -0.42, -1.02 + flop, -0.24, -1.05 + flop);
+  ctx.bezierCurveTo(-0.02, -1.1 + flop, 0.3, -1.02, 0.33, -0.7);
   ctx.closePath();
-  ctx.fillStyle = '#E0457E';
+  ctx.fillStyle = '#3A3F55';
   ctx.fill();
   ctx.save();
   ctx.clip();
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-  ctx.lineWidth = 0.06;
-  for (let i = 0; i < 6; i++) {
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.22)';
+  ctx.lineWidth = 0.02;
+  for (let i = 0; i < 7; i++) {
     ctx.beginPath();
-    ctx.moveTo(-0.7 + i * 0.17, -0.5);
-    ctx.lineTo(-0.5 + i * 0.17, -1.2);
+    ctx.moveTo(-0.33 + i * 0.11, -0.66);
+    ctx.quadraticCurveTo(-0.36 + i * 0.1, -0.9, -0.28 + i * 0.07, -1.1);
     ctx.stroke();
   }
   ctx.restore();
-  ctx.fillStyle = '#FFFFFF';
-  ctx.beginPath();
-  ctx.arc(tipX, tipY + 0.03, 0.075, 0, TAU);
-  ctx.fill();
-  ctx.strokeStyle = '#FFFFFF';
-  ctx.lineWidth = 0.1;
+  ctx.strokeStyle = '#59607D';
+  ctx.lineWidth = 0.13;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-0.27, -0.7);
-  ctx.quadraticCurveTo(0, -0.83, 0.28, -0.7);
+  ctx.moveTo(-0.3, -0.69);
+  ctx.quadraticCurveTo(0, -0.8, 0.3, -0.7);
   ctx.stroke();
+  ctx.fillStyle = '#FF4B3A';
+  ctx.beginPath();
+  ctx.roundRect(0.08, -0.79, 0.1, 0.07, 0.015);
+  ctx.fill();
   ctx.restore();
 }
 
-function lantern(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  s: number,
-  swing: number,
-  light: number,
-  t: number,
-): void {
+function torch(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, angle: number, light: number): void {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(swing);
+  ctx.rotate(angle);
   ctx.scale(s, s);
-  ctx.strokeStyle = '#3B3355';
-  ctx.lineWidth = 0.025;
+  ctx.fillStyle = '#23263A';
   ctx.beginPath();
-  ctx.arc(0, 0.06, 0.07, Math.PI, 0);
-  ctx.stroke();
-  const flick = 0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3);
-  // Glass.
-  ctx.fillStyle = `rgba(255, 226, 140, ${0.3 + 0.6 * light * flick})`;
-  ctx.beginPath();
-  ctx.roundRect(-0.09, 0.1, 0.18, 0.2, 0.04);
+  ctx.roundRect(-0.08, -0.045, 0.24, 0.09, 0.025);
   ctx.fill();
-  // Flame.
-  const f = 0.6 + 0.4 * light;
-  ctx.fillStyle = '#FF9D2E';
+  ctx.fillStyle = '#59607D';
   ctx.beginPath();
-  ctx.moveTo(0, 0.27 - 0.15 * f * flick);
-  ctx.quadraticCurveTo(0.065, 0.24, 0, 0.28);
-  ctx.quadraticCurveTo(-0.065, 0.24, 0, 0.27 - 0.15 * f * flick);
-  ctx.fill();
-  ctx.fillStyle = '#3B3355';
-  ctx.beginPath();
-  ctx.moveTo(-0.11, 0.11);
-  ctx.lineTo(0, 0.05);
-  ctx.lineTo(0.11, 0.11);
+  ctx.moveTo(0.13, -0.05);
+  ctx.lineTo(0.22, -0.085);
+  ctx.lineTo(0.22, 0.085);
+  ctx.lineTo(0.13, 0.05);
   ctx.closePath();
   ctx.fill();
+  ctx.fillStyle = `rgba(255, 248, 214, ${0.25 + 0.75 * light})`;
   ctx.beginPath();
-  ctx.roundRect(-0.11, 0.29, 0.22, 0.045, 0.015);
+  ctx.ellipse(0.22, 0, 0.022, 0.08, 0, 0, TAU);
   ctx.fill();
-  ctx.fillRect(-0.095, 0.1, 0.018, 0.2);
-  ctx.fillRect(0.077, 0.1, 0.018, 0.2);
+  ctx.fillStyle = '#FF4B3A';
+  ctx.fillRect(0.02, -0.06, 0.05, 0.02);
   ctx.restore();
 }
