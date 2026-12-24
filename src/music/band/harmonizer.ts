@@ -423,8 +423,8 @@ export class Harmonizer {
     const ci = this.listener.chordInput;
     if (ci && ci.start > this.usedInput) {
       const d = this.chordInput(now);
-      if (d && !sameChord(d.chord, this.current.chord)) return (this.current = d);
-      return null;
+      if (d) return sameChord(d.chord, this.current.chord) ? null : (this.current = d);
+      // Not a chord the band knows: carry on following the tune.
     }
     if (this.current.reason === 'chords' && this.chordInput(now)) return null;
     if (!this.key || !this.current.chord || this.current.reason === 'start') return null;

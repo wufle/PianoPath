@@ -152,6 +152,8 @@ function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels
   const game = useMemo(() => new InvaderGame(level), [level]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fx = useRef<InvaderFx>({ cannonY: null, hurtAt: -10, spacing: 0 });
+  /** The best before this round: `best` itself moves up as soon as the round is saved. */
+  const [bestBefore] = useState(best);
   const [phase, setPhase] = useState<Phase>('ready');
   const phaseRef = useRef<Phase>('ready');
   phaseRef.current = phase;
@@ -362,7 +364,7 @@ function InvaderRound({ level, colour, best, onFinish, onAgain, onNext, onLevels
             {game.won && (
               <p className="invaders-score">
                 Score {game.score}
-                {game.score > best && best > 0 && <strong> New best!</strong>}
+                {game.score > bestBefore && bestBefore > 0 && <strong> New best!</strong>}
               </p>
             )}
             {!game.won && <p>Look at where each note sits on the staff. You can do it!</p>}

@@ -338,7 +338,7 @@ export class JamBand {
     this.energy = this.settings.follow ? this.meter.level(t, 1) : 1;
     // Keys already down (the note that started the band) count from the first beat.
     for (const [midi, velocity] of this.held) this.harmonizer.noteOn(midi, velocity, Math.min(0, this.step / 4), t);
-    if (this.held.size) this.lastNoteBeat = 0;
+    this.lastNoteBeat = this.held.size ? 0 : -Infinity;
     this.timer = setInterval(() => this.tick(), TICK_MS);
     this.tick();
     return true;

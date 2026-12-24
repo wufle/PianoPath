@@ -3745,3 +3745,13 @@ button.switch {
 .unit.folded + .unit {
   margin-top: 18px;
 }
+
+/* A screen that couldn't open */
+.error-screen {
+  display: grid;
+  gap: 12px;
+  place-content: center;
+  min-height: 60vh;
+  padding: 24px;
+  text-align: center;
+}

@@ -16,6 +16,12 @@ export function useSynth(playerId: string | null) {
   const [voice, setVoiceState] = usePlayerSetting<VoiceId>(playerId, 'voice', 'piano', isVoiceId);
   const [suspended, setSuspended] = useState(synth.suspended);
 
+  /** The on/off switch. The slider at the top turns sound off by going to 0, so coming back needs a volume. */
+  const switchSound = (on: boolean) => {
+    setSoundOn(on);
+    if (on) setVolume((v) => (v === 0 ? 0.7 : v));
+  };
+
   useEffect(() => synth.setVoice(voice), [voice]);
   useEffect(() => synth.setVolume(soundOn ? volume : 0), [volume, soundOn]);
   useEffect(() => synth.onStateChange(() => setSuspended(synth.suspended)), []);
@@ -39,7 +45,7 @@ export function useSynth(playerId: string | null) {
     return () => events.forEach((e) => window.removeEventListener(e, unlock, true));
   }, []);
 
-  return { soundOn, setSoundOn, volume, setVolume, voice, setVoice, suspended };
+  return { soundOn, setSoundOn, switchSound, volume, setVolume, voice, setVoice, suspended };
 }
 
 export type SynthSettings = ReturnType<typeof useSynth>;

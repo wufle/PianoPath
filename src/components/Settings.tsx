@@ -22,6 +22,11 @@ export function Settings({
   const { settings, sound, midi, mic, theme, setTheme } = useApp();
   const fileInput = useRef<HTMLInputElement>(null);
   const [loadError, setLoadError] = useState(false);
+  /** Switched on again after the slider at the top took it to 0, the voice needs a volume too. */
+  const switchSpeech = (on: boolean) => {
+    settings.setSpeech(on);
+    if (on && settings.voiceVolume === 0) settings.setVoiceVolume(0.6);
+  };
 
   const saveToFile = () => {
     const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
@@ -173,7 +178,7 @@ export function Settings({
           <Icon name="sound" size={22} /> Sound
         </h2>
         <label className="chk">
-          <input type="checkbox" checked={sound.soundOn} onChange={(e) => sound.setSoundOn(e.target.checked)} />
+          <input type="checkbox" checked={sound.soundOn} onChange={(e) => sound.switchSound(e.target.checked)} />
           Play sound from this device
         </label>
         <p className="muted">Turn off if your keyboard has its own speakers and you hear notes twice.</p>
@@ -231,7 +236,7 @@ export function Settings({
           Show note names on keys and notes (can be turned off in each song)
         </label>
         <label className="chk">
-          <input type="checkbox" checked={settings.speech} onChange={(e) => settings.setSpeech(e.target.checked)} />
+          <input type="checkbox" checked={settings.speech} onChange={(e) => switchSpeech(e.target.checked)} />
           Read instructions aloud (for children who are still learning to read)
         </label>
         <div className="voices narrators" role="group" aria-label="Reading voice">
@@ -241,7 +246,7 @@ export function Settings({
               className={`chip${settings.narrator === n.id ? ' on' : ''}`}
               onClick={() => {
                 settings.setNarrator(n.id);
-                settings.setSpeech(true);
+                switchSpeech(true);
                 // Give the new voice a moment to load its list, then say hello.
                 setTimeout(() => speak(say.voiceTest), 250);
               }}

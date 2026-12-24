@@ -79,6 +79,8 @@ export function SoundCheck({ onBack }: { onBack: () => void }) {
   const engine = useRef<JamSound | null>(null);
   const demo = useRef<{ stop: () => void } | null>(null);
   const demoTimer = useRef<number | undefined>(undefined);
+  /** Goes up with every press, so a slow-loading demo doesn't play over a newer choice. */
+  const press = useRef(0);
   const [playing, setPlaying] = useState<string | null>(null);
   const [live, setLive] = useState<string | null>(null);
   const [loading, setLoading] = useState<string | null>(null);
@@ -96,6 +98,7 @@ export function SoundCheck({ onBack }: { onBack: () => void }) {
   };
 
   const stopDemo = () => {
+    press.current++;
     demo.current?.stop();
     demo.current = null;
     window.clearTimeout(demoTimer.current);
@@ -107,7 +110,9 @@ export function SoundCheck({ onBack }: { onBack: () => void }) {
     stopDemo();
     if (was === id) return;
     setPlaying(id);
+    const mine = press.current;
     const e = await getEngine(id);
+    if (mine !== press.current) return;
     if (!e) {
       setPlaying(null);
       return;

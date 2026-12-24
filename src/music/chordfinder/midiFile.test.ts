@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { parseMidi } from '../midiImport';
 import { TICKS_PER_BEAT, vlq, writeMidiFile } from './midiFile';
 
 const text = (b: Uint8Array, start: number, len: number) => String.fromCharCode(...b.slice(start, start + len));
@@ -41,5 +42,12 @@ describe('writeMidiFile', () => {
 
   it('ends with end-of-track', () => {
     expect([...file.slice(-3)]).toEqual([0xff, 0x2f, 0x00]);
+  });
+});
+
+describe('the name in the file', () => {
+  it('keeps flats and sharps readable, and reads back', () => {
+    const name = 'B♭ – F♯m';
+    expect(parseMidi(writeMidiFile([{ notes: [60, 64, 67] }], { bpm: 90, name })).title).toBe('Bb ? F#m');
   });
 });

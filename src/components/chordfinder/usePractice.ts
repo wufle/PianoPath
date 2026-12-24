@@ -47,6 +47,8 @@ export function usePractice({
 }: UsePracticeOptions) {
   const [state, dispatch] = useReducer(practiceReducer, Date.now(), startPractice);
   const [lastHit, setLastHit] = useState(0);
+  /** Goes up with every new round, so the beat starts again even on the same chord. */
+  const [round, setRound] = useState(0);
   // The chord just played, ignored while you let go of it.
   const [justPlayed, setJustPlayed] = useState<readonly number[] | null>(null);
   const total = items.length;
@@ -61,6 +63,7 @@ export function usePractice({
 
   const restart = () => {
     setJustPlayed(null);
+    setRound((r) => r + 1);
     dispatch({ type: 'restart', now: Date.now() });
   };
 
@@ -98,7 +101,7 @@ export function usePractice({
       clearInterval(metronome);
       clearTimeout(timeout);
     };
-  }, [active, mode, state.index, state.done, bpm, total, clicks]);
+  }, [active, mode, state.index, state.done, bpm, total, clicks, round]);
 
   // A perfect in-time round speeds up the next one.
   const summary = useMemo(() => summarise(state.results), [state.results]);

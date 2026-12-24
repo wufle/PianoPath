@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { bus } from '../input/bus';
 import { layoutKeyboard, type KeyLayout } from '../music/keyboardLayout';
 import { strengthAt } from '../music/touch';
@@ -62,6 +62,19 @@ export function Keyboard({
     bus.emit({ type: 'off', midi, velocity: 0, source: 'screen' });
   };
 
+  // A held key can vanish (another screen opens, the keyboard moves up): it still has to be let go.
+  useEffect(() => {
+    const held = pointers.current;
+    const up = (e: PointerEvent) => release(e.pointerId);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => {
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      [...held.keys()].forEach(release);
+    };
+  }, []);
+
   const renderKey = (k: KeyLayout) => {
     const mark = marks?.get(k.midi);
     const showName = nameOnly ? nameOnly.has(k.midi) : names && (!k.black || !!mark?.fill || !!mark?.ring);
@@ -105,7 +118,11 @@ export function Keyboard({
   };
 
   return (
-    <div className={`kb${touchDepth ? ' touch-depth' : ''} ${className ?? ''}`} role="group" aria-label="Piano keyboard">
+    <div
+      className={`kb${touchDepth ? ' touch-depth' : ''} ${className ?? ''}`}
+      role="group"
+      aria-label="Piano keyboard"
+    >
       {keys.filter((k) => !k.black).map(renderKey)}
       {keys.filter((k) => k.black).map(renderKey)}
     </div>

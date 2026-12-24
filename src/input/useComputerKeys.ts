@@ -31,6 +31,15 @@ export function computerKeyLabels(base: number): Map<number, string> {
   return map;
 }
 
+/** Boxes you can type in. Sliders and checkboxes are inputs too, but letters mean nothing to them. */
+const NOT_TYPED = new Set(['range', 'checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color', 'image']);
+
+/** True when a key press on this element is typing, not playing. */
+export function isTypingIn(tag: string, type = '', editable = false): boolean {
+  if (tag === 'INPUT') return !NOT_TYPED.has(type);
+  return tag === 'TEXTAREA' || tag === 'SELECT' || editable;
+}
+
 /** Play notes from the computer keyboard, with the bottom row starting at `base` (a C). */
 export function useComputerKeys(base: number, enabled = true): void {
   useEffect(() => {
@@ -38,9 +47,7 @@ export function useComputerKeys(base: number, enabled = true): void {
     const down = new Map<string, number>();
     const isTyping = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      return (
-        !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
-      );
+      return !!t && isTypingIn(t.tagName, (t as HTMLInputElement).type, t.isContentEditable);
     };
     const onDown = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e)) return;
@@ -60,11 +67,25 @@ export function useComputerKeys(base: number, enabled = true): void {
       down.forEach((midi) => bus.emit({ type: 'off', midi, velocity: 0, source: 'keys' }));
       down.clear();
     };
+    // A list keeps the focus after a choice, and letters would then pick from the list.
+    // After a mouse or finger choice, give the letters back to the piano.
+    let byPointer = false;
+    const onPointer = () => (byPointer = true);
+    const onAnyKey = () => (byPointer = false);
+    const onChange = (e: Event) => {
+      if (byPointer && e.target instanceof HTMLSelectElement) e.target.blur();
+    };
+    window.addEventListener('pointerdown', onPointer, true);
+    window.addEventListener('keydown', onAnyKey, true);
+    window.addEventListener('change', onChange);
     window.addEventListener('keydown', onDown);
     window.addEventListener('keyup', onUp);
     window.addEventListener('blur', releaseAll);
     return () => {
       releaseAll();
+      window.removeEventListener('pointerdown', onPointer, true);
+      window.removeEventListener('keydown', onAnyKey, true);
+      window.removeEventListener('change', onChange);
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
       window.removeEventListener('blur', releaseAll);

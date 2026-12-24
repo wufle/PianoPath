@@ -20,6 +20,7 @@ import { CrowdFollower, getVenue, isVenueId, type VenueId } from '../music/ambie
 import { safeNotes } from '../music/band/chords';
 import { getStyle, type Part } from '../music/band/styles';
 import { clampTempo } from '../music/band/tempo';
+import { keyboardWindow } from '../music/keyboardLayout';
 import { pitchClass } from '../music/notes';
 import { usePlayerState } from '../usePlayerState';
 import { useWindowWidth } from '../useWindowWidth';
@@ -224,10 +225,10 @@ export function Jam({ onBack }: { onBack: () => void }) {
   const width = useWindowWidth();
   const octaves = width >= 1100 ? 4 : width >= 760 ? 3 : 2;
   const [shift, setShift] = useState(0);
-  const low = Math.max(21, Math.min(96 - octaves * 12, 48 - (octaves > 2 ? 12 : 0) + shift * 12));
-  const high = low + octaves * 12;
-  useEffect(() => setKeysBase(48 + shift * 12), [shift, setKeysBase]);
-  const hints = !touch && midi.devices.length === 0 ? computerKeyLabels(48 + shift * 12) : undefined;
+  const keys = keyboardWindow(octaves, shift);
+  const { low, high } = keys;
+  useEffect(() => setKeysBase(keys.base), [keys.base, setKeysBase]);
+  const hints = !touch && midi.devices.length === 0 ? computerKeyLabels(keys.base) : undefined;
   const marks = useMemo(() => {
     const m = new Map<number, KeyMark>();
     const key = snap.playing ? snap.keyInfo : null;
@@ -327,11 +328,11 @@ export function Jam({ onBack }: { onBack: () => void }) {
       </div>
 
       <div className="jam-kb-bar">
-        <button className="btn small ghost" onClick={() => setShift(shift - 1)} disabled={low - 12 < 21}>
+        <button className="btn small ghost" onClick={() => setShift(keys.shift - 1)} disabled={!keys.canLower}>
           <Icon name="back" size={18} /> Lower
         </button>
         <span className="jx-kb-note">Green keys always sound good. The brightest ones are in the chord.</span>
-        <button className="btn small ghost" onClick={() => setShift(shift + 1)} disabled={high + 12 > 108}>
+        <button className="btn small ghost" onClick={() => setShift(keys.shift + 1)} disabled={!keys.canHigher}>
           Higher <Icon name="next" size={18} />
         </button>
       </div>

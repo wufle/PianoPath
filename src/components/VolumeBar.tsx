@@ -27,10 +27,7 @@ export function VolumeBar() {
           onChange={(e) => {
             if (!isVoiceId(e.target.value)) return;
             sound.setVoice(e.target.value);
-            if (!sound.soundOn) {
-              sound.setSoundOn(true);
-              if (sound.volume === 0) sound.setVolume(0.7);
-            }
+            if (!sound.soundOn) sound.switchSound(true);
             preview();
           }}
         >

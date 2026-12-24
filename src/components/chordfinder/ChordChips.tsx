@@ -64,6 +64,8 @@ export function ChordChips({ items, musicalKey, playing, selected, onSelect, onR
 
   const onPointerMove = (e: React.PointerEvent<HTMLLIElement>) => {
     if (!drag) return;
+    // The button came up somewhere else before it was a drag.
+    if (e.buttons === 0) return setDrag(null);
     const moved = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
     if (!drag.active && moved < DRAG_THRESHOLD) return;
     if (!drag.active) e.currentTarget.setPointerCapture(e.pointerId);

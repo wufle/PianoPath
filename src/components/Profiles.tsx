@@ -14,7 +14,9 @@ interface Props {
 }
 
 export function Profiles({ profiles, activeId, onPick, onAdd, onRemove, onBack }: Props) {
-  const [adding, setAdding] = useState(profiles.length === 0);
+  const [asked, setAdding] = useState(false);
+  // With nobody left to pick, there's only the form.
+  const adding = asked || profiles.length === 0;
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(AVATARS[0]!);
   const [editing, setEditing] = useState(false);
@@ -31,7 +33,7 @@ export function Profiles({ profiles, activeId, onPick, onAdd, onRemove, onBack }
         <Logo size={44} />
         PianoPath
       </div>
-      {profiles.length > 0 && !adding && (
+      {!adding && (
         <>
           <h1>Who's playing?</h1>
           <div className="people">

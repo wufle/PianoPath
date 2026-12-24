@@ -636,7 +636,7 @@ export class GhostGame {
     this.at++;
     this.done = 0;
     this.near = this.behind = this.held = 0;
-    this.stirs = 0;
+    this.stirs = this.struggling = 0;
     this.last = null;
     if (this.at >= this.level.encounters.length) this.finish(true);
     else if (!this.level.tune) this.waitUntil = this.time + WALK_TIME;

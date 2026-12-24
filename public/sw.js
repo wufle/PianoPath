@@ -5,6 +5,9 @@
 const APP = 'pianopath-app-v1';
 const SOUNDS = 'pianopath-sounds-v1';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+// A saved file is the right one whichever way the page asks for it (some servers
+// send "Vary: Origin", which would otherwise hide code saved by a plain fetch).
+const SAME_FILE = { ignoreVary: true };
 const refreshed = new Set();
 
 self.addEventListener('install', (event) => {
@@ -36,7 +39,7 @@ async function savedFirst(request) {
       if (res.ok || res.type === 'opaque') void cache.put(request, res.clone());
       return res;
     });
-  const saved = await cache.match(request);
+  const saved = await cache.match(request, SAME_FILE);
   if (!saved) return fetchAndSave();
   if (!refreshed.has(request.url)) {
     refreshed.add(request.url);
@@ -52,10 +55,10 @@ async function networkFirst(request) {
     if (res.ok) void cache.put(request, res.clone());
     return res;
   } catch (err) {
-    const saved = await cache.match(request, { ignoreSearch: request.mode === 'navigate' });
+    const saved = await cache.match(request, { ...SAME_FILE, ignoreSearch: request.mode === 'navigate' });
     if (saved) return saved;
     if (request.mode === 'navigate') {
-      const home = await cache.match('./');
+      const home = await cache.match('./', SAME_FILE);
       if (home) return home;
     }
     throw err;

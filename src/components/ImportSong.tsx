@@ -113,6 +113,7 @@ export function ImportSong({ onSave, onBack }: Props) {
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void load(f);
+              e.target.value = ''; // so the same file can be chosen again
             }}
           />
           <span className="drop-icon">

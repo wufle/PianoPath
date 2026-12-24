@@ -34,6 +34,11 @@ export function useMic(enabled: boolean, sensitivity: number) {
     let ctx: AudioContext | null = null;
     let timer = 0;
     let current: number | null = null;
+    // Browsers only offer the microphone on secure pages (https, or this computer).
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setStatus('error');
+      return;
+    }
     setStatus('starting');
 
     navigator.mediaDevices

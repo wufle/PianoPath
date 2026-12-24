@@ -234,6 +234,9 @@ export class SwampBeat {
   scare = 0;
   private stopped = false;
   private remixing = false;
+  private tuneOut: GainNode | null = null;
+  /** Until when the remix keeps the microphone shut. */
+  private gate = 0;
 
   start() {
     const tick = () => {
@@ -305,23 +308,28 @@ export class SwampBeat {
     const g = synth.graph();
     if (!g) return 0.6;
     this.remixing = true;
+    // Its own way out, so the tune stops too if the player leaves half-way.
+    const out = g.ctx.createGain();
+    out.connect(g.master);
+    this.tuneOut = out;
     this.step = 0;
     this.nextAt = g.ctx.currentTime + 0.5;
     const t0 = this.nextAt;
     const root = tune[0]!;
     tune.forEach((m, i) => {
       const at = t0 + i * REMIX_NOTE;
-      synth.tone(LEAD, m, at, REMIX_NOTE * 0.8, 100);
+      synth.tone(LEAD, m, at, REMIX_NOTE * 0.8, 100, out);
       markAppSounding(m, at - synth.now() + REMIX_NOTE + 0.2);
       if (i % 4 === 0 || i % 8 === 3)
-        blip(g.ctx, g.master, at, 65.4 * 2 ** ((root % 12) / 12), 63 * 2 ** ((root % 12) / 12), 0.42, 0.22);
+        blip(g.ctx, out, at, 65.4 * 2 ** ((root % 12) / 12), 63 * 2 ** ((root % 12) / 12), 0.42, 0.22);
     });
     const end = t0 + tune.length * REMIX_NOTE;
     [root, root + 7, root + 12].forEach((m) => {
-      synth.tone(LEAD, m, end, 0.9, 85);
+      synth.tone(LEAD, m, end, 0.9, 85, out);
       markAppSounding(m, end - synth.now() + 1.2);
     });
-    micGate.until = Math.max(micGate.until, performance.now() + (end - synth.now() + 1) * 1000);
+    this.gate = performance.now() + (end - synth.now() + 1) * 1000;
+    micGate.until = Math.max(micGate.until, this.gate);
     return t0 - g.ctx.currentTime;
   }
 
@@ -329,12 +337,15 @@ export class SwampBeat {
     if (this.stopped) return;
     this.stopped = true;
     clearInterval(this.timer);
+    if (this.gate && micGate.until === this.gate) micGate.until = performance.now() + 300;
     const g = synth.graph();
-    const bus = this.bus;
-    if (!g || !bus) return;
-    bus.gain.cancelScheduledValues(g.ctx.currentTime);
-    bus.gain.setTargetAtTime(0, g.ctx.currentTime, fade);
-    setTimeout(() => bus.disconnect(), fade * 8000 + 300);
+    if (!g) return;
+    for (const out of [this.bus, this.tuneOut]) {
+      if (!out) continue;
+      out.gain.cancelScheduledValues(g.ctx.currentTime);
+      out.gain.setTargetAtTime(0, g.ctx.currentTime, fade);
+      setTimeout(() => out.disconnect(), fade * 8000 + 300);
+    }
   }
 }
 

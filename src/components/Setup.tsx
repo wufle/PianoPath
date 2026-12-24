@@ -74,13 +74,13 @@ export function Setup({ onDone }: { onDone: () => void }) {
     settings.setMicOn(w === 'mic');
     if (w === 'mic')
       sound.setSoundOn(false); // the piano makes its own sound
-    else if (!sound.soundOn) sound.setSoundOn(true);
+    else if (!sound.soundOn) sound.switchSound(true);
     speak(w === 'midi' ? say.setup.pressAny : w === 'mic' ? say.setup.playC : say.setup.tapAny);
   };
 
   const playTest = () => {
     synth.unlock();
-    if (!sound.soundOn) sound.setSoundOn(true);
+    if (!sound.soundOn) sound.switchSound(true);
     setTimeout(() => synth.playChord([60, 64, 67, 72], 1.4), 60);
   };
 

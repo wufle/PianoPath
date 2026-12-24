@@ -4,6 +4,7 @@
  * Safari and Firefox need a few steps by hand, which `installWay` picks.
  */
 import { useEffect, useState } from 'react';
+import { fetchLazyScreens } from './lazyScreens';
 
 export type InstallWay =
   | 'button' // Chrome / Edge: our button opens the browser's install box
@@ -63,9 +64,28 @@ export function initInstall(): void {
   // Offline support only for the built site; in development it would hide code changes.
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker
+        .register('./sw.js')
+        .then(() => saveForOffline())
+        .catch(() => {});
     });
   }
+}
+
+/**
+ * The service worker saves what it sees being fetched, but on the first visit
+ * the app itself was fetched before it was there. So fetch it once more
+ * (usually straight from the browser's cache), with the screens that load later.
+ */
+async function saveForOffline(): Promise<void> {
+  const sw = navigator.serviceWorker;
+  if (!sw.controller) await new Promise((done) => sw.addEventListener('controllerchange', done, { once: true }));
+  const files = [
+    ...[...document.querySelectorAll<HTMLScriptElement>('script[src]')].map((s) => s.src),
+    ...[...document.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]')].map((l) => l.href),
+  ].filter((url) => new URL(url).origin === location.origin);
+  await Promise.allSettled(files.map((url) => fetch(url)));
+  await fetchLazyScreens();
 }
 
 export function useInstall() {
