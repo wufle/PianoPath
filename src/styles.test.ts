@@ -9,6 +9,7 @@ describe('stylesheets', () => {
     'src/components/chordfinder/chordfinder.css',
     'src/components/trainDriver.css',
     'src/components/chef/chef.css',
+    'src/components/frog/frog.css',
   ])('%s closes every block', (path) => {
     const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     let depth = 0;
