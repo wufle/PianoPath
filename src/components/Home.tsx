@@ -20,6 +20,7 @@ import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
 import { Parrot } from './Parrot';
 import { InvaderArt } from './InvaderArt';
+import { GhostArt } from './ghosthouse/GhostArt';
 import { ChordsArt, FreePlayArt, JamArt } from './PlayArt';
 
 interface Props {
@@ -35,6 +36,7 @@ interface Props {
   onChords: () => void;
   onParrot: () => void;
   onInvaders: () => void;
+  onGhosts: () => void;
 }
 
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
@@ -60,6 +62,7 @@ export function Home({
   onChords,
   onParrot,
   onInvaders,
+  onGhosts,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
   const UNIT_COLOURS = theme.units;
@@ -216,6 +219,17 @@ export function Home({
             <span className="title">Echo Parrot</span>
             <span className="meta">
               <span className="tag">Copy the tune by ear</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onGhosts}
+            style={{ '--unit': UNIT_COLOURS[5 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <GhostArt />
+            <span className="title">Ghost House</span>
+            <span className="meta">
+              <span className="tag">Play softly and loudly</span>
             </span>
           </button>
         </div>

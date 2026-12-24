@@ -13,13 +13,13 @@ const COLOURS = {
 
 type Shape = 'round' | 'square' | 'flower' | 'drop';
 
-const SHAPES: Record<Shape, React.ReactNode> = {
-  round: <circle cx="50" cy="52" r="40" />,
-  square: <rect x="12" y="14" width="76" height="76" rx="26" />,
-  flower: (
-    <path d="M50 8c8 0 12 7 14 11 5-2 13-3 18 3s2 13 0 17c4 3 9 9 6 16s-10 9-15 9c0 5-3 13-10 15s-11-3-13-6c-3 3-8 8-14 6s-9-10-9-15c-5 0-12-2-15-9s2-13 6-16c-2-4-5-11 0-17s13-5 18-3c2-4 6-11 14-11z" />
-  ),
-  drop: <path d="M50 8c14 16 38 34 38 54a38 38 0 0 1-76 0c0-20 24-38 38-54z" />,
+/** Outlines in a 100 × 100 box (Ghost House also draws them on its canvas). */
+const SHAPES: Record<Shape, string> = {
+  round: 'M10 52a40 40 0 1 0 80 0a40 40 0 1 0-80 0z',
+  square: 'M38 14h24a26 26 0 0 1 26 26v24a26 26 0 0 1-26 26h-24a26 26 0 0 1-26-26v-24a26 26 0 0 1 26-26z',
+  flower:
+    'M50 8c8 0 12 7 14 11 5-2 13-3 18 3s2 13 0 17c4 3 9 9 6 16s-10 9-15 9c0 5-3 13-10 15s-11-3-13-6c-3 3-8 8-14 6s-9-10-9-15c-5 0-12-2-15-9s2-13 6-16c-2-4-5-11 0-17s13-5 18-3c2-4 6-11 14-11z',
+  drop: 'M50 8c14 16 38 34 38 54a38 38 0 0 1-76 0c0-20 24-38 38-54z',
 };
 
 export const AVATARS: string[] = (
@@ -48,11 +48,17 @@ function parse(id: string): { colour: string; shape: Shape; face: number } {
   return { colour: COLOURS[c], shape: s, face: AVATARS.indexOf(known) % 3 };
 }
 
+/** A character's colour and outline, for drawing it somewhere other than an SVG. */
+export function avatarLook(id: string): { colour: string; outline: string; face: number } {
+  const { colour, shape, face } = parse(id);
+  return { colour, outline: SHAPES[shape], face };
+}
+
 export function Avatar({ id, size = 40 }: { id: string; size?: number }) {
   const { colour, shape, face } = parse(id);
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className="avatar" aria-hidden>
-      <g fill={colour}>{SHAPES[shape]}</g>
+      <path d={SHAPES[shape]} fill={colour} />
       {/* Eyes */}
       {face === 2 ? (
         <path d="M33 50q5-6 10 0M57 50q5-6 10 0" stroke="#1B1F3B" strokeWidth="4.5" fill="none" strokeLinecap="round" />

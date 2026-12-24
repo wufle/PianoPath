@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { appSounding, bus, micGate, micInput } from './bus';
+import { appSounding, bus, micGate, micInput, micTuning } from './bus';
+import { micStrength } from '../music/touch';
 import { NoteTracker, detectPitch, rms } from './pitch';
 
 export type MicStatus = 'off' | 'starting' | 'on' | 'error';
@@ -55,10 +56,15 @@ export function useMic(enabled: boolean, sensitivity: number) {
         setStatus('on');
 
         let frames = 0;
+        // The last few levels: a note is noticed just after its loudest moment.
+        const recent: number[] = [];
         timer = window.setInterval(() => {
           analyser.getFloatTimeDomainData(buf);
           const lvl = rms(buf);
           if (++frames % 3 === 0) setLevel(lvl);
+          recent.push(lvl);
+          if (recent.length > 4) recent.shift();
+          trackerRef.current.scale = micTuning.threshold;
           const now = performance.now();
           // Ignore input while the app is demonstrating a song.
           const gated = now < micGate.until;
@@ -70,7 +76,13 @@ export function useMic(enabled: boolean, sensitivity: number) {
               if (until !== undefined && until > now) continue;
               current = ev.midi;
               setHeard(ev.midi);
-              bus.emit({ type: 'on', midi: ev.midi, velocity: 90, source: 'mic' });
+              bus.emit({
+                type: 'on',
+                midi: ev.midi,
+                velocity: 90,
+                source: 'mic',
+                strength: micStrength(Math.max(...recent)),
+              });
             } else if (ev.midi === current) {
               current = null;
               setHeard(null);

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { bus } from './bus';
+import { bus, touchDial } from './bus';
 
 /**
  * Two rows of a computer keyboard laid out like piano keys:
@@ -48,7 +48,7 @@ export function useComputerKeys(base: number, enabled = true): void {
       if (off === undefined || down.has(e.code)) return;
       const midi = base + off;
       down.set(e.code, midi);
-      bus.emit({ type: 'on', midi, velocity: 90, source: 'keys' });
+      bus.emit({ type: 'on', midi, velocity: touchDial.keys, source: 'keys' });
     };
     const onUp = (e: KeyboardEvent) => {
       const midi = down.get(e.code);
