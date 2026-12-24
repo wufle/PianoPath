@@ -57,7 +57,7 @@
     height: 100px;
   }
 
-  /* "Press a C", listening games and Echo Parrot. */
+  /* "Press a C", and listening games. */
   .app .find-top {
     min-height: 0;
     gap: 4px;
@@ -70,10 +70,6 @@
   }
   .app .find-top .msg {
     font-size: 1rem;
-  }
-  .app .parrot-stage .parrot {
-    height: 84px;
-    width: auto;
   }
 
   .app .panel {

@@ -133,15 +133,6 @@ const FUN = {
   ],
   copyWrong: ['Oops! Listen again.', 'Not that one! Listen again.', 'Hmm, close! Listen again.'],
   copyRight: ['Copy-paste perfect!', 'Your ears are elite!', 'Big W!', 'Perfect echo!', 'Exactly right!'],
-  parrotRight: [
-    'Squawk! Perfect echo!',
-    'Pretty bird! One more note.',
-    'Feather-tastic!',
-    'Big W! One more note.',
-    'Your ears are elite!',
-  ],
-  parrotWrong: ['Squawk! Lost a feather. Watch the keys!', 'Oops! One feather gone. Watch the keys this time.'],
-  parrotOver: ['Out of feathers! That was epic.', 'All out of feathers! What a run.'],
 };
 
 /** Praise for a finished song. */
@@ -235,19 +226,6 @@ export const say = {
   },
   get copyRight() {
     return fun ? FUN.copyRight : ['Yes!', 'Perfect copy!', 'Well done!'];
-  },
-  parrotIntro: "Hi, I'm Echo the parrot! I sing a tune, then you copy it. Each time, my tune gets one note longer.",
-  get parrotRight() {
-    return fun ? FUN.parrotRight : ['Yes! One more note.', 'Well done! One more note.', 'Perfect! One more note.'];
-  },
-  get parrotWrong() {
-    return fun ? oneOf(FUN.parrotWrong) : 'Oops! You lost a feather. Listen again, and watch the keys.';
-  },
-  get parrotOver() {
-    return fun ? oneOf(FUN.parrotOver) : 'Out of feathers! Great game.';
-  },
-  get parrotRecord() {
-    return fun ? 'New high score! Legendary!' : 'That is a new record!';
   },
   ghost: {
     intro: "Two rules. Don't wake them. And if something gets in your way, hit a key like you mean it.",
@@ -379,11 +357,6 @@ export function allPhrases(): string[] {
     all(() => say.copyIntro);
     all(() => say.copyWrong);
     say.copyRight.forEach(add);
-    add(say.parrotIntro);
-    say.parrotRight.forEach(add);
-    all(() => say.parrotWrong);
-    all(() => say.parrotOver);
-    add(say.parrotRecord);
     Object.values(say.done).forEach((d) => add(say.doneLine(d)));
   }
   fun = wasFun;
