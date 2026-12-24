@@ -49,75 +49,75 @@ export interface Room {
 
 export const ROOMS: Record<RoomId, Room> = {
   hall: {
-    wall: '#4B3F86',
-    motif: '#5B4E9C',
+    wall: '#3B4654',
+    motif: '#475565',
     paper: 'damask',
-    panel: '#3A2A5C',
-    floor: '#6A4468',
-    accent: '#C2486E',
+    panel: '#2A222E',
+    floor: '#4A3A40',
+    accent: '#8E2F3A',
     props: ['window', 'portrait', 'clock', 'plant', 'portrait', 'window', 'armchair', 'web'],
   },
   library: {
-    wall: '#2F5C5C',
-    motif: '#3A6E6B',
+    wall: '#2C4A46',
+    motif: '#365A54',
     paper: 'stripes',
-    panel: '#4A2F3E',
-    floor: '#6B4A42',
-    accent: '#D9943A',
+    panel: '#33222A',
+    floor: '#4A342F',
+    accent: '#8A5A2A',
     props: ['books', 'window', 'globe', 'books', 'armchair', 'books', 'portrait', 'clock'],
   },
   kitchen: {
-    wall: '#5A6FA0',
-    motif: '#6C82B4',
+    wall: '#5C6E66',
+    motif: '#4A5A53',
     paper: 'tiles',
-    panel: '#3C4470',
-    floor: '#7A5A66',
-    accent: '#E0674F',
+    panel: '#2F3A3C',
+    floor: '#4E4644',
+    accent: '#9A3B2E',
     props: ['pans', 'stove', 'window', 'plates', 'table', 'pans', 'web', 'plates'],
   },
   gallery: {
-    wall: '#7A3B57',
-    motif: '#8C4A66',
+    wall: '#5A2A34',
+    motif: '#6C3640',
     paper: 'diamonds',
-    panel: '#4A2246',
-    floor: '#5E3B55',
-    accent: '#F2B544',
+    panel: '#2C1820',
+    floor: '#40282E',
+    accent: '#A87A2E',
     props: ['portrait', 'bust', 'portrait', 'armour', 'window', 'portrait', 'plant', 'bust'],
   },
   nursery: {
-    wall: '#4A62A8',
-    motif: '#8FA5E0',
+    wall: '#5A4A66',
+    motif: '#75627F',
     paper: 'stars',
-    panel: '#6A5AA0',
-    floor: '#8A6A7E',
-    accent: '#FF9EC4',
+    panel: '#3E3048',
+    floor: '#54424E',
+    accent: '#A65A72',
     props: ['mobile', 'horse', 'window', 'boxes', 'cot', 'portrait', 'mobile', 'plant'],
   },
   music: {
-    wall: '#34657A',
-    motif: '#417890',
+    wall: '#2C4454',
+    motif: '#365264',
     paper: 'damask',
-    panel: '#3A2F55',
-    floor: '#74504E',
-    accent: '#E8B44C',
+    panel: '#241E2C',
+    floor: '#4C3634',
+    accent: '#9A7434',
     props: ['piano', 'window', 'stand', 'portrait', 'harp', 'chandelier', 'stand', 'bust'],
   },
   attic: {
-    wall: '#5C4658',
-    motif: '#4C3849',
+    wall: '#4A3F3C',
+    motif: '#3A302E',
     paper: 'planks',
-    panel: '#3D2C3E',
-    floor: '#6B4D49',
-    accent: '#7FA05A',
+    panel: '#2A2222',
+    floor: '#46362F',
+    accent: '#5F7A3A',
     props: ['trunk', 'window', 'dummy', 'web', 'boxes', 'clock', 'trunk', 'globe'],
   },
   ballroom: {
-    wall: '#5B2F6E',
-    motif: '#703F86',
+    wall: '#3E2444',
+    motif: '#502E58',
     paper: 'damask',
-    panel: '#2E1D4E',
-    floor: '#7D5A78',
-    accent: '#FFC23D',
+    panel: '#1C1226',
+    floor: '#48344A',
+    accent: '#A02C3C',
     props: ['column', 'window', 'banner', 'chandelier', 'column', 'armour', 'banner', 'portrait'],
   },
 };
@@ -299,7 +299,7 @@ export function drawWalls(ctx: Ctx, room: Room, cam: number, w: number, floorY: 
   ctx.globalAlpha = 0.5;
   ctx.fillRect(0, floorY + 0.22, w, 0.75);
   ctx.globalAlpha = 0.55;
-  ctx.fillStyle = '#FFE3A0';
+  ctx.fillStyle = '#8A7A58';
   ctx.fillRect(0, floorY + 0.29, w, 0.05);
   ctx.fillRect(0, floorY + 0.84, w, 0.05);
   ctx.globalAlpha = 1;
@@ -346,6 +346,154 @@ export function drawProps(ctx: Ctx, room: Room, v: HouseView): LightSpot[] {
     if (light) lights.push({ ...light, x: light.x + at - v.cam, y: light.y + v.floorY });
   }
   return lights;
+}
+
+/** What earlier visitors left on the walls. */
+const SCRAWLS = [
+  'GET OUT',
+  'it heard you',
+  'one star. would not haunt again',
+  'nice hat',
+  'DON’T LOOK UP',
+  'still here. send snacks',
+  'shhh',
+  'THEY LIE',
+  'day 412',
+  'behind you',
+  'wifi: none',
+  'too loud',
+] as const;
+
+/** Scratches, cracks and messages between the furniture. */
+export function drawScrawls(ctx: Ctx, cam: number, w: number, floorY: number): void {
+  const gap = 5.6;
+  for (let i = Math.floor(cam / gap) - 1; i * gap - cam < w + 4; i++) {
+    const x = i * gap + 2.2 + fixed(i * 2.7) * 1.4 - cam;
+    const y = floorY - 3.6 - fixed(i * 5.1) * 2.6;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate((fixed(i * 1.3) - 0.5) * 0.22);
+    const kind = ((i % 3) + 3) % 3;
+    if (kind === 0) {
+      ctx.fillStyle = 'rgba(236, 226, 200, 0.85)';
+      ctx.font = "700 0.5px 'Bricolage Grotesque', system-ui, sans-serif";
+      ctx.textAlign = 'center';
+      const at = Math.floor(i / 3);
+      const text = SCRAWLS[((at % SCRAWLS.length) + SCRAWLS.length) % SCRAWLS.length]!;
+      // Each letter a little off, like something scratched in a hurry.
+      const letters = [...text];
+      const size = letters.length > 14 ? 0.3 : 0.46;
+      letters.forEach((c, k) => {
+        ctx.save();
+        ctx.translate((k - (letters.length - 1) / 2) * size * 0.95, (fixed(i + k * 3) - 0.5) * 0.12);
+        ctx.rotate((fixed(i + k) - 0.5) * 0.3);
+        ctx.scale(size / 0.42, (size / 0.42) * (1 + fixed(k + i) * 0.25));
+        ctx.fillText(c, 0, 0);
+        ctx.restore();
+      });
+    } else if (kind === 1) {
+      // Four claws, once.
+      ctx.fillStyle = 'rgba(6, 4, 12, 0.75)';
+      for (let k = 0; k < 4; k++) {
+        const top = -0.9 + fixed(i + k) * 0.25;
+        ctx.beginPath();
+        ctx.moveTo(k * 0.3, top);
+        ctx.quadraticCurveTo(k * 0.3 - 0.22, 0, k * 0.3 - 0.5, 1.1 - fixed(i * 2 + k) * 0.4);
+        ctx.quadraticCurveTo(k * 0.3 - 0.1, 0, k * 0.3, top);
+        ctx.fill();
+      }
+    } else {
+      ctx.strokeStyle = 'rgba(6, 4, 12, 0.7)';
+      ctx.lineWidth = 0.05;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(0, -1.2);
+      for (let k = 1; k < 6; k++) ctx.lineTo((fixed(i * 7 + k) - 0.5) * 0.9, -1.2 + k * 0.45);
+      ctx.moveTo((fixed(i * 7 + 2) - 0.5) * 0.9, -0.3);
+      ctx.lineTo(0.8, 0.1);
+      ctx.lineTo(1.0, 0.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+/** The house's own eye, opening in the wallpaper. `look` -1 to 1; `wide` = it saw you. */
+export function drawEye(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  r: number,
+  open: number,
+  look: number,
+  wide: boolean,
+  t: number,
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(r, r);
+  const lid = open * 0.72;
+  const almond = (k: number) => {
+    ctx.beginPath();
+    ctx.moveTo(-1.05 * k, 0);
+    ctx.quadraticCurveTo(0, -lid * 1.75 * k - 0.02, 1.05 * k, 0);
+    ctx.quadraticCurveTo(0, lid * 1.55 * k + 0.02, -1.05 * k, 0);
+    ctx.closePath();
+  };
+  // The wall creases around it, even when it's shut.
+  ctx.strokeStyle = 'rgba(6, 4, 12, 0.6)';
+  ctx.lineWidth = 0.035;
+  for (const k of [1.14, 1.3]) {
+    almond(k);
+    ctx.stroke();
+  }
+  almond(1.05);
+  ctx.fillStyle = '#0B0710';
+  ctx.fill();
+  if (open > 0.03) {
+    almond(0.98);
+    ctx.save();
+    ctx.clip();
+    const white = ctx.createRadialGradient(0, 0, 0.1, 0, 0, 1.05);
+    white.addColorStop(0, '#F3EBC9');
+    white.addColorStop(1, '#8E5A4A');
+    ctx.fillStyle = white;
+    ctx.fillRect(-1.1, -1.4, 2.2, 2.8);
+    ctx.strokeStyle = 'rgba(180, 30, 30, 0.7)';
+    ctx.lineWidth = 0.02;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU + fixed(i);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 1.05, Math.sin(a) * 0.8);
+      ctx.quadraticCurveTo(Math.cos(a + 0.25) * 0.8, Math.sin(a + 0.25) * 0.6, Math.cos(a) * 0.55, Math.sin(a) * 0.45);
+      ctx.stroke();
+    }
+    const px = look * 0.42;
+    const iris = ctx.createRadialGradient(px, 0, 0.05, px, 0, 0.44);
+    iris.addColorStop(0, wide ? '#FFE15A' : '#C8FF6B');
+    iris.addColorStop(0.7, wide ? '#E0391F' : '#4E8F2A');
+    iris.addColorStop(1, '#12200A');
+    ctx.fillStyle = iris;
+    ctx.beginPath();
+    ctx.arc(px, 0, 0.43, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#050308';
+    ctx.beginPath();
+    ctx.ellipse(px, 0, wide ? 0.05 : 0.1 + Math.sin(t * 2.2) * 0.03, 0.37, 0, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.arc(px - 0.15, -0.17, 0.06, 0, TAU);
+    ctx.fill();
+    // The lid's shadow.
+    const s = ctx.createLinearGradient(0, -lid, 0, 0);
+    s.addColorStop(0, 'rgba(5, 3, 8, 0.75)');
+    s.addColorStop(1, 'rgba(5, 3, 8, 0)');
+    ctx.fillStyle = s;
+    ctx.fillRect(-1.1, -1.4, 2.2, 1.4);
+    ctx.restore();
+  }
+  ctx.restore();
 }
 
 interface PropInfo {

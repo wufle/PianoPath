@@ -238,7 +238,7 @@ export function Home({
             <GhostArt />
             <span className="title">Ghost House</span>
             <span className="meta">
-              <span className="tag">Play softly and loudly</span>
+              <span className="tag">Stay quiet. Or don’t.</span>
             </span>
           </button>
           <button
@@ -249,7 +249,7 @@ export function Home({
             <FrogArt />
             <span className="title">Frog Leap</span>
             <span className="meta">
-              <span className="tag">Hop by steps and skips</span>
+              <span className="tag">Outrun the gator</span>
             </span>
           </button>
           <button

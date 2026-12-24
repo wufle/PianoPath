@@ -4,13 +4,20 @@ import {
   FrogGame,
   HELP_AFTER,
   SPLASH_LOCK,
-  frogStars,
+  EMPTY_STASH,
+  TOO_CLOSE,
+  WRONG_GAIN,
+  endlessRank,
+  frogRank,
   hopName,
   hopSize,
   hopWords,
   hopsOnSign,
   isFrogRecords,
+  isFrogStash,
   makePath,
+  multiplierFor,
+  newSkins,
   padsFor,
   rng,
   withFrogBest,
@@ -51,7 +58,7 @@ describe('paths', () => {
     '%s: always joined up, on the pads, and home at the end',
     (_, l) => {
       const pads = padsFor(l);
-      for (let seed = 1; seed <= 200; seed++) {
+      for (let seed = 1; seed <= (l.endless ? 3 : 200); seed++) {
         const path = makePath(l, rng(seed));
         expect(path).toHaveLength(l.hops + l.run);
         let at = l.start;
@@ -65,12 +72,12 @@ describe('paths', () => {
           at = h.to;
         }
         expect(at).toBe(l.start);
-        expect(path.filter((h) => h.golden)).toHaveLength(l.run);
+        if (!l.endless) expect(path.filter((h) => h.golden)).toHaveLength(l.run);
       }
     },
   );
   it('uses every size and cue a level has, nearly always', () => {
-    for (const l of FROG_LEVELS) {
+    for (const l of FROG_LEVELS.filter((x) => !x.endless)) {
       let all = 0;
       for (let seed = 1; seed <= 100; seed++) {
         const path = makePath(l, rng(seed * 77));
@@ -97,18 +104,14 @@ describe('FrogGame', () => {
     expect(g.hop).toBe(g.path[0]);
   });
 
-  it('a perfect crossing fills the jar and earns three stars', () => {
+  it('a perfect run is an S with every firefly', () => {
     const g = begin('mix');
-    for (const h of g.path) {
-      const r = g.press(h.to);
-      expect(r).toMatchObject({ type: 'hop', clean: true });
-    }
+    for (const h of g.path) expect(g.press(h.to)).toMatchObject({ type: 'hop', clean: true });
     expect(g.finished).toBe(true);
-    expect(g.flies).toBe(g.maxFlies);
-    expect(g.maxFlies).toBe(10 + 4 * 2);
-    expect(g.stars).toBe(3);
+    expect(g.rank).toBe('S');
+    expect(g.flies).toBe(12 + 4 * 2);
     expect(g.press(60)).toBeNull();
-    expect(g.tune).toHaveLength(15);
+    expect(g.tune).toHaveLength(17);
   });
 
   it('a wrong hop splashes, says what it was, and stays put', () => {
@@ -121,6 +124,7 @@ describe('FrogGame', () => {
     wait(g, SPLASH_LOCK + 0.1);
     expect(g.press(62)).toMatchObject({ type: 'hop', clean: false });
     expect(g.flies).toBe(0);
+    expect(g.score).toBeLessThan(50);
     expect(g.help).toBe(false);
   });
 
@@ -162,14 +166,65 @@ describe('FrogGame', () => {
     expect(g.press(g.hop!.to)).toMatchObject({ clean: true });
   });
 
-  it('pads sink on the levels that say so, and never before the start', () => {
+  it('the gator waits for the start, then closes in and eats you', () => {
     const g = new FrogGame(level('bass'), 9);
     expect(wait(g, 30)).toEqual([]);
     g.press(48);
-    const events = wait(g, 14.2).map((e) => e.type);
-    expect(events).toContain('sunk');
-    expect(g.splashes).toBe(1);
-    expect(g.dry).toBeGreaterThan(0.9);
+    const events = wait(g, g.hunt).map((e) => e.type);
+    expect(events).toEqual(['help', 'close', 'caught']);
+    expect(g.rank).toBe('D');
+    expect(g.press(g.target)).toBeNull();
+  });
+
+  it('wrong notes let it gain, clean hops shake it off, quick ones more', () => {
+    const g = begin('mix');
+    const start = g.danger;
+    g.press(wrongKey(g));
+    expect(g.danger).toBeCloseTo(start + WRONG_GAIN);
+    wait(g, SPLASH_LOCK + 0.1);
+    g.press(g.hop!.to);
+    const slow = begin('mix');
+    const quick = begin('mix');
+    slow.danger = quick.danger = 0.5;
+    wait(slow, 5);
+    slow.danger = 0.5;
+    slow.press(slow.hop!.to);
+    quick.press(quick.hop!.to);
+    expect(quick.danger).toBeLessThan(slow.danger);
+    expect(quick.score).toBeGreaterThan(slow.score);
+  });
+
+  it('a slow but careful beginner gets across every swamp', () => {
+    for (const l of FROG_LEVELS.filter((x) => !x.endless)) {
+      const g = begin(l.id, 11);
+      while (!g.over) {
+        wait(g, 2.4);
+        g.press(g.hop!.to);
+      }
+      expect(g.finished, l.id).toBe(true);
+      expect(g.danger, l.id).toBeLessThan(TOO_CLOSE);
+    }
+  });
+
+  it('too many wrong notes and it is over', () => {
+    const g = begin('steps');
+    for (let i = 0; i < 4; i++) {
+      const r = g.press(wrongKey(g));
+      expect(r).toMatchObject({ type: 'wrong', caught: i === 3 });
+      if (!g.over) wait(g, SPLASH_LOCK + 0.1);
+    }
+    expect(g.caught).toBe(true);
+  });
+
+  it('endless speeds up and hides a golden run now and then', () => {
+    const g = begin('endless');
+    const before = g.hunt;
+    for (let i = 0; i < 45; i++) g.press(g.hop!.to);
+    expect(g.hunt).toBeCloseTo(before / 2);
+    g.done = 13;
+    expect(hopsOnSign(g)).toMatchObject({ index: 1 });
+    expect(hopsOnSign(g).hops).toHaveLength(4);
+    expect(g.tune).toHaveLength(14);
   });
 
   it('a run of clean hops builds and breaks', () => {
@@ -185,22 +240,37 @@ describe('FrogGame', () => {
   it('shows the golden run all at once', () => {
     const g = begin('mix');
     expect(hopsOnSign(g).hops).toHaveLength(1);
-    for (let i = 0; i < 11; i++) g.press(g.hop!.to);
+    for (let i = 0; i < 13; i++) g.press(g.hop!.to);
     expect(hopsOnSign(g)).toMatchObject({ index: 1 });
     expect(hopsOnSign(g).hops).toHaveLength(4);
   });
 });
 
-describe('stars and records', () => {
-  it('gives a star for crossing, more for clean hops', () => {
-    expect([frogStars(0, 12), frogStars(8, 12), frogStars(11, 12)]).toEqual([1, 2, 3]);
+describe('score, ranks and unlocks', () => {
+  it('builds a multiplier and says when it goes up', () => {
+    expect([0, 4, 5, 10, 18].map(multiplierFor)).toEqual([1, 1, 2, 3, 4]);
+    const g = begin('mix');
+    const ups = g.path.slice(0, 5).map((h) => {
+      const r = g.press(h.to);
+      return r?.type === 'hop' && r.levelUp;
+    });
+    expect(ups).toEqual([false, false, false, false, true]);
   });
-  it('keeps the best of each', () => {
-    let r = withFrogBest({}, 'steps', 2, 9);
-    r = withFrogBest(r, 'steps', 1, 12);
-    expect(r).toEqual({ steps: { stars: 2, flies: 12 } });
+  it('ranks', () => {
+    expect([frogRank(14, 14), frogRank(13, 14), frogRank(10, 14), frogRank(2, 14)]).toEqual(['S', 'A', 'B', 'C']);
+    expect([endlessRank(3), endlessRank(60)]).toEqual(['D', 'S']);
+  });
+  it('keeps the best of each, and forgets the old firefly records', () => {
+    let r = withFrogBest({}, 'steps', { score: 900, rank: 'A', hops: 14 });
+    r = withFrogBest(r, 'steps', { score: 1200, rank: 'C', hops: 12 });
+    expect(r).toEqual({ steps: { score: 1200, rank: 'A', hops: 14 } });
     expect(isFrogRecords(r)).toBe(true);
-    expect(isFrogRecords({ a: 1 })).toBe(false);
-    expect(isFrogRecords([])).toBe(false);
+    expect(isFrogRecords({ steps: { stars: 3, flies: 16 } })).toBe(false);
+  });
+  it('fireflies open frogs', () => {
+    expect(newSkins(30, 105).map((k) => k.id)).toEqual(['toxic', 'ninja']);
+    expect(newSkins(40, 60)).toEqual([]);
+    expect(isFrogStash(EMPTY_STASH)).toBe(true);
+    expect(isFrogStash({ flies: 3, skin: 'nope' })).toBe(false);
   });
 });

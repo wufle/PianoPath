@@ -1,32 +1,30 @@
 /**
- * Frog Leap's sounds, all made here (no recordings): croaks, plops, splashes,
- * a chime for each firefly, the frog choir's voice, and the pond around it
- * (lapping water, birds in the morning, crickets and far-off frogs at night).
+ * Frog Leap's sounds, all made here (no recordings): croaks, splashes, the
+ * gator's growl and snap, night-time swamp noises, and the drum machine that
+ * drives a run and drops the remix at the end.
  *
- * They stay soft and mostly unpitched, so the interval the player just played
- * is always the clearest thing to hear.
+ * During a run it's drums and noises only, no tunes, so the interval the player
+ * just played is always the clearest thing to hear.
  */
 import { markAppSounding, micGate } from '../input/bus';
 import { synth } from './synth';
 import { VOICES, type VoiceDef } from './voices';
 
-/** The choir: a round, reedy "ohm" with a little wobble between its two halves. */
-const CHOIR: VoiceDef = {
-  ...VOICES.bells,
-  label: 'Frog choir',
+/** The lead in the remix: a fat, slightly dirty synth. */
+const LEAD: VoiceDef = {
+  ...VOICES.synth,
+  label: 'Remix lead',
   partials: [
-    { type: 'triangle', mult: 1, gain: 1 },
-    { type: 'sawtooth', mult: 1, gain: 0.22, detune: 9 },
-    { type: 'sine', mult: 0.5, gain: 0.5 },
-    { type: 'sine', mult: 2, gain: 0.18 },
+    { type: 'sawtooth', mult: 1, gain: 0.6, detune: -9 },
+    { type: 'sawtooth', mult: 1, gain: 0.6, detune: 9 },
+    { type: 'square', mult: 0.5, gain: 0.3 },
   ],
-  attack: 0.018,
+  attack: 0.006,
   decay: 0.16,
   sustain: 0.5,
-  fade: null,
-  release: 0.16,
-  filter: { base: 1500, vel: 1200, end: 0.45, time: 0.3, q: 2.2 },
-  level: 0.13,
+  release: 0.14,
+  filter: { base: 1300, vel: 3800, end: 0.35, time: 0.25, q: 3 },
+  level: 0.1,
 };
 
 let noiseBuffer: AudioBuffer | null = null;
@@ -167,36 +165,184 @@ export const pondSounds = {
       blip(g.ctx, g.master, t + 0.25 + i * 0.07 + Math.random() * 0.03, f, f * 1.9, 0.055, 0.05);
     }
   },
+  /** The gator, somewhere behind you. */
+  growl() {
+    const g = synth.graph();
+    if (!g) return;
+    deafen(900);
+    const t = g.ctx.currentTime + 0.01;
+    croakPart(g.ctx, g.master, t, 46, 0.8, 0.9, 210);
+    croakPart(g.ctx, g.master, t + 0.05, 61, 0.7, 0.5, 340);
+  },
+  /** Jaws. */
+  snap() {
+    const g = synth.graph();
+    if (!g) return;
+    deafen(900);
+    const t = g.ctx.currentTime + 0.3;
+    wash(g.ctx, g.master, t - 0.28, 0.3, 0.12, 700, 4200);
+    wash(g.ctx, g.master, t, 0.05, 0.28, 7000, 1800);
+    blip(g.ctx, g.master, t, 190, 38, 0.28, 0.34);
+    wash(g.ctx, g.master, t + 0.03, 0.9, 0.22, 3800, 240);
+    // Swallowed.
+    blip(g.ctx, g.master, t + 1.05, 170, 60, 0.16, 0.22);
+    blip(g.ctx, g.master, t + 1.24, 120, 260, 0.09, 0.12);
+  },
+  /** The multiplier goes up. */
+  levelUp(step: number) {
+    const g = synth.graph();
+    if (!g) return;
+    deafen(300);
+    const t = g.ctx.currentTime + 0.005;
+    wash(g.ctx, g.master, t, 0.35, 0.09, 1200, 9000);
+    for (let i = 0; i < step; i++) blip(g.ctx, g.master, t + i * 0.06, 500, 1500, 0.07, 0.06, 'square');
+  },
   /** A firefly reaches the jar. */
   fly(golden: boolean) {
-    const now = synth.now();
-    const notes = golden ? [91, 96, 103] : [96, 103];
-    notes.forEach((m, i) => {
-      synth.tone(VOICES.bells, m, now + i * 0.06, 0.12, 26);
-      markAppSounding(m, 0.4);
-    });
-  },
-  /** One note of the crossing, sung by a frog. */
-  sing(midi: number, seconds: number) {
-    synth.tone(CHOIR, midi, synth.now(), seconds, 105);
-    synth.tone(CHOIR, midi - 12, synth.now(), seconds, 45);
-    markAppSounding(midi, seconds + 0.2);
-    markAppSounding(midi - 12, seconds + 0.2);
-  },
-  /** The whole choir at the end: a major chord on the home note. */
-  chord(root: number) {
-    [root - 12, root, root + 4, root + 7, root + 12].forEach((m, i) => {
-      synth.tone(CHOIR, m, synth.now() + i * 0.035, 0.9, 78);
-      markAppSounding(m, 1.4);
-    });
+    const g = synth.graph();
+    if (!g) return;
+    const t = g.ctx.currentTime + 0.003;
+    blip(g.ctx, g.master, t, 1900, 3400, 0.05, 0.03, 'triangle');
+    if (golden) blip(g.ctx, g.master, t + 0.06, 2400, 4200, 0.07, 0.03, 'triangle');
   },
 };
 
+/** Beats a minute. Half a beat is one note of the remix. */
+const BPM = 112;
+export const REMIX_NOTE = 60 / BPM / 2;
+/** Drums sit under the player's piano. */
+const BEAT_LEVEL = 0.62;
+/** 16 steps to the bar: which drums play, by how hot the streak is (0–3). Upper case hits harder. */
+const GROOVES = [
+  { kick: 'X.....x...x.....', snare: '........o.......', hat: 'x...x...x...x...' },
+  { kick: 'X.....x...X.....', snare: '....X.......X...', hat: 'x.x.x.x.x.x.x.x.' },
+  { kick: 'X..x..X...X..x..', snare: '....X.......X..o', hat: 'x.xxx.x.x.xxx.xx' },
+  { kick: 'X..x..X.x.X..x.x', snare: '....X..o....X.oo', hat: 'xxxxx.xxxxxxxoxo' },
+] as const;
+
 /**
- * The pond in the background. Returns a function that stops it. Nothing plays
+ * The beat under a run. It gets busier with the streak (`heat`), thumps like a
+ * heart when the gator is close (`scare`), ducks for listening, and plays the
+ * finished run back as a remix.
+ */
+export class SwampBeat {
+  private bus: GainNode | null = null;
+  private timer = 0;
+  private nextAt = 0;
+  private step = 0;
+  heat = 0;
+  scare = 0;
+  private stopped = false;
+  private remixing = false;
+
+  start() {
+    const tick = () => {
+      const g = synth.graph();
+      if (!g || this.stopped || document.hidden) return;
+      if (!this.bus) {
+        this.bus = g.ctx.createGain();
+        this.bus.gain.value = BEAT_LEVEL;
+        this.bus.connect(g.master);
+      }
+      const now = g.ctx.currentTime;
+      if (this.nextAt < now) this.nextAt = now + 0.06;
+      while (this.nextAt < now + 0.18) {
+        this.playStep(g.ctx, this.bus, this.nextAt);
+        this.nextAt += REMIX_NOTE / 2;
+        this.step++;
+      }
+    };
+    tick();
+    this.timer = window.setInterval(tick, 45);
+  }
+
+  private playStep(ctx: AudioContext, out: AudioNode, at: number) {
+    const i = this.step % 16;
+    const groove = GROOVES[this.remixing ? 3 : Math.min(3, this.heat)]!;
+    const k = groove.kick[i];
+    if (k !== '.') blip(ctx, out, at, 135, 44, 0.24, k === 'X' ? 0.42 : 0.26);
+    const s = groove.snare[i];
+    if (s !== '.') {
+      wash(ctx, out, at, 0.13, s === 'X' ? 0.17 : 0.06, 7500, 1300);
+      if (s === 'X') blip(ctx, out, at, 230, 150, 0.09, 0.12);
+    }
+    const h = groove.hat[i];
+    if (h !== '.') this.hat(ctx, out, at, h === 'o' ? 0.13 : 0.035);
+    // A heartbeat when it's right behind you.
+    if (this.scare > 0 && !this.remixing && (i % 8 === 0 || i % 8 === 2))
+      blip(ctx, out, at, 78, 40, 0.2, 0.3 * this.scare);
+  }
+
+  private hat(ctx: AudioContext, out: AudioNode, at: number, dur: number) {
+    const src = ctx.createBufferSource();
+    src.buffer = noise(ctx);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 7800;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.06, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    src.connect(hp).connect(g).connect(out);
+    src.start(at, Math.random() * 2);
+    src.stop(at + dur + 0.01);
+  }
+
+  /** Drop out for a moment so a hop can be heard. */
+  duck(seconds: number) {
+    const g = synth.graph();
+    if (!g || !this.bus) return;
+    const t = g.ctx.currentTime;
+    this.bus.gain.cancelScheduledValues(t);
+    this.bus.gain.setTargetAtTime(0.12, t, 0.03);
+    this.bus.gain.setTargetAtTime(BEAT_LEVEL, t + seconds, 0.12);
+  }
+
+  /**
+   * The run as a tune over the full beat with a sub bass. Returns the seconds
+   * until its first note, so the picture can keep time (each note is REMIX_NOTE).
+   */
+  remix(tune: readonly number[]): number {
+    const g = synth.graph();
+    if (!g) return 0.6;
+    this.remixing = true;
+    this.step = 0;
+    this.nextAt = g.ctx.currentTime + 0.5;
+    const t0 = this.nextAt;
+    const root = tune[0]!;
+    tune.forEach((m, i) => {
+      const at = t0 + i * REMIX_NOTE;
+      synth.tone(LEAD, m, at, REMIX_NOTE * 0.8, 100);
+      markAppSounding(m, at - synth.now() + REMIX_NOTE + 0.2);
+      if (i % 4 === 0 || i % 8 === 3)
+        blip(g.ctx, g.master, at, 65.4 * 2 ** ((root % 12) / 12), 63 * 2 ** ((root % 12) / 12), 0.42, 0.22);
+    });
+    const end = t0 + tune.length * REMIX_NOTE;
+    [root, root + 7, root + 12].forEach((m) => {
+      synth.tone(LEAD, m, end, 0.9, 85);
+      markAppSounding(m, end - synth.now() + 1.2);
+    });
+    micGate.until = Math.max(micGate.until, performance.now() + (end - synth.now() + 1) * 1000);
+    return t0 - g.ctx.currentTime;
+  }
+
+  stop(fade = 0.12) {
+    if (this.stopped) return;
+    this.stopped = true;
+    clearInterval(this.timer);
+    const g = synth.graph();
+    const bus = this.bus;
+    if (!g || !bus) return;
+    bus.gain.cancelScheduledValues(g.ctx.currentTime);
+    bus.gain.setTargetAtTime(0, g.ctx.currentTime, fade);
+    setTimeout(() => bus.disconnect(), fade * 8000 + 300);
+  }
+}
+
+/**
+ * The swamp in the background. Returns a function that stops it. Nothing plays
  * until the browser allows sound, so it keeps trying.
  */
-export function startPondAmbience(sky: 'morning' | 'sunset' | 'night'): () => void {
+export function startPondAmbience(): () => void {
   let stopWater: (() => void) | null = null;
   let bus: GainNode | null = null;
   let stopped = false;
@@ -240,14 +386,10 @@ export function startPondAmbience(sky: 'morning' | 'sunset' | 'night'): () => vo
     const { ctx } = g;
     const t = ctx.currentTime + 0.05;
     const r = Math.random();
-    if (sky === 'morning' && r < 0.3) {
-      const f = 2500 + Math.random() * 1300;
-      const n = 2 + Math.floor(Math.random() * 4);
-      for (let i = 0; i < n; i++) blip(ctx, bus, t + i * 0.13, f * (1 + (i % 2) * 0.16), f * 0.86, 0.08, 0.012);
-    } else if (sky !== 'morning' && r < 0.55) {
+    if (r < 0.55) {
       const f = 4300 + Math.random() * 300;
       for (let i = 0; i < 7; i++) blip(ctx, bus, t + i * 0.055, f, f * 0.99, 0.035, 0.007);
-    } else if (sky !== 'morning' && r < 0.68) {
+    } else if (r < 0.68) {
       croakPart(ctx, bus, t, 90 + Math.random() * 60, 0.13, 0.035, 500);
       croakPart(ctx, bus, t + 0.18, 120, 0.15, 0.035, 700);
     } else if (r > 0.9) {
