@@ -4,8 +4,12 @@ import { JOKES, allPhrases, phraseKey, spoken } from '../src/audio/phrases';
 
 const setups = new Set(JOKES.map((j) => spoken(j.setup)));
 const punchlines = new Set(JOKES.map((j) => spoken(j.punchline)));
+/** Frog Leap's calls ("Skip up!") must stay short and plain in every voice. */
+const isCall = (t: string) => /^(Step|Skip|Jump of \d|Octave|Half step|Whole step) (up|down)!$/.test(t);
 const kindOf = (t: string) =>
-  setups.has(t)
+  isCall(t)
+    ? 'call'
+    : setups.has(t)
     ? 'setup'
     : punchlines.has(t)
       ? 'punchline'

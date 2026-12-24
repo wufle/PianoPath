@@ -20,6 +20,7 @@ import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
 import { Parrot } from './Parrot';
 import { InvaderArt } from './InvaderArt';
+import { FrogArt } from './frog/FrogArt';
 import { ChordsArt, FreePlayArt, JamArt } from './PlayArt';
 
 interface Props {
@@ -35,6 +36,7 @@ interface Props {
   onChords: () => void;
   onParrot: () => void;
   onInvaders: () => void;
+  onFrog: () => void;
 }
 
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
@@ -60,6 +62,7 @@ export function Home({
   onChords,
   onParrot,
   onInvaders,
+  onFrog,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
   const UNIT_COLOURS = theme.units;
@@ -216,6 +219,17 @@ export function Home({
             <span className="title">Echo Parrot</span>
             <span className="meta">
               <span className="tag">Copy the tune by ear</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onFrog}
+            style={{ '--unit': UNIT_COLOURS[3 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <FrogArt />
+            <span className="title">Frog Leap</span>
+            <span className="meta">
+              <span className="tag">Hop by steps and skips</span>
             </span>
           </button>
         </div>
