@@ -40,6 +40,7 @@ import { forgetPlayer, usePersistentState, usePlayerSetting } from './usePersist
 
 // Chord finder brings its own music theory library, so it loads when first opened.
 const ChordFinder = lazy(() => import('./components/ChordFinder'));
+const TrainDriver = lazy(() => import('./components/TrainDriver'));
 
 type Screen =
   | { name: 'home' }
@@ -50,6 +51,7 @@ type Screen =
   | { name: 'chords' }
   | { name: 'parrot' }
   | { name: 'invaders' }
+  | { name: 'train' }
   | { name: 'frog' }
   | { name: 'chef' }
   | { name: 'soundcheck' }
@@ -244,6 +246,12 @@ export function App() {
     content = <Jam onBack={goHome} />;
   } else if (screen.name === 'invaders') {
     content = <NoteInvaders onBack={goHome} />;
+  } else if (screen.name === 'train') {
+    content = (
+      <Suspense fallback={null}>
+        <TrainDriver onBack={goHome} />
+      </Suspense>
+    );
   } else if (screen.name === 'frog') {
     content = <FrogLeap onBack={goHome} />;
   } else if (screen.name === 'chef') {
@@ -333,6 +341,7 @@ export function App() {
         onChords={() => setScreen({ name: 'chords' })}
         onParrot={() => setScreen({ name: 'parrot' })}
         onInvaders={() => setScreen({ name: 'invaders' })}
+        onTrain={() => setScreen({ name: 'train' })}
         onFrog={() => setScreen({ name: 'frog' })}
         onChef={() => setScreen({ name: 'chef' })}
       />

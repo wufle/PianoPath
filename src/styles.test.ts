@@ -7,6 +7,7 @@ describe('stylesheets', () => {
   it.each([
     'src/styles.css',
     'src/components/chordfinder/chordfinder.css',
+    'src/components/trainDriver.css',
     'src/components/chef/chef.css',
     'src/components/frog/frog.css',
   ])('%s closes every block', (path) => {

@@ -23,6 +23,7 @@ import { ChefArt } from './chef/ChefArt';
 import { InvaderArt } from './InvaderArt';
 import { FrogArt } from './frog/FrogArt';
 import { ChordsArt, FreePlayArt, JamArt } from './PlayArt';
+import { TrainArt } from './TrainArt';
 
 interface Props {
   profile: Profile;
@@ -37,6 +38,7 @@ interface Props {
   onChords: () => void;
   onParrot: () => void;
   onInvaders: () => void;
+  onTrain: () => void;
   onFrog: () => void;
   onChef: () => void;
 }
@@ -64,6 +66,7 @@ export function Home({
   onChords,
   onParrot,
   onInvaders,
+  onTrain,
   onFrog,
   onChef,
 }: Props) {
@@ -237,9 +240,16 @@ export function Home({
           </button>
           <button
             className="tile"
-            onClick={onChef}
-            style={{ '--unit': UNIT_COLOURS[0] } as React.CSSProperties}
+            onClick={onTrain}
+            style={{ '--unit': UNIT_COLOURS[2 % UNIT_COLOURS.length] } as React.CSSProperties}
           >
+            <TrainArt />
+            <span className="title">Train Driver</span>
+            <span className="meta">
+              <span className="tag">Keep a steady beat</span>
+            </span>
+          </button>
+          <button className="tile" onClick={onChef} style={{ '--unit': UNIT_COLOURS[0] } as React.CSSProperties}>
             <ChefArt />
             <span className="title">Chord Chef</span>
             <span className="meta">
