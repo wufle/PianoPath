@@ -14,7 +14,7 @@ interface Props {
   onListen: () => void;
 }
 
-/** The wooden sign that says where to hop: in words, on a staff, or by ear. */
+/** The sign that says where to hop: in words, on a staff, or by ear. */
 export function FrogSign({ hops, index, unit, clef, help, onListen }: Props) {
   const hop = hops[index];
   if (!hop) return null;
@@ -26,7 +26,7 @@ export function FrogSign({ hops, index, unit, clef, help, onListen }: Props) {
       role="status"
       aria-label={hop.cue === 'words' || help ? words : undefined}
     >
-      {golden && <span className="frog-sign-tag">Golden run</span>}
+      {golden && <span className="frog-sign-tag">Gold rush</span>}
       {hop.cue === 'words' &&
         (golden ? (
           <div className="frog-chips">
@@ -67,7 +67,7 @@ function HopArrow({ up, size }: { up: boolean; size: number }) {
   );
 }
 
-/** The hop on a tiny row of pads, for players who can't read the words yet. */
+/** The hop on a tiny row of pads, to take in at a glance. */
 function HopPicture({ hop, unit }: { hop: Hop; unit: FrogUnit }) {
   const n = unit === 'half' ? hop.size + 1 : hop.size;
   const w = 15;
