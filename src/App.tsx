@@ -15,6 +15,7 @@ import { Home } from './components/Home';
 import { Jam } from './components/Jam';
 import { ChordChef } from './components/ChordChef';
 import { EchoParrot } from './components/EchoParrot';
+import { FrogLeap } from './components/frog/FrogLeap';
 import { NoteInvaders } from './components/NoteInvaders';
 import { SoundCheck } from './components/SoundCheck';
 import { Icon } from './components/Icon';
@@ -49,6 +50,7 @@ type Screen =
   | { name: 'chords' }
   | { name: 'parrot' }
   | { name: 'invaders' }
+  | { name: 'frog' }
   | { name: 'chef' }
   | { name: 'soundcheck' }
   | { name: 'lesson'; id: string }
@@ -242,6 +244,8 @@ export function App() {
     content = <Jam onBack={goHome} />;
   } else if (screen.name === 'invaders') {
     content = <NoteInvaders onBack={goHome} />;
+  } else if (screen.name === 'frog') {
+    content = <FrogLeap onBack={goHome} />;
   } else if (screen.name === 'chef') {
     content = <ChordChef onBack={goHome} avatar={profile.avatar} />;
   } else if (screen.name === 'chords') {
@@ -329,6 +333,7 @@ export function App() {
         onChords={() => setScreen({ name: 'chords' })}
         onParrot={() => setScreen({ name: 'parrot' })}
         onInvaders={() => setScreen({ name: 'invaders' })}
+        onFrog={() => setScreen({ name: 'frog' })}
         onChef={() => setScreen({ name: 'chef' })}
       />
     );

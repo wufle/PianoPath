@@ -66,6 +66,8 @@ def mc_style(text: str, kind: str = "line") -> str:
     """Turn a line into MC Keys' hype delivery. The same line always gets the same ad-libs."""
     h = zlib.crc32(text.encode("utf8"))
     pick = lambda options, salt: options[(h >> salt) % len(options)]  # noqa: E731
+    if kind == "call":  # a hop to play right now: no ad-libs
+        return text
     if kind == "setup":
         return pick(MC_SETUP, 5) + text
     if kind == "punchline":
