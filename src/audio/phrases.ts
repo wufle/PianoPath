@@ -134,7 +134,13 @@ const FUN = {
   ],
   copyWrong: ['Oops! Listen again.', 'Not that one! Listen again.', 'Hmm, close! Listen again.'],
   copyRight: ['Copy-paste perfect!', 'Your ears are elite!', 'Big W!', 'Perfect echo!', 'Exactly right!'],
-  parrotRight: ['Squawk! Perfect echo!', 'Pretty bird! One more note.', 'Feather-tastic!', 'Big W! One more note.', 'Your ears are elite!'],
+  parrotRight: [
+    'Squawk! Perfect echo!',
+    'Pretty bird! One more note.',
+    'Feather-tastic!',
+    'Big W! One more note.',
+    'Your ears are elite!',
+  ],
   parrotWrong: ['Squawk! Lost a feather. Watch the keys!', 'Oops! One feather gone. Watch the keys this time.'],
   parrotOver: ['Out of feathers! That was epic.', 'All out of feathers! What a run.'],
   trainOut: ['Out of steam! Shovel in some coal and go again!', 'Choo choo, uh oh! Out of steam. One more go!'],
@@ -256,7 +262,7 @@ export const say = {
     waltz: 'This tune counts in threes. One, two, three. One, two, three.',
     mist: "It's misty! You only see and hear the first beat of each bar. Count the others yourself.",
     canyon: 'Watch for the little bells. They mean two quick puffs in every beat.',
-    night: "The night mail! Long, dark tunnels, and no click to help. Trust the beat inside you.",
+    night: 'The night mail! Long, dark tunnels, and no click to help. Trust the beat inside you.',
   } as Record<string, string>,
   get trainOut() {
     return fun ? oneOf(FUN.trainOut) : 'Out of steam! Have another go, nice and steady.';
@@ -272,23 +278,30 @@ export const say = {
   chefCritic: 'The food critic is here! Cook the whole menu, one chord at a time.',
   chefClosed: 'The kitchen is closing early today. Every chef burns a few. Have another go!',
   ghost: {
-    intro:
-      'Welcome to Ghost House! Play softly to tiptoe past the sleeping ghosts. Play loudly to scare off the grumpy ones.',
-    checkSoft: 'First, let me learn your touch. Play four notes, as softly as you can.',
-    checkLoud: 'Lovely. Now play four notes, nice and loud!',
-    checkDone: 'Perfect! Now I know your soft and your loud.',
-    checkClose: 'Those sounded almost the same. Make your soft notes softer, and your loud notes louder.',
-    lost: 'The lights went out! Have another go.',
+    intro: "Two rules. Don't wake them. And if something gets in your way, hit a key like you mean it.",
+    checkSoft: 'First, show me quiet. Four notes, as soft as you can.',
+    checkLoud: 'Now four loud ones. Properly loud.',
+    checkDone: 'Got it. Now I know what quiet and loud mean for you.',
+    checkClose: 'Those were basically the same. Softer on the soft ones, and much bigger on the loud ones.',
+    lost: 'And that was your last battery. You live here now.',
+    /** Getting out, by stars. */
+    won: {
+      1: 'You got out. Barely.',
+      2: 'Not bad. The house is annoyed with you.',
+      3: "Flawless. Now they're telling scary stories about you.",
+    } as Record<number, string>,
     level: {
-      hall: 'Shh! Play softly to tiptoe past the sleeping ghosts. When a grumpy ghost blocks the way, play loudly. Boo!',
-      library: 'Soft, then loud, then soft again. Look at the sign, and get your hand ready before you play.',
-      kitchen: 'These doors like a knock in the middle. Not too soft, and not too loud.',
-      gallery: 'Start with a very soft note. Then play each note a little louder than the last, and watch the lamps light up.',
-      nursery: "This ghost can't sleep. Start with a loud note. Then play each note a little softer than the last.",
+      hall: "They're all asleep, so play softly to get past. When something blocks the way, play loud and it's gone.",
+      library:
+        "The house is listening in here. When it opens its eye, don't play a thing. Not one note. Wait for it to close.",
+      kitchen: 'These doors want a proper knock. Too soft and they ignore you. Too loud, and they take it personally.',
+      gallery:
+        'They hate the light. Start really soft, then hit each note harder than the last, and the lamps come on.',
+      nursery: "That's Dolly. She won't stop screaming. Start loud, then make each note softer, until she does.",
       surprise:
-        'This is a famous joke by a composer called Haydn. Tiptoe through the whole tune, then play the last note with a giant bang!',
-      attic: 'It is midnight, and everyone is here! Look at the sign before every note.',
-      king: "Creep into the Ghost King's hall as softly as you can. Then get louder, and louder, and chase him out!",
+        'In seventeen ninety-two, Haydn hid a jump scare in a concert. Play the whole tune softly. Then hit the last note as hard as you can.',
+      attic: "Everything is awake up here, and it's all mixed up. Read the sign before you touch a key.",
+      king: "This is the King's hall. Sneak in as softly as you can. Then get louder, and louder, and bring the roof down.",
     } as Record<string, string>,
   },
   get done() {
@@ -421,7 +434,7 @@ export function allPhrases(): string[] {
     add(level.lesson);
     level.orders.forEach((o) => add(say.chefOrder(o)));
   }
-  const { level: ghostLevels, ...ghostLines } = say.ghost;
-  [...Object.values(ghostLines), ...Object.values(ghostLevels)].forEach(add);
+  const { level: ghostLevels, won: ghostWon, ...ghostLines } = say.ghost;
+  [ghostLines, ghostWon, ghostLevels].flatMap((l) => Object.values(l)).forEach(add);
   return [...out];
 }

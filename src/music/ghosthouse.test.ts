@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CANDLES,
+  BATTERIES,
   FRIGHT_TIME,
   GHOST_LEVELS,
   GhostGame,
+  STREAK_STEP,
   WALK_TIME,
   example,
   ghostStars,
@@ -37,7 +38,7 @@ const hit = (g: GhostGame, level: number, midi = 60) => {
 function ideal(g: GhostGame): number {
   const e = g.encounter!;
   const along = g.done / Math.max(1, e.count - 1);
-  return { soft: 0.12, medium: 0.5, loud: 0.92, grow: 0.08 + 0.88 * along, fade: 0.92 - 0.88 * along }[e.ask];
+  return { soft: 0.12, medium: 0.5, loud: 0.92, grow: 0.08 + 0.88 * along, fade: 0.92 - 0.88 * along, still: 0 }[e.ask];
 }
 
 function playThrough(level: GhostLevel, wobble: number, seed = 1) {
@@ -46,7 +47,8 @@ function playThrough(level: GhostLevel, wobble: number, seed = 1) {
   const g = new GhostGame(level);
   for (let i = 0; i < 2000 && !g.over; i++) {
     wait(g, 0.4);
-    if (!g.over && !g.waiting) g.play(Math.max(0, Math.min(1, ideal(g) + rand() * wobble)), g.want ?? 60);
+    if (!g.over && !g.waiting && g.encounter!.ask !== 'still')
+      g.play(Math.max(0, Math.min(1, ideal(g) + rand() * wobble)), g.want ?? 60);
   }
   return g;
 }
@@ -67,9 +69,9 @@ describe('Ghost House levels', () => {
       }
   });
 
-  it('gives every level its own id and friend, and a big finish', () => {
+  it('gives every level its own id and resident, and a big finish', () => {
     expect(new Set(GHOST_LEVELS.map((l) => l.id)).size).toBe(GHOST_LEVELS.length);
-    expect(new Set(GHOST_LEVELS.map((l) => l.friend.hat)).size).toBe(GHOST_LEVELS.length);
+    expect(new Set(GHOST_LEVELS.map((l) => l.resident.hat)).size).toBe(GHOST_LEVELS.length);
     for (const l of GHOST_LEVELS) expect(l.encounters.at(-1)!.boss).toBe(true);
   });
 
@@ -102,8 +104,9 @@ describe('what to aim for', () => {
       const g = new GhostGame(l);
       for (let i = 0; i < 500 && !g.over; i++) {
         wait(g, 0.4);
-        if (g.waiting) continue;
+        if (g.waiting || g.over) continue;
         const z = targetZone(g.encounter!, g.done, g.last);
+        if (!z) continue; // silence has nowhere to land
         expect(z.to).toBeGreaterThan(z.from);
         // Aim low in the zone when growing, and high when fading, to leave room.
         const aim = { grow: 0.3, fade: 0.7 }[g.encounter!.ask as string] ?? 0.5;
@@ -120,12 +123,12 @@ describe('what to aim for', () => {
 });
 
 describe('GhostGame', () => {
-  it('tiptoes on soft notes; a loud one wakes the ghost and costs a candle', () => {
+  it('tiptoes on soft notes; a loud one wakes the ghost and costs a battery', () => {
     const g = new GhostGame(room([{ ask: 'soft', count: 3 }]));
     expect(hit(g, 0.1)).toMatchObject({ verdict: 'good', passed: false });
     expect(g.done).toBe(1);
-    expect(hit(g, 0.95)).toMatchObject({ verdict: 'miss', fix: 'softer', candleLost: true });
-    expect(g.candles).toBe(CANDLES - 1);
+    expect(hit(g, 0.95)).toMatchObject({ verdict: 'miss', fix: 'softer', batteryLost: true });
+    expect(g.batteries).toBe(BATTERIES - 1);
     expect(g.done).toBe(1); // no steps lost
     expect(g.play(0.95, 60)).toBeNull(); // still frightened: nothing counts
     wait(g, FRIGHT_TIME);
@@ -134,8 +137,8 @@ describe('GhostGame', () => {
 
   it('only stirs for a slightly loud note, and wakes on the second', () => {
     const g = new GhostGame(room([{ ask: 'soft', count: 3 }]));
-    expect(hit(g, 0.55)).toMatchObject({ verdict: 'close', candleLost: false });
-    expect(hit(g, 0.55)).toMatchObject({ verdict: 'close', candleLost: true });
+    expect(hit(g, 0.55)).toMatchObject({ verdict: 'close', batteryLost: false });
+    expect(hit(g, 0.55)).toMatchObject({ verdict: 'close', batteryLost: true });
   });
 
   it('needs a loud note to scare a ghost away', () => {
@@ -146,12 +149,50 @@ describe('GhostGame', () => {
     expect(g.won).toBe(true);
   });
 
-  it('lets a ghost in the way float up and blow out a candle', () => {
+  it('lets a ghost in the way float up and blow out a battery', () => {
     const g = new GhostGame(room([{ ask: 'loud', count: 1 }], { reach: 3 }));
     const events = wait(g, 3.2);
-    expect(events).toContainEqual({ type: 'caught' });
-    expect(g.candles).toBe(CANDLES - 1);
+    expect(events).toContainEqual({ type: 'caught', from: 'front' });
+    expect(g.batteries).toBe(BATTERIES - 1);
     expect(g.near).toBeLessThan(0.2);
+  });
+
+  it('grabs you from behind if you stop, and a good note shakes it off', () => {
+    const g = new GhostGame(room([{ ask: 'soft', count: 9 }], { stalk: 3 }));
+    for (let i = 0; i < 4; i++) {
+      wait(g, 2);
+      hit(g, 0.1);
+    }
+    expect(g.batteries).toBe(BATTERIES);
+    expect(wait(g, 3.2)).toContainEqual({ type: 'caught', from: 'behind' });
+    expect(g.batteries).toBe(BATTERIES - 1);
+  });
+
+  it('wants silence while the eye is open, and any note at all costs a battery', () => {
+    const g = new GhostGame(
+      room([
+        { ask: 'still', count: 1, hold: 2 },
+        { ask: 'soft', count: 1 },
+      ]),
+    );
+    wait(g, 1.5);
+    expect(g.play(0.01, 60)).toMatchObject({ verdict: 'miss', batteryLost: true });
+    expect(g.held).toBe(0);
+    wait(g, FRIGHT_TIME);
+    expect(wait(g, 2.2)).toContainEqual(expect.objectContaining({ type: 'survived', at: 0 }));
+    expect(g.at).toBe(1);
+  });
+
+  it('pays more for a streak and for hitting it dead on, and a slip ends the streak', () => {
+    const g = new GhostGame(room([{ ask: 'soft', count: 40 }]));
+    expect(hit(g, 0.4)?.points).toBe(100);
+    expect(hit(g, 0.1)).toMatchObject({ points: 150, sharp: true });
+    for (let i = 0; i < STREAK_STEP; i++) hit(g, 0.1);
+    expect(g.multiplier).toBe(2);
+    expect(hit(g, 0.1)?.points).toBe(300);
+    hit(g, 0.55);
+    expect(g.multiplier).toBe(1);
+    expect(g.bestStreak).toBe(STREAK_STEP + 3);
   });
 
   it('wants a knock that is neither soft nor loud', () => {
@@ -214,18 +255,18 @@ describe('GhostGame', () => {
     expect(t.waiting).toBe(false);
   });
 
-  it('asks for the tune’s notes in any octave, and a wrong key costs no candle', () => {
+  it('asks for the tune’s notes in any octave, and a wrong key costs no battery', () => {
     const g = new GhostGame(room([{ ask: 'soft', count: 2, notes: [60, 64] }], { tune: 'x' }));
     wait(g, 0.3);
     expect(g.play(0.9, 62)).toMatchObject({ type: 'wrongKey', want: 60 });
-    expect(g.candles).toBe(CANDLES);
+    expect(g.batteries).toBe(BATTERIES);
     expect(hit(g, 0.1, 72)?.verdict).toBe('good');
     expect(pitchClass(g.want!)).toBe(4);
   });
 
-  it('ends when the last candle goes out', () => {
+  it('ends when the last battery runs out', () => {
     const g = new GhostGame(room([{ ask: 'soft', count: 3 }]));
-    for (let i = 0; i < CANDLES; i++) {
+    for (let i = 0; i < BATTERIES; i++) {
       wait(g, FRIGHT_TIME);
       hit(g, 1);
     }
@@ -237,7 +278,7 @@ describe('GhostGame', () => {
 });
 
 describe('records', () => {
-  it('gives stars for candles kept and a good touch', () => {
+  it('gives stars for batteries kept and a good touch', () => {
     expect(ghostStars(true, 0, 0.9)).toBe(3);
     expect(ghostStars(true, 1, 0.9)).toBe(2);
     expect(ghostStars(true, 3, 0.9)).toBe(1);
@@ -246,8 +287,8 @@ describe('records', () => {
   });
 
   it('keeps the better of each', () => {
-    const r = withGhostBest({ hall: { stars: 3, touch: 70 } }, 'hall', 2, 90);
-    expect(r).toEqual({ hall: { stars: 3, touch: 90 } });
+    const r = withGhostBest({ hall: { stars: 3, touch: 70 } }, 'hall', 2, 90, 4000);
+    expect(r).toEqual({ hall: { stars: 3, touch: 90, score: 4000 } });
     expect(isGhostRecords(r)).toBe(true);
     expect(isGhostRecords({ hall: { stars: 3 } })).toBe(false);
   });
