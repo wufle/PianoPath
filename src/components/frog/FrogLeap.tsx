@@ -182,15 +182,18 @@ function Crossing({ level, best, onFinish, onAgain, onNext, onLevels }: Crossing
   }, [sounds, mic.status, level.sky]);
 
   /** Play the hop on the piano: the frog's note, then where to land. */
-  const playHop = useCallback((hop: Hop) => {
-    cutEar.current.forEach((cut) => cut(synth.now()));
-    const t = synth.now() + 0.08;
-    cutEar.current = [hop.from + game.shift, hop.to + game.shift].map((m, i) => {
-      markAppSounding(m, 1.5);
-      return synth.tone(VOICES.piano, m, t + i * 0.55, i ? 0.9 : 0.5, 88);
-    });
-    micGate.until = Math.max(micGate.until, performance.now() + 1500);
-  }, [game]);
+  const playHop = useCallback(
+    (hop: Hop) => {
+      cutEar.current.forEach((cut) => cut(synth.now()));
+      const t = synth.now() + 0.08;
+      cutEar.current = [hop.from + game.shift, hop.to + game.shift].map((m, i) => {
+        markAppSounding(m, 1.5);
+        return synth.tone(VOICES.piano, m, t + i * 0.55, i ? 0.9 : 0.5, 88);
+      });
+      micGate.until = Math.max(micGate.until, performance.now() + 1500);
+    },
+    [game],
+  );
 
   /** Ask for the next hop, once the frog has landed. */
   const ask = useCallback(() => {
