@@ -96,12 +96,12 @@ function loadClip(key: string): Promise<AudioBuffer | null> {
   return p;
 }
 
-function speakWithDevice(text: string, onEnd?: () => void): void {
+function speakWithDevice(text: string, onEnd?: () => void, rate = 1): void {
   if (!hasSynthVoice()) return onEnd?.();
   const u = new SpeechSynthesisUtterance(text);
   if (deviceVoice) u.voice = deviceVoice;
   u.rate = 0.95;
-  u.pitch = 1.05;
+  u.pitch = 1.05 * rate;
   u.volume = volume;
   micGate.until = performance.now() + text.length * 80 + 800;
   u.onend = () => {
@@ -112,26 +112,29 @@ function speakWithDevice(text: string, onEnd?: () => void): void {
 }
 
 /** Say one line (recorded clip if there is one), then call onEnd. */
-function sayOne(text: string, mine: number, onEnd?: () => void): void {
+function sayOne(text: string, mine: number, onEnd?: () => void, rate = 1): void {
   const words = spoken(text);
   const key = phraseKey(text);
   if (recorded?.has(key)) {
     synth.unlock();
     void loadClip(key).then((buf) => {
       if (mine !== generation) return; // something newer is being said
-      if (!buf) return speakWithDevice(words, onEnd);
+      if (!buf) return speakWithDevice(words, onEnd, rate);
       // Keep the microphone from hearing the voice as piano notes.
-      micGate.until = performance.now() + buf.duration * 1000 + 300;
-      stopClip = synth.playVoice(buf, volume, onEnd);
+      micGate.until = performance.now() + (buf.duration / rate) * 1000 + 300;
+      stopClip = synth.playVoice(buf, volume, onEnd, rate);
     });
-  } else speakWithDevice(words, onEnd);
+  } else speakWithDevice(words, onEnd, rate);
 }
 
-/** Say something, cutting off whatever was being said before. */
-export function speak(text: string): void {
+/**
+ * Say something, cutting off whatever was being said before. `rate` above 1
+ * makes the voice small and squeaky, below 1 big and slow (game characters).
+ */
+export function speak(text: string, rate = 1): void {
   if (!enabled || !text.trim()) return;
   stopSpeaking();
-  sayOne(text, generation);
+  sayOne(text, generation, undefined, rate);
 }
 
 /** Say several lines in a row with a pause between (e.g. a joke and its punchline). */
