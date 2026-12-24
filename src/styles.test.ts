@@ -10,6 +10,7 @@ describe('stylesheets', () => {
     'src/components/trainDriver.css',
     'src/components/chef/chef.css',
     'src/components/frog/frog.css',
+    'src/components/ghosthouse/ghosthouse.css',
   ])('%s closes every block', (path) => {
     const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     let depth = 0;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { bus, midiButtons } from './bus';
+import { bus, midiButtons, touchDial } from './bus';
 
 export type MidiStatus = 'unsupported' | 'requesting' | 'denied' | 'ready';
 
@@ -56,7 +56,8 @@ export function useMidi(): MidiState {
       if (d.length < 3) return;
       const midi = d[1]!;
       const velocity = d[2]!;
-      if (kind === 0x90 && velocity > 0) bus.emit({ type: 'on', midi, velocity, source: 'midi' });
+      if (kind === 0x90 && velocity > 0) 
+        bus.emit({ type: 'on', midi, velocity: touchDial.midi ?? velocity, source: 'midi' });
       else if (kind === 0x80 || (kind === 0x90 && velocity === 0))
         bus.emit({ type: 'off', midi, velocity: 0, source: 'midi' });
     };

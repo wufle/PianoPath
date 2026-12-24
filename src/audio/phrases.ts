@@ -282,6 +282,26 @@ export const say = {
   },
   chefCritic: 'The food critic is here! Cook the whole menu, one chord at a time.',
   chefClosed: 'The kitchen is closing early today. Every chef burns a few. Have another go!',
+  ghost: {
+    intro:
+      'Welcome to Ghost House! Play softly to tiptoe past the sleeping ghosts. Play loudly to scare off the grumpy ones.',
+    checkSoft: 'First, let me learn your touch. Play four notes, as softly as you can.',
+    checkLoud: 'Lovely. Now play four notes, nice and loud!',
+    checkDone: 'Perfect! Now I know your soft and your loud.',
+    checkClose: 'Those sounded almost the same. Make your soft notes softer, and your loud notes louder.',
+    lost: 'The lights went out! Have another go.',
+    level: {
+      hall: 'Shh! Play softly to tiptoe past the sleeping ghosts. When a grumpy ghost blocks the way, play loudly. Boo!',
+      library: 'Soft, then loud, then soft again. Look at the sign, and get your hand ready before you play.',
+      kitchen: 'These doors like a knock in the middle. Not too soft, and not too loud.',
+      gallery: 'Start with a very soft note. Then play each note a little louder than the last, and watch the lamps light up.',
+      nursery: "This ghost can't sleep. Start with a loud note. Then play each note a little softer than the last.",
+      surprise:
+        'This is a famous joke by a composer called Haydn. Tiptoe through the whole tune, then play the last note with a giant bang!',
+      attic: 'It is midnight, and everyone is here! Look at the sign before every note.',
+      king: "Creep into the Ghost King's hall as softly as you can. Then get louder, and louder, and chase him out!",
+    } as Record<string, string>,
+  },
   get done() {
     return fun
       ? {
@@ -422,5 +442,7 @@ export function allPhrases(): string[] {
     add(level.lesson);
     level.orders.forEach((o) => add(say.chefOrder(o)));
   }
+  const { level: ghostLevels, ...ghostLines } = say.ghost;
+  [...Object.values(ghostLines), ...Object.values(ghostLevels)].forEach(add);
   return [...out];
 }

@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { bus } from '../input/bus';
 import { layoutKeyboard, type KeyLayout } from '../music/keyboardLayout';
+import { strengthAt } from '../music/touch';
 import { MIDDLE_C, noteName, noteNameWithOctave } from '../music/notes';
 
 export interface KeyMark {
@@ -34,6 +35,8 @@ interface Props {
   /** How to write each note's name (e.g. spelled for the key: F# or Gb). */
   label?: (midi: number) => string;
   className?: string;
+  /** Pressing nearer the bottom of a key plays it louder (Ghost House). */
+  touchDepth?: boolean;
 }
 
 export function Keyboard({
@@ -47,6 +50,7 @@ export function Keyboard({
   onTap,
   label = noteName,
   className,
+  touchDepth,
 }: Props) {
   const keys = useMemo(() => layoutKeyboard(low, high), [low, high]);
   const pointers = useRef(new Map<number, number>());
@@ -83,7 +87,9 @@ export function Keyboard({
           e.currentTarget.setPointerCapture(e.pointerId);
           release(e.pointerId);
           pointers.current.set(e.pointerId, k.midi);
-          bus.emit({ type: 'on', midi: k.midi, velocity: 90, source: 'screen' });
+          const box = e.currentTarget.getBoundingClientRect();
+          const velocity = touchDepth ? strengthAt((e.clientY - box.top) / box.height) : 90;
+          bus.emit({ type: 'on', midi: k.midi, velocity, source: 'screen' });
         }}
         onPointerUp={(e) => release(e.pointerId)}
         onPointerCancel={(e) => release(e.pointerId)}
@@ -99,7 +105,7 @@ export function Keyboard({
   };
 
   return (
-    <div className={`kb ${className ?? ''}`} role="group" aria-label="Piano keyboard">
+    <div className={`kb${touchDepth ? ' touch-depth' : ''} ${className ?? ''}`} role="group" aria-label="Piano keyboard">
       {keys.filter((k) => !k.black).map(renderKey)}
       {keys.filter((k) => k.black).map(renderKey)}
     </div>

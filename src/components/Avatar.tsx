@@ -20,11 +20,12 @@ export const AVATAR_PATHS = {
   drop: 'M50 8c14 16 38 34 38 54a38 38 0 0 1-76 0c0-20 24-38 38-54z',
 } as const;
 
-const SHAPES: Record<Shape, React.ReactNode> = {
-  round: <circle cx="50" cy="52" r="40" />,
-  square: <rect x="12" y="14" width="76" height="76" rx="26" />,
-  flower: <path d={AVATAR_PATHS.flower} />,
-  drop: <path d={AVATAR_PATHS.drop} />,
+/** Outlines in a 100 × 100 box (Ghost House also draws them on its canvas). */
+const SHAPES: Record<Shape, string> = {
+  round: 'M10 52a40 40 0 1 0 80 0a40 40 0 1 0-80 0z',
+  square: 'M38 14h24a26 26 0 0 1 26 26v24a26 26 0 0 1-26 26h-24a26 26 0 0 1-26-26v-24a26 26 0 0 1 26-26z',
+  flower: AVATAR_PATHS.flower,
+  drop: AVATAR_PATHS.drop,
 };
 
 export const AVATARS: string[] = (
@@ -54,11 +55,17 @@ export function parseAvatar(id: string): { colour: string; shape: Shape; face: n
   return { colour: COLOURS[c], shape: s, face: AVATARS.indexOf(known) % 3 };
 }
 
+/** A character's colour and outline, for drawing it somewhere other than an SVG. */
+export function avatarLook(id: string): { colour: string; outline: string; face: number } {
+  const { colour, shape, face } = parseAvatar(id);
+  return { colour, outline: SHAPES[shape], face };
+}
+
 export function Avatar({ id, size = 40 }: { id: string; size?: number }) {
   const { colour, shape, face } = parseAvatar(id);
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className="avatar" aria-hidden>
-      <g fill={colour}>{SHAPES[shape]}</g>
+      <path d={SHAPES[shape]} fill={colour} />
       {/* Eyes */}
       {face === 2 ? (
         <path d="M33 50q5-6 10 0M57 50q5-6 10 0" stroke="#1B1F3B" strokeWidth="4.5" fill="none" strokeLinecap="round" />

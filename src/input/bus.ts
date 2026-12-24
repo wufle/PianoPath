@@ -9,6 +9,8 @@ export interface NoteEvent {
   midi: number;
   velocity: number;
   source: Source;
+  /** Microphone only: how strongly the note was played, 1–127 (velocity stays fixed there). */
+  strength?: number;
 }
 
 type Listener = (e: NoteEvent) => void;
@@ -48,6 +50,17 @@ export const midiButtons = {
 
 /** Pause all microphone input until this time (e.g. during "Listen"). */
 export const micGate = { until: 0 };
+
+/**
+ * Loudness for keys that can't feel how hard they're pressed. Ghost House sets
+ * these from its slider while it's open: `keys` for the computer keyboard, and
+ * `midi` for a MIDI keyboard that always sends the same velocity (null = use its own).
+ */
+export const NORMAL_KEYS = 90;
+export const touchDial: { keys: number; midi: number | null } = { keys: NORMAL_KEYS, midi: null };
+
+/** Lower this to let the microphone catch quieter notes (1 = the player's own setting). */
+export const micTuning = { threshold: 1 };
 
 /** The microphone's sound while it's listening, so recordings can include a real piano. */
 export const micInput: { stream: MediaStream | null } = { stream: null };

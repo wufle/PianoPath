@@ -98,9 +98,13 @@ export class NoteTracker {
     this.opts.threshold = t;
   }
 
+  /** Multiplies the threshold for a while (Ghost House listens for softer notes). */
+  scale = 1;
+
   frame(pitch: Pitch | null, level: number): TrackerEvent[] {
     const out: TrackerEvent[] = [];
-    const { threshold, minClarity, stableFrames } = this.opts;
+    const { minClarity, stableFrames } = this.opts;
+    const threshold = this.opts.threshold * this.scale;
 
     if (level < threshold * 0.6) {
       if (this.current !== null) out.push({ type: 'off', midi: this.current });

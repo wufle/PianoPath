@@ -41,6 +41,7 @@ import { forgetPlayer, usePersistentState, usePlayerSetting } from './usePersist
 // Chord finder brings its own music theory library, so it loads when first opened.
 const ChordFinder = lazy(() => import('./components/ChordFinder'));
 const TrainDriver = lazy(() => import('./components/TrainDriver'));
+const GhostHouse = lazy(() => import('./components/GhostHouse'));
 
 type Screen =
   | { name: 'home' }
@@ -54,6 +55,7 @@ type Screen =
   | { name: 'train' }
   | { name: 'frog' }
   | { name: 'chef' }
+  | { name: 'ghosts' }
   | { name: 'soundcheck' }
   | { name: 'lesson'; id: string }
   | { name: 'import' }
@@ -256,6 +258,12 @@ export function App() {
     content = <FrogLeap onBack={goHome} />;
   } else if (screen.name === 'chef') {
     content = <ChordChef onBack={goHome} avatar={profile.avatar} />;
+  } else if (screen.name === 'ghosts') {
+    content = (
+      <Suspense fallback={null}>
+        <GhostHouse avatar={profile.avatar} onBack={goHome} />
+      </Suspense>
+    );
   } else if (screen.name === 'chords') {
     content = (
       <Suspense fallback={null}>
@@ -344,6 +352,7 @@ export function App() {
         onTrain={() => setScreen({ name: 'train' })}
         onFrog={() => setScreen({ name: 'frog' })}
         onChef={() => setScreen({ name: 'chef' })}
+        onGhosts={() => setScreen({ name: 'ghosts' })}
       />
     );
   }
