@@ -136,6 +136,7 @@ const FUN = {
   parrotRight: ['Squawk! Perfect echo!', 'Pretty bird! One more note.', 'Feather-tastic!', 'Big W! One more note.', 'Your ears are elite!'],
   parrotWrong: ['Squawk! Lost a feather. Watch the keys!', 'Oops! One feather gone. Watch the keys this time.'],
   parrotOver: ['Out of feathers! That was epic.', 'All out of feathers! What a run.'],
+  trainOut: ['Out of steam! Shovel in some coal and go again!', 'Choo choo, uh oh! Out of steam. One more go!'],
 };
 
 /** Praise for a finished song. */
@@ -242,6 +243,22 @@ export const say = {
   },
   get parrotRecord() {
     return fun ? 'New high score! Legendary!' : 'That is a new record!';
+  },
+  trainIntro:
+    "All aboard! You're the train driver. Each time the chimney comes to a bell, press any key. Puff, puff, puff, nice and steady!",
+  /** What's new on each Train Driver journey, by level id. */
+  trainTips: {
+    meadow: 'Press any key each time the chimney reaches a bell. Listen to the click, and keep it steady.',
+    hills: 'Tunnels ahead! It goes dark and the click stops. Keep your beat going, just the same.',
+    snow: 'This train is slow. Wait for each bell. Going slowly is harder than it looks!',
+    harbour: 'Some bells are far apart here. Press once, then wait for two whole beats.',
+    waltz: 'This tune counts in threes. One, two, three. One, two, three.',
+    mist: "It's misty! You only see and hear the first beat of each bar. Count the others yourself.",
+    canyon: 'Watch for the little bells. They mean two quick puffs in every beat.',
+    night: "The night mail! Long, dark tunnels, and no click to help. Trust the beat inside you.",
+  } as Record<string, string>,
+  get trainOut() {
+    return fun ? oneOf(FUN.trainOut) : 'Out of steam! Have another go, nice and steady.';
   },
   get done() {
     return fun
@@ -351,6 +368,9 @@ export function allPhrases(): string[] {
     all(() => say.parrotWrong);
     all(() => say.parrotOver);
     add(say.parrotRecord);
+    add(say.trainIntro);
+    Object.values(say.trainTips).forEach(add);
+    all(() => say.trainOut);
     Object.values(say.done).forEach((d) => add(say.doneLine(d)));
   }
   fun = wasFun;

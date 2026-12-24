@@ -21,6 +21,7 @@ import { LessonArt, SongArt } from './LessonArt';
 import { Parrot } from './Parrot';
 import { InvaderArt } from './InvaderArt';
 import { ChordsArt, FreePlayArt, JamArt } from './PlayArt';
+import { TrainArt } from './TrainArt';
 
 interface Props {
   profile: Profile;
@@ -35,6 +36,7 @@ interface Props {
   onChords: () => void;
   onParrot: () => void;
   onInvaders: () => void;
+  onTrain: () => void;
 }
 
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
@@ -60,6 +62,7 @@ export function Home({
   onChords,
   onParrot,
   onInvaders,
+  onTrain,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
   const UNIT_COLOURS = theme.units;
@@ -216,6 +219,17 @@ export function Home({
             <span className="title">Echo Parrot</span>
             <span className="meta">
               <span className="tag">Copy the tune by ear</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onTrain}
+            style={{ '--unit': UNIT_COLOURS[2 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <TrainArt />
+            <span className="title">Train Driver</span>
+            <span className="meta">
+              <span className="tag">Keep a steady beat</span>
             </span>
           </button>
         </div>
