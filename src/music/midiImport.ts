@@ -54,9 +54,14 @@ class Reader {
     throw new Error('Bad variable-length number');
   }
   text(len: number): string {
-    let s = '';
-    for (let i = 0; i < len; i++) s += String.fromCharCode(this.u8());
-    return s;
+    const raw = Uint8Array.from({ length: Math.min(len, this.bytes.length - this.pos) }, () => this.u8());
+    if (raw.length < len) throw new Error('Unexpected end of file');
+    // Newer files write names as UTF-8, older ones in Latin letters.
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(raw);
+    } catch {
+      return new TextDecoder('windows-1252').decode(raw);
+    }
   }
   skip(len: number) {
     this.pos += len;
@@ -75,6 +80,7 @@ export function parseMidi(bytes: Uint8Array): ParsedMidi {
   const division = r.u16();
   r.skip(headerLen - 6);
   if (division & 0x8000) throw new Error('This MIDI file uses SMPTE timing, which isn’t supported');
+  if (division === 0) throw new Error('This MIDI file has no timing in it');
   const ppq = division;
 
   let bpm: number | null = null;

@@ -42,6 +42,12 @@ export function useMidi(): MidiState {
 
   useEffect(() => {
     if (!access) return;
+    /** Keys down, so they can be let go if the keyboard is unplugged. */
+    const down = new Set<number>();
+    const releaseAll = () => {
+      down.forEach((midi) => bus.emit({ type: 'off', midi, velocity: 0, source: 'midi' }));
+      down.clear();
+    };
     const handler = (e: MIDIMessageEvent) => {
       const d = e.data;
       if (!d || d.length < 2) return;
@@ -56,25 +62,32 @@ export function useMidi(): MidiState {
       if (d.length < 3) return;
       const midi = d[1]!;
       const velocity = d[2]!;
-      if (kind === 0x90 && velocity > 0) 
+      if (kind === 0x90 && velocity > 0) {
+        down.add(midi);
         bus.emit({ type: 'on', midi, velocity: touchDial.midi ?? velocity, source: 'midi' });
-      else if (kind === 0x80 || (kind === 0x90 && velocity === 0))
+      } else if (kind === 0x80 || (kind === 0x90 && velocity === 0)) {
+        down.delete(midi);
         bus.emit({ type: 'off', midi, velocity: 0, source: 'midi' });
+      }
     };
     let inputs: MIDIInput[] = [];
     const attach = () => {
-      inputs.forEach((i) => i.removeEventListener('midimessage', handler));
+      const before = inputs;
+      before.forEach((i) => i.removeEventListener('midimessage', handler));
       inputs = [];
       access.inputs.forEach((i) => {
         if (i.state !== 'connected') return;
         i.addEventListener('midimessage', handler);
         inputs.push(i);
       });
+      // One was unplugged: its keys will never say they came up.
+      if (before.some((i) => !inputs.includes(i))) releaseAll();
       setDevices(inputs.map((i) => i.name ?? 'MIDI keyboard'));
     };
     attach();
     access.addEventListener('statechange', attach);
     return () => {
+      releaseAll();
       access.removeEventListener('statechange', attach);
       inputs.forEach((i) => i.removeEventListener('midimessage', handler));
     };

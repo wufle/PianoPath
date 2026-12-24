@@ -143,3 +143,20 @@ describe('midiToSong', () => {
     expect(() => midiToSong(sample, { id: 's', title: 'x', hands: { a: 'skip' }, simplify: true })).toThrow();
   });
 });
+
+describe('odd files', () => {
+  /** One track holding just a name. */
+  const named = (name: number[], division = 480) =>
+    new Uint8Array([
+      ...[0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, division >> 8, division & 0xff],
+      ...[0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, name.length + 8],
+      ...[0, 0xff, 0x03, name.length, ...name, 0, 0xff, 0x2f, 0],
+    ]);
+  it('reads names with accents, old and new style', () => {
+    expect(parseMidi(named([...new TextEncoder().encode('Für Elise')])).title).toBe('Für Elise');
+    expect(parseMidi(named([0x46, 0xfc, 0x72])).title).toBe('Für');
+  });
+  it('turns down a file without timing instead of making endless notes', () => {
+    expect(() => parseMidi(named([0x41], 0))).toThrow(/timing/);
+  });
+});

@@ -93,17 +93,19 @@ export function EchoParrot({ onBack }: { onBack: () => void }) {
     const lead = 0.6;
     const t0 = synth.now() + lead;
     const ms = (s: number) => s * 1000;
-    tune.forEach((m, i) => {
+    const cuts = tune.map((m, i) => {
       const at = lead + i * gap;
-      synth.tone(WHISTLE, m, t0 + i * gap, gap * 0.8, 95);
       timers.current.push(window.setTimeout(() => setSinging(i), ms(at)));
       timers.current.push(window.setTimeout(() => setSinging(null), ms(at + gap * 0.75)));
+      return synth.tone(WHISTLE, m, t0 + i * gap, gap * 0.8, 95);
     });
     const end = lead + tune.length * gap;
     tune.forEach((m) => markAppSounding(m, end + 0.3));
     micGate.until = performance.now() + ms(end + 0.3);
     timers.current.push(window.setTimeout(() => setGame((g) => g && parrotSang(g)), ms(end)));
     return () => {
+      // Leaving part-way: the rest of the tune is already booked.
+      cuts.forEach((cut) => cut(synth.now()));
       clearTimers();
       setSinging(null);
     };

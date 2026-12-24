@@ -136,11 +136,25 @@ export function PlayAlong({
   const autoStart = useRef(false);
 
   useEffect(() => setKeysBase(range.low), [range.low, setKeysBase]);
-  useEffect(() => () => stopSpeaking(), []);
+  /** Things due in a moment: keys going out, the next practice pass, a punchline. */
+  const timers = useRef<number[]>([]);
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  };
+  useEffect(
+    () => () => {
+      clearTimers();
+      stopSpeaking();
+      synth.stopScheduled();
+    },
+    [],
+  );
 
   /** Build a fresh engine (shown paused at the start, before Play). */
   const reset = useCallback(
     (asDemo = false) => {
+      clearTimers();
       synth.stopScheduled();
       engineRef.current = new Engine(active.song, {
         mode: asDemo ? 'wait' : mode,
@@ -222,7 +236,7 @@ export function PlayAlong({
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Space' && (phase === 'playing' || phase === 'paused')) {
         e.preventDefault();
-        togglePause();
+        if (!e.repeat) togglePause();
       }
     };
     document.addEventListener('visibilitychange', onVis);
@@ -250,7 +264,6 @@ export function PlayAlong({
   // Animation loop: advance the engine, play the app's notes, draw.
   useEffect(() => {
     let raf = 0;
-    const timers: number[] = [];
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const e = engineRef.current;
@@ -265,7 +278,7 @@ export function PlayAlong({
             markAppSounding(ev.note.midi, ev.seconds);
             const { midi: m, hand } = ev.note;
             setAutoLit((prev) => new Map(prev).set(m, hand));
-            timers.push(
+            timers.current.push(
               window.setTimeout(
                 () =>
                   setAutoLit((prev) => {
@@ -329,7 +342,7 @@ export function PlayAlong({
               setFeedback({ text: clean ? 'Faster!' : 'Again!', key: Math.random() });
               const nextLoop = { ...loop, speed: clean ? nextSpeed : loop.speed, passes: loop.passes + 1 };
               engineRef.current = null;
-              timers.push(window.setTimeout(() => setLoop(nextLoop), 900));
+              timers.current.push(window.setTimeout(() => setLoop(nextLoop), 900));
             }
           } else {
             const s = e.score();
@@ -347,7 +360,7 @@ export function PlayAlong({
             setShowPunchline(false);
             if (j) {
               speakLines([line, say.jokeIntro, j.setup, j.punchline], 800);
-              timers.push(window.setTimeout(() => setShowPunchline(true), 6500));
+              timers.current.push(window.setTimeout(() => setShowPunchline(true), 6500));
             } else speak(line);
           }
         }
@@ -383,10 +396,7 @@ export function PlayAlong({
       }
     };
     raf = requestAnimationFrame(frame);
-    return () => {
-      cancelAnimationFrame(raf);
-      timers.forEach((t) => clearTimeout(t));
-    };
+    return () => cancelAnimationFrame(raf);
   }, [phase, demo, keys, metronome, backingOn, reset, loop, song, active, clef, barStarts, rests, colours, giveHint]);
 
   // The player's key presses.

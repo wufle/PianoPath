@@ -1,16 +1,18 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AppContext, type AppContextValue } from './AppContext';
 import {
   isNarrator,
   setNarrator as applyNarrator,
   setSpeechEnabled,
   setVoiceVolume as applyVoiceVolume,
+  stopSpeaking,
   type NarratorId,
 } from './audio/speech';
 import { synth } from './audio/synth';
 import { useSynth } from './audio/useSynth';
 import { FreePlay } from './components/FreePlay';
 import { hasSharedProgression } from './components/chordfinder/shareLink';
+import { ErrorScreen } from './components/ErrorScreen';
 import { Home } from './components/Home';
 import { Jam } from './components/Jam';
 import { ChordChef } from './components/ChordChef';
@@ -33,15 +35,11 @@ import { useMic } from './input/useMic';
 import { useMidi } from './input/useMidi';
 import { isSong } from './music/midiImport';
 import type { Song } from './music/song';
+import { ChordFinder, GhostHouse, TrainDriver } from './lazyScreens';
 import { EMPTY_PROGRESS, isProgress, newProfile, withStars, type ProgressData } from './progress';
 import { setFunMode } from './audio/phrases';
 import { applyTheme, getTheme } from './themes';
 import { forgetPlayer, usePersistentState, usePlayerSetting } from './usePersistentState';
-
-// Chord finder brings its own music theory library, so it loads when first opened.
-const ChordFinder = lazy(() => import('./components/ChordFinder'));
-const TrainDriver = lazy(() => import('./components/TrainDriver'));
-const GhostHouse = lazy(() => import('./components/GhostHouse'));
 
 type Screen =
   | { name: 'home' }
@@ -107,9 +105,10 @@ export function App() {
           else next.delete(e.midi);
           return next;
         });
-        if (e.source === 'mic' || !sound.soundOn) return;
-        if (e.type === 'on') synth.noteOn(e.midi, e.velocity);
-        else synth.noteOff(e.midi);
+        if (e.source === 'mic') return;
+        // Always let go, even if the sound was switched off while the key was down.
+        if (e.type === 'off') synth.noteOff(e.midi);
+        else if (sound.soundOn) synth.noteOn(e.midi, e.velocity);
       }),
     [sound.soundOn],
   );
@@ -187,6 +186,23 @@ export function App() {
       playerId,
     ],
   );
+
+  // Nothing booked or being said on one screen carries on into the next.
+  useEffect(
+    () => () => {
+      stopSpeaking();
+      synth.stopScheduled();
+    },
+    [screen],
+  );
+  // A shared chords link opened while the app is already running.
+  useEffect(() => {
+    const check = () => {
+      if (hasSharedProgression(location.hash)) setScreen((s) => (s.name === 'chords' ? s : { name: 'chords' }));
+    };
+    window.addEventListener('hashchange', check);
+    return () => window.removeEventListener('hashchange', check);
+  }, []);
 
   const goHome = () => setScreen({ name: 'home' });
 
@@ -361,7 +377,11 @@ export function App() {
     <AppContext.Provider value={ctx}>
       <div className="app">
         <VolumeBar />
-        <div className="screen">{content}</div>
+        <div className="screen">
+          <ErrorScreen key={screen.name} onHome={goHome}>
+            {content}
+          </ErrorScreen>
+        </div>
         {sound.soundOn && sound.suspended && (
           <div className="tap-sound" aria-hidden>
             <Icon name="sound" size={16} /> Tap anywhere to turn on sound

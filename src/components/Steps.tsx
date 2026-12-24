@@ -4,6 +4,7 @@ import { speak, stopSpeaking } from '../audio/speech';
 import type { Card, FindPrompt } from '../content/course';
 import { bus } from '../input/bus';
 import { computerKeyLabels } from '../input/useComputerKeys';
+import { findRange, promptNeed } from '../music/find';
 import { pitchClass } from '../music/notes';
 import { useWindowWidth } from '../useWindowWidth';
 import { HandDiagram } from './HandDiagram';
@@ -142,16 +143,11 @@ export function CardsStep({ cards, onDone }: { cards: Card[]; onDone: () => void
   );
 }
 
-/** How many keys a prompt wants: every note of a chord, or `count` single keys. */
-function promptNeed(p: FindPrompt): number {
-  return p.chord ? p.accept.length : (p.count ?? 1);
-}
-
 /** "Press a C" style games. */
 export function FindStep({ prompts, onDone }: { prompts: FindPrompt[]; onDone: () => void }) {
   const { held, setKeysBase, touch, midi } = useApp();
   const width = useWindowWidth();
-  const range = width >= 980 ? { low: 48, high: 84 } : { low: 48, high: 72 };
+  const range = useMemo(() => findRange(prompts, width >= 980), [prompts, width]);
   const [index, setIndex] = useState(0);
   const [found, setFound] = useState<number[]>([]);
   const [message, setMessage] = useState<{ text: string; good: boolean } | null>(null);
@@ -191,7 +187,7 @@ export function FindStep({ prompts, onDone }: { prompts: FindPrompt[]; onDone: (
       const nextFound = [...found, ev.midi];
       foundRef.current = nextFound;
       setFound(nextFound);
-      const need = promptNeed(prompt);
+      const need = promptNeed(prompt, range);
       if (nextFound.length < need) {
         setMessage({ text: say.findMore(need - nextFound.length), good: true });
         return;
@@ -207,7 +203,7 @@ export function FindStep({ prompts, onDone }: { prompts: FindPrompt[]; onDone: (
         else setComplete(true);
       }, 900);
     });
-  }, [prompt, index, prompts.length, complete]);
+  }, [prompt, range, index, prompts.length, complete]);
 
   const marks = useMemo(() => {
     const m = new Map<number, KeyMark>();
@@ -239,7 +235,7 @@ export function FindStep({ prompts, onDone }: { prompts: FindPrompt[]; onDone: (
     );
   }
   if (!prompt) return null;
-  const need = promptNeed(prompt);
+  const need = promptNeed(prompt, range);
 
   return (
     <div className="find">

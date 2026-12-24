@@ -4,6 +4,7 @@ import { prettyAccidentals, spellPitchClass, type MusicalKey } from '../../music
 import type { ProgressionItem } from '../../music/chordfinder/progression';
 import type { PracticeMode, usePractice } from './usePractice';
 import { ChordSymbol } from './ChordSymbol';
+import { TempoInput } from './TempoInput';
 
 interface PracticeViewProps {
   items: readonly ProgressionItem[];
@@ -102,14 +103,7 @@ export function PracticeView(props: PracticeViewProps) {
         {mode === 'in-time' && (
           <>
             <label className="pill bpm">
-              <input
-                type="number"
-                min={40}
-                max={200}
-                value={bpm}
-                onChange={(e) => setBpm(Math.max(40, Math.min(200, Number(e.target.value) || 60)))}
-                aria-label="Practice tempo"
-              />
+              <TempoInput value={bpm} onChange={setBpm} min={40} max={200} label="Practice tempo" />
               BPM
             </label>
             <label className="pill toggle">

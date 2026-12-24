@@ -80,7 +80,12 @@ export function RhythmStep({ game, patterns, bpm, beatsPerBar = 4, onDone }: Rhy
     speak(intro);
     return () => {
       stopSpeaking();
-      if (run.current) cancelAnimationFrame(run.current.raf);
+      if (!run.current) return;
+      // Leaving part-way: the clicks ahead are already booked, and the microphone is paused for them.
+      cancelAnimationFrame(run.current.raf);
+      run.current = null;
+      synth.stopScheduled();
+      micGate.until = performance.now() + 250;
     };
   }, [intro]);
 
@@ -163,9 +168,10 @@ export function RhythmStep({ game, patterns, bpm, beatsPerBar = 4, onDone }: Rhy
   useEffect(() => {
     const off = bus.on((e) => e.type === 'on' && tap());
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !e.repeat) {
+      // Only during a run: before and after it, Space presses the button that has the focus.
+      if (e.code === 'Space' && run.current) {
         e.preventDefault();
-        tap();
+        if (!e.repeat) tap();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -306,12 +312,15 @@ function HigherLower({ rounds, pool, minGap = 5, onDone }: EarProps) {
   const [pair, setPair] = useState<[number, number]>(() => higherLowerRound(Math.random, pool, minGap));
   const [playing, setPlaying] = useState<0 | 1 | 2>(0);
   const [answer, setAnswer] = useState<'right' | 'wrong' | null>(null);
+  /** The two notes have been played at least once, so there's something to answer. */
+  const [heard, setHeard] = useState(false);
   const [complete, setComplete] = useState(false);
   const timers = useRef<number[]>([]);
 
   const play = useCallback((p: [number, number]) => {
     synth.unlock();
     timers.current.forEach(clearTimeout);
+    setHeard(true);
     const t0 = synth.now() + 0.15;
     synth.playChord([p[0]], 0.8, t0, 90);
     synth.playChord([p[1]], 0.8, t0 + 1, 90);
@@ -321,16 +330,16 @@ function HigherLower({ rounds, pool, minGap = 5, onDone }: EarProps) {
 
   useEffect(() => {
     speak(say.higherIntro);
-    const t = window.setTimeout(() => play(pair), 3200);
+    timers.current = [window.setTimeout(() => play(pair), 3200)];
     return () => {
-      clearTimeout(t);
       timers.current.forEach(clearTimeout);
       stopSpeaking();
+      synth.stopScheduled();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (higher: boolean) => {
-    if (answer || playing) return;
+    if (answer || playing || !heard) return;
     const correct = pair[1] > pair[0] === higher;
     setAnswer(correct ? 'right' : 'wrong');
     const dir = pair[1] > pair[0] ? 'higher' : 'lower';
@@ -368,14 +377,18 @@ function HigherLower({ rounds, pool, minGap = 5, onDone }: EarProps) {
           {answer === 'right' ? 'Yes!' : answer === 'wrong' ? 'Not quite. Listen again!' : ' '}
         </p>
         <div className="row center">
-          <button className="btn big answer up" onClick={() => choose(true)} disabled={!!playing || !!answer}>
+          <button className="btn big answer up" onClick={() => choose(true)} disabled={!!playing || !!answer || !heard}>
             <Icon name="up" size={22} /> Higher
           </button>
-          <button className="btn big answer down" onClick={() => choose(false)} disabled={!!playing || !!answer}>
+          <button
+            className="btn big answer down"
+            onClick={() => choose(false)}
+            disabled={!!playing || !!answer || !heard}
+          >
             <Icon name="down" size={22} /> Lower
           </button>
         </div>
-        <button className="link" onClick={() => play(pair)} disabled={!!playing}>
+        <button className="link" onClick={() => play(pair)} disabled={!!playing || !!answer}>
           <Icon name="ear" size={16} /> Hear it again
         </button>
         <div className="dots">
@@ -393,8 +406,16 @@ function CopyMe({ rounds, pool, length = 3, onDone }: EarProps) {
   const range = useMemo(() => songRange({ low: Math.min(...pool), high: Math.max(...pool) }), [pool]);
   const [round, setRound] = useState(0);
   const [tune, setTune] = useState(() => copyRound(Math.random, pool, length));
-  const [played, setPlayed] = useState<number[]>([]);
-  const [listening, setListening] = useState(false); // app is playing the tune
+  const [played, setPlayedState] = useState<number[]>([]);
+  // Kept outside React too, so two quick notes in a row both count.
+  const playedRef = useRef<number[]>([]);
+  const setPlayed = useCallback((notes: number[]) => {
+    playedRef.current = notes;
+    setPlayedState(notes);
+  }, []);
+  /** Between a finished try and the next one: keys don't count. */
+  const answered = useRef(false);
+  const [listening, setListening] = useState(true); // app is playing the tune (or about to, at the start)
   const [showKeys, setShowKeys] = useState(false); // light keys while playing (after a mistake)
   const [lit, setLit] = useState<number | null>(null);
   const [status, setStatus] = useState<'right' | 'wrong' | null>(null);
@@ -402,42 +423,47 @@ function CopyMe({ rounds, pool, length = 3, onDone }: EarProps) {
   const [complete, setComplete] = useState(false);
   const timers = useRef<number[]>([]);
 
-  const play = useCallback((t: number[], reveal: boolean) => {
-    synth.unlock();
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    setPlayed([]);
-    setListening(true);
-    setShowKeys(reveal);
-    const gap = 0.65;
-    const t0 = synth.now() + 0.2;
-    t.forEach((m, i) => {
-      synth.playChord([m], 0.55, t0 + i * gap, 90);
-      timers.current.push(window.setTimeout(() => setLit(m), 200 + i * gap * 1000));
-      timers.current.push(window.setTimeout(() => setLit(null), 200 + i * gap * 1000 + 450));
-      markAppSounding(m, 0.2 + i * gap + 0.6);
-    });
-    micGate.until = performance.now() + (t.length * gap + 0.4) * 1000;
-    timers.current.push(window.setTimeout(() => setListening(false), 250 + t.length * gap * 1000));
-  }, []);
+  const play = useCallback(
+    (t: number[], reveal: boolean) => {
+      synth.unlock();
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+      answered.current = false;
+      setPlayed([]);
+      setListening(true);
+      setShowKeys(reveal);
+      const gap = 0.65;
+      const t0 = synth.now() + 0.2;
+      t.forEach((m, i) => {
+        synth.playChord([m], 0.55, t0 + i * gap, 90);
+        timers.current.push(window.setTimeout(() => setLit(m), 200 + i * gap * 1000));
+        timers.current.push(window.setTimeout(() => setLit(null), 200 + i * gap * 1000 + 450));
+        markAppSounding(m, 0.2 + i * gap + 0.6);
+      });
+      micGate.until = performance.now() + (t.length * gap + 0.4) * 1000;
+      timers.current.push(window.setTimeout(() => setListening(false), 250 + t.length * gap * 1000));
+    },
+    [setPlayed],
+  );
 
   useEffect(() => {
     speak(say.copyIntro);
-    const t = window.setTimeout(() => play(tune, false), 2600);
+    timers.current = [window.setTimeout(() => play(tune, false), 2600)];
     return () => {
-      clearTimeout(t);
       timers.current.forEach(clearTimeout);
       stopSpeaking();
+      synth.stopScheduled();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(
     () =>
       bus.on((e) => {
-        if (e.type !== 'on' || listening || status) return;
-        const next = [...played, e.midi];
+        if (e.type !== 'on' || listening || answered.current) return;
+        const next = [...playedRef.current, e.midi];
         const check = checkCopy(tune, next);
         setPlayed(next);
+        answered.current = check === 'wrong' || check === 'correct';
         if (check === 'wrong') {
           setStatus('wrong');
           setWrongKey(e.midi);
@@ -467,7 +493,7 @@ function CopyMe({ rounds, pool, length = 3, onDone }: EarProps) {
           );
         }
       }),
-    [listening, status, played, tune, round, rounds, pool, length, play],
+    [listening, setPlayed, tune, round, rounds, pool, length, play],
   );
 
   const marks = useMemo(() => {
@@ -492,7 +518,7 @@ function CopyMe({ rounds, pool, length = 3, onDone }: EarProps) {
         <p className={`msg ${status === 'right' ? 'good' : status === 'wrong' ? 'bad' : ''}`}>
           {status === 'right' ? 'Yes! Perfect copy!' : status === 'wrong' ? 'Not quite. Listen again!' : ' '}
         </p>
-        <button className="link" onClick={() => play(tune, false)} disabled={listening}>
+        <button className="link" onClick={() => play(tune, false)} disabled={listening || !!status}>
           <Icon name="ear" size={16} /> Hear it again
         </button>
         <p className="progress-text">

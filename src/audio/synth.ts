@@ -47,6 +47,8 @@ export class Synth {
   private live = new Map<number, Voice>();
   /** Scheduled notes from previews and playback, so they can be cancelled. */
   private scheduled = new Set<Voice>();
+  /** Clicks still to come. */
+  private clicks = new Set<OscillatorNode>();
   private volume = 0.7;
   private voice: VoiceDef = VOICES.epiano;
   private listeners = new Set<() => void>();
@@ -176,6 +178,8 @@ export class Synth {
     o.connect(g).connect(this.master!);
     o.start(t);
     o.stop(t + 0.08);
+    this.clicks.add(o);
+    o.onended = () => this.clicks.delete(o);
   }
 
   /** Decode an audio file (used for the recorded voice). */
@@ -308,11 +312,13 @@ export class Synth {
     };
   }
 
-  /** Stop previews and playback (not live notes). */
+  /** Stop previews, playback and clicks booked ahead (not live notes). */
   stopScheduled(): void {
     if (!this.ctx) return;
     for (const v of this.scheduled) this.stopVoice(v, this.ctx.currentTime, 0.08);
     this.scheduled.clear();
+    this.clicks.forEach((o) => o.stop());
+    this.clicks.clear();
   }
 
   private context(): AudioContext {

@@ -311,7 +311,8 @@ function Ride({ level, colour, best, onFinish, onAgain, onNext, onLevels }: Ride
     if (phaseRef.current !== 'paused') return;
     // Back a little, counted in, to the first beat that hasn't been played yet.
     const next = game.targets.find((t) => t.state === 'waiting');
-    const from = Math.floor(next?.beat ?? 0);
+    // (or, with every ring behind, the last beat before the station).
+    const from = Math.floor(next?.beat ?? game.length - 1);
     clock.current = { zero: performance.now() + (0.4 + (lead - from) * game.spb) * 1000, from };
     place.current.glideFrom = place.current.pos;
     place.current.glideAt = performance.now();

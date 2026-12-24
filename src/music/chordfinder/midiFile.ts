@@ -27,7 +27,9 @@ export function vlq(n: number): number[] {
 
 const u32 = (n: number) => [(n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff];
 const u16 = (n: number) => [(n >> 8) & 0xff, n & 0xff];
-const ascii = (s: string) => [...s].map((c) => c.charCodeAt(0) & 0x7f);
+/** Plain letters only, which every program reads: ♯ and ♭ become # and b, anything else a question mark. */
+const ascii = (s: string) =>
+  [...s.replace(/♯/g, '#').replace(/♭/g, 'b')].map((c) => (c.charCodeAt(0) < 0x80 ? c.charCodeAt(0) : 0x3f));
 
 export function writeMidiFile(chords: readonly MidiChord[], opts: MidiFileOptions): Uint8Array {
   const { bpm, beatsPerChord = 4, velocity = 80, name = 'ChordFinder progression' } = opts;

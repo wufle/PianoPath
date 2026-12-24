@@ -81,7 +81,8 @@ export class JamSamples {
         this.decoded.set(file, { buffer, offset: soundStart(buffer.getChannelData(0), buffer.sampleRate) });
       })
       .catch(() => {
-        /* missing file: the instrument plays without it */
+        // The instrument plays without it for now; the next time it's needed, try again.
+        this.loading.delete(file);
       });
     this.loading.set(file, p);
     return p;

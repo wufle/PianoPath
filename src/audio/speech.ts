@@ -24,20 +24,39 @@ export const isNarrator = (v: unknown): v is NarratorId => NARRATORS.some((n) =>
 
 let narrator: NarratorId = 'heart';
 let recorded: Set<string> | null = null;
+/** Resolves once the current voice's list has arrived (or turned out to be missing). */
+let listed: Promise<unknown> = Promise.resolve();
 const clips = new Map<string, Promise<AudioBuffer | null>>();
 let stopClip: (() => void) | null = null;
 /** Increases with every new phrase, so a slow-loading clip doesn't talk over a newer one. */
 let generation = 0;
+/** The microphone pause this voice asked for, so it can be given back when the voice is cut off. */
+let gate = 0;
+
+/** Keep the microphone from hearing the voice as piano notes. */
+function pauseMic(ms: number): void {
+  gate = performance.now() + ms;
+  micGate.until = Math.max(micGate.until, gate);
+}
+
+/** The voice has gone quiet: listen again, unless something else asked for a longer pause. */
+function releaseMic(): void {
+  if (gate && micGate.until === gate) micGate.until = performance.now() + 250;
+  gate = 0;
+}
 
 const base = () => `${import.meta.env.BASE_URL}voice/${narrator}/`;
 const hasSynthVoice = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
 /** Load the list of phrases the current voice has recordings for. */
 function loadManifest(): void {
-  if (typeof fetch === 'undefined') return;
+  if (typeof fetch === 'undefined') {
+    recorded = new Set();
+    return;
+  }
   const forVoice = narrator;
   recorded = null;
-  fetch(`${base()}manifest.json`)
+  listed = fetch(`${base()}manifest.json`)
     .then((r) => (r.ok ? r.json() : []))
     .then((keys: unknown) => {
       if (forVoice === narrator) recorded = new Set(Array.isArray(keys) ? (keys as string[]) : []);
@@ -96,16 +115,17 @@ function loadClip(key: string): Promise<AudioBuffer | null> {
   return p;
 }
 
-function speakWithDevice(text: string, onEnd?: () => void): void {
+function speakWithDevice(text: string, mine: number, onEnd?: () => void): void {
   if (!hasSynthVoice()) return onEnd?.();
   const u = new SpeechSynthesisUtterance(text);
   if (deviceVoice) u.voice = deviceVoice;
   u.rate = 0.95;
   u.pitch = 1.05;
   u.volume = volume;
-  micGate.until = performance.now() + text.length * 80 + 800;
-  u.onend = () => {
-    micGate.until = performance.now() + 250;
+  pauseMic(text.length * 80 + 800);
+  u.onend = u.onerror = () => {
+    if (mine !== generation) return; // cut off by something newer, which has its own pause
+    releaseMic();
     onEnd?.();
   };
   speechSynthesis.speak(u);
@@ -113,18 +133,22 @@ function speakWithDevice(text: string, onEnd?: () => void): void {
 
 /** Say one line (recorded clip if there is one), then call onEnd. */
 function sayOne(text: string, mine: number, onEnd?: () => void): void {
+  if (!recorded) {
+    // The very first words can come before the list of recordings: wait, rather than use the robot voice.
+    void listed.then(() => mine === generation && sayOne(text, mine, onEnd));
+    return;
+  }
   const words = spoken(text);
   const key = phraseKey(text);
-  if (recorded?.has(key)) {
+  if (recorded.has(key)) {
     synth.unlock();
     void loadClip(key).then((buf) => {
       if (mine !== generation) return; // something newer is being said
-      if (!buf) return speakWithDevice(words, onEnd);
-      // Keep the microphone from hearing the voice as piano notes.
-      micGate.until = performance.now() + buf.duration * 1000 + 300;
+      if (!buf) return speakWithDevice(words, mine, onEnd);
+      pauseMic(buf.duration * 1000 + 300);
       stopClip = synth.playVoice(buf, volume, onEnd);
     });
-  } else speakWithDevice(words, onEnd);
+  } else speakWithDevice(words, mine, onEnd);
 }
 
 /** Say something, cutting off whatever was being said before. */
@@ -158,5 +182,6 @@ export function stopSpeaking(): void {
   generation++;
   stopClip?.();
   stopClip = null;
+  releaseMic();
   if (hasSynthVoice()) speechSynthesis.cancel();
 }

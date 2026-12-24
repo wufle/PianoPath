@@ -90,3 +90,26 @@ export function visibleRange(
   const high = base.high + octaves * 12;
   return { low, high, size, canShiftDown: low - 12 >= PIANO_LOW, canShiftUp: high + 12 <= PIANO_HIGH };
 }
+
+/** Highest note the big play-anything keyboards can show (C8). */
+const WINDOW_HIGH = 108;
+
+/**
+ * The keys on screen in Free play, Jam and Chord finder: `octaves` wide, moved
+ * by `shift` octaves but never off the piano. `base` is the C the computer
+ * keyboard's bottom row plays, always one of the keys shown. Move from the
+ * returned `shift` (the asked-for one may have been too far).
+ */
+export function keyboardWindow(
+  octaves: number,
+  shift: number,
+): { low: number; high: number; base: number; shift: number; canLower: boolean; canHigher: boolean } {
+  // Wide keyboards start an octave lower, with the computer keys in the middle.
+  const below = octaves > 2 ? 12 : 0;
+  const first = 48 - below;
+  const min = Math.ceil((PIANO_LOW - first) / 12);
+  const max = Math.floor((WINDOW_HIGH - octaves * 12 - first) / 12);
+  const s = Math.max(min, Math.min(max, shift));
+  const low = first + s * 12;
+  return { low, high: low + octaves * 12, base: low + below, shift: s, canLower: s > min, canHigher: s < max };
+}

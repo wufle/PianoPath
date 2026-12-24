@@ -311,7 +311,8 @@ function Crossing({ level, skin, best, stashed, onFinish, onAgain, onNext, onLev
   /** Every run is a tune: drop it over the beat. */
   const remix = useCallback(() => {
     startBeat();
-    const lead = (beat.current ?? new SwampBeat()).remix(game.tune) * 1000;
+    beat.current ??= new SwampBeat(); // sounds off: just the tune
+    const lead = beat.current.remix(game.tune) * 1000;
     const note = REMIX_NOTE * 1000;
     game.tune.forEach((_, i) => later(lead + i * note, () => scene.ring(i)));
     later(lead + game.tune.length * note, () => scene.endReplay());

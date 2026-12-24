@@ -32,6 +32,7 @@ import { decodeShare, encodeShare, type SharedProgression } from '../music/chord
 import { isStyleId, type StyleId } from '../music/chordfinder/styles';
 import { suggestNext, type Suggestion } from '../music/chordfinder/suggest';
 import { surprise, voiceProgression } from '../music/chordfinder/surprise';
+import { keyboardWindow } from '../music/keyboardLayout';
 import { closestVoicing, voiceMoves } from '../music/chordfinder/voicing';
 import { noteNameWithOctave, pitchClass } from '../music/notes';
 import { playerKey, usePersistentState } from '../usePersistentState';
@@ -122,10 +123,10 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
   const width = useWindowWidth();
   const octaves = width >= 1100 ? 4 : width >= 760 ? 3 : 2;
   const [shift, setShift] = useState(0);
-  const low = Math.max(21, Math.min(96 - octaves * 12, 48 - (octaves > 2 ? 12 : 0) + shift * 12));
-  const high = low + octaves * 12;
-  useEffect(() => setKeysBase(48 + shift * 12), [shift, setKeysBase]);
-  const hints = !touch && midi.devices.length === 0 ? computerKeyLabels(48 + shift * 12) : undefined;
+  const keyWindow = keyboardWindow(octaves, shift);
+  const { low, high } = keyWindow;
+  useEffect(() => setKeysBase(keyWindow.base), [keyWindow.base, setKeysBase]);
+  const hints = !touch && midi.devices.length === 0 ? computerKeyLabels(keyWindow.base) : undefined;
 
   // ---- toasts, and the keyboard's extra buttons pausing recording ----
   const [toast, setToast] = useState<string | null>(null);
@@ -307,7 +308,7 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
   const lastSurprise = useRef<string | undefined>(undefined);
 
   // ---- share links ----
-  const shareLink = async (): Promise<'shared' | 'copied' | 'failed'> => {
+  const shareLink = async (): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> => {
     const hash = encodeShare({ chords: items.map((i) => i.id), key: pickedKey ?? key, style, bpm });
     const url = `${location.origin}${location.pathname}#${hash}`;
     const text = progressionText(items, key);
@@ -318,8 +319,9 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
       }
       await navigator.clipboard.writeText(url);
       return 'copied';
-    } catch {
-      return 'failed';
+    } catch (e) {
+      // Closing the share box without sharing isn't a failure.
+      return e instanceof DOMException && e.name === 'AbortError' ? 'cancelled' : 'failed';
     }
   };
 
@@ -624,10 +626,18 @@ export default function ChordFinder({ onBack }: { onBack: () => void }) {
           </>
         )}
         <span className="octave-shift">
-          <button className="btn small ghost" onClick={() => setShift(shift - 1)} disabled={low - 12 < 21}>
+          <button
+            className="btn small ghost"
+            onClick={() => setShift(keyWindow.shift - 1)}
+            disabled={!keyWindow.canLower}
+          >
             <Icon name="back" size={18} /> Lower
           </button>
-          <button className="btn small ghost" onClick={() => setShift(shift + 1)} disabled={high + 12 > 108}>
+          <button
+            className="btn small ghost"
+            onClick={() => setShift(keyWindow.shift + 1)}
+            disabled={!keyWindow.canHigher}
+          >
             Higher <Icon name="next" size={18} />
           </button>
         </span>

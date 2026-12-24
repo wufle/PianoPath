@@ -15,6 +15,7 @@ import { ChordChips } from './ChordChips';
 import { ChordEditor } from './ChordEditor';
 import { ChordSymbol } from './ChordSymbol';
 import { Contour } from './Contour';
+import { TempoInput } from './TempoInput';
 
 interface ProgressionViewProps {
   items: ProgressionItem[];
@@ -35,7 +36,7 @@ interface ProgressionViewProps {
   onHearNext: (s: Suggestion) => void;
   onSurprise: () => void;
   /** Share a link to this progression; resolves to what happened. */
-  onShare: () => Promise<'shared' | 'copied' | 'failed'>;
+  onShare: () => Promise<'shared' | 'copied' | 'cancelled' | 'failed'>;
   /** What the last "Surprise me" added. */
   surpriseNote: string | null;
   /** Beginner mode: hide theory labels on the contour. */
@@ -116,6 +117,7 @@ export function ProgressionView(props: ProgressionViewProps) {
   const [shareState, setShareState] = useState<'idle' | 'shared' | 'copied' | 'failed'>('idle');
   const share = async () => {
     const result = await onShare();
+    if (result === 'cancelled') return;
     setShareState(result);
     setTimeout(() => setShareState('idle'), 2500);
   };
@@ -233,14 +235,7 @@ export function ProgressionView(props: ProgressionViewProps) {
             Loop
           </label>
           <label className="pill bpm">
-            <input
-              type="number"
-              min={40}
-              max={220}
-              value={bpm}
-              onChange={(e) => setBpm(Math.max(40, Math.min(220, Number(e.target.value) || 90)))}
-              aria-label="Tempo"
-            />
+            <TempoInput value={bpm} onChange={setBpm} min={40} max={220} label="Tempo" />
             BPM
           </label>
           <button type="button" className="pill" disabled={items.length === 0} onClick={exportMidi}>

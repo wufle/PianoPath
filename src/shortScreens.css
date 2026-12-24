@@ -1,0 +1,144 @@
+/*
+ * A phone on its side: there's room for about 330 to 430 pixels of height, and
+ * the piano has to be on screen. The volume bar goes (phones have buttons, and
+ * Settings has the sliders), bars get one thin row, messages get smaller.
+ * `.app` in front makes these win over each game's own stylesheet.
+ */
+@media (max-height: 480px) {
+  .app:has(.lesson, .kb) > .volume-bar {
+    display: none;
+  }
+
+  .app .kb,
+  .app .ghosthouse .find-kb {
+    height: clamp(92px, 30vh, 130px);
+    flex-shrink: 0;
+  }
+  .app .lesson-head {
+    padding-block: 3px;
+    flex-wrap: nowrap;
+  }
+  .app .lesson-head h1 {
+    font-size: 1.1rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Songs: one row of controls that slides sideways. */
+  .app .play-bar {
+    flex-wrap: nowrap;
+    padding-bottom: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: 0.88rem;
+  }
+  .app .play-bar > * {
+    flex-shrink: 0;
+  }
+  .app .play-bar .btn {
+    padding: 6px 12px;
+    font-size: 0.88rem;
+  }
+  /* Pause and Restart first, so they never slide out of sight. */
+  .app .play-bar > .btn {
+    order: -1;
+  }
+  .app .play-bar > .spacer {
+    display: none;
+  }
+  .app .stage {
+    min-height: 56px;
+  }
+  .app .staff-strip {
+    height: 64px;
+  }
+  .app .staff-strip.grand {
+    height: 100px;
+  }
+
+  /* "Press a C", listening games and Echo Parrot. */
+  .app .find-top {
+    min-height: 0;
+    gap: 4px;
+    padding: 4px 12px;
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+  .app .find-top .prompt {
+    font-size: 1.5rem;
+  }
+  .app .find-top .msg {
+    font-size: 1rem;
+  }
+  .app .parrot-stage .parrot {
+    height: 84px;
+    width: auto;
+  }
+
+  .app .panel {
+    padding: 14px 24px;
+  }
+  .app .panel h2 {
+    font-size: 1.5rem;
+  }
+  .app .panel .row {
+    margin-top: 10px;
+  }
+
+  /* Cards over a game need the whole screen. */
+  .app .overlay,
+  .app .invaders-overlay,
+  .app .ghost-overlay {
+    position: fixed;
+    z-index: 10;
+    overflow-y: auto;
+  }
+  .app .overlay {
+    place-items: safe center;
+    padding: 8px;
+  }
+  .app .invaders-overlay {
+    justify-content: safe center;
+    background: rgba(10, 12, 30, 0.88);
+  }
+  .app .frog-stage,
+  .app .chef-stage,
+  .app .invaders-stage,
+  .app .ghost-stage,
+  .app .train-stage {
+    min-height: 90px;
+  }
+
+  .app .jx-stage {
+    flex-shrink: 0;
+    grid-template-rows: none;
+    min-height: 0;
+  }
+  .app .jam-kb-bar {
+    padding-block: 3px;
+  }
+  .app .jam-kb-bar .btn {
+    padding-block: 5px;
+  }
+
+  /* Chord finder: the title gives way to the tabs, on one row. */
+  .app .cf .lesson-head {
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+  .app .cf .lesson-head > * {
+    flex-shrink: 0;
+  }
+  .app .cf .lesson-head h1 {
+    display: none;
+  }
+  .app .cf .chord-header {
+    min-height: 120px;
+  }
+  .app .cf .kb-legend {
+    min-height: 0;
+    padding-block: 3px;
+  }
+}

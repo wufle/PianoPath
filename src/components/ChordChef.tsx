@@ -180,6 +180,8 @@ function Shift({ level, number, colour, avatar, best, rank, onFinish, onAgain, o
   const scene = useMemo(() => new ChefScene(), []);
   const beat = useMemo(() => new KitchenBeat(), []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** The best before this round: `best` itself moves up as soon as the round is saved. */
+  const [bestBefore] = useState(best);
   const [phase, setPhase] = useState<Phase>('ready');
   const phaseRef = useRef<Phase>('ready');
   phaseRef.current = phase;
@@ -207,6 +209,7 @@ function Shift({ level, number, colour, avatar, best, rank, onFinish, onAgain, o
   useEffect(() => {
     return () => {
       timers.current.forEach(clearTimeout);
+      synth.stopScheduled();
     };
   }, [level]);
 
@@ -341,7 +344,7 @@ function Shift({ level, number, colour, avatar, best, rank, onFinish, onAgain, o
             break;
           }
           case 'lost':
-            if (sounds) kitchen.sigh(GUEST_VOICES[e.customer.guest].rate);
+            if (sounds && !micOn) kitchen.sigh(GUEST_VOICES[e.customer.guest].rate);
             setMessage({
               text: `${GUEST_NAMES[e.customer.guest]} stormed out. It was ${orderOf(e.customer).chord.name}: ${notesOf(orderOf(e.customer))}. Stuck? Press Show me.`,
               good: false,
@@ -617,7 +620,7 @@ function Shift({ level, number, colour, avatar, best, rank, onFinish, onAgain, o
               {game.won && <Stars n={game.stars} size={34} />}
               <p className="chef-coins big">
                 <Coin size={26} /> {game.coins}
-                {game.coins > best && best > 0 && <strong>New best!</strong>}
+                {game.coins > bestBefore && bestBefore > 0 && <strong>New best!</strong>}
               </p>
               {rank !== oldRank && (
                 <p className="chef-promoted">

@@ -5,6 +5,7 @@ import { synth } from '../audio/synth';
 import { bus } from '../input/bus';
 import { computerKeyLabels } from '../input/useComputerKeys';
 import type { HandChoice } from '../music/midiImport';
+import { keyboardWindow } from '../music/keyboardLayout';
 import { noteName, noteNameWithOctave } from '../music/notes';
 import { NoteRecorder, recordingToSong, suggestHand, type TakenNote } from '../music/recording';
 import type { Song } from '../music/song';
@@ -56,10 +57,10 @@ export function FreePlay({ onBack, maker, mySongs, onSave, onOpenSong }: Props) 
   const width = useWindowWidth();
   const octaves = width >= 1100 ? 4 : width >= 760 ? 3 : 2;
   const [shift, setShift] = useState(0);
-  const low = Math.max(21, Math.min(96 - octaves * 12, 48 - (octaves > 2 ? 12 : 0) + shift * 12));
-  const high = low + octaves * 12;
+  const keys = keyboardWindow(octaves, shift);
+  const { low, high } = keys;
 
-  useEffect(() => setKeysBase(48 + shift * 12), [shift, setKeysBase]);
+  useEffect(() => setKeysBase(keys.base), [keys.base, setKeysBase]);
 
   const colourOf = (m: number) => RAINBOW[LETTER_INDEX[m % 12]!]!;
   const marks = useMemo(() => {
@@ -68,7 +69,7 @@ export function FreePlay({ onBack, maker, mySongs, onSave, onOpenSong }: Props) 
     return m;
   }, [held]);
   const notes = [...held].sort((a, b) => a - b);
-  const hints = !touch && midi.devices.length === 0 ? computerKeyLabels(48 + shift * 12) : undefined;
+  const hints = !touch && midi.devices.length === 0 ? computerKeyLabels(keys.base) : undefined;
 
   // ------------------------------------------------------------ recording
   const [click, setClick] = usePlayerState<Click>('recordClick', 'off', isClick);
@@ -162,10 +163,10 @@ export function FreePlay({ onBack, maker, mySongs, onSave, onOpenSong }: Props) 
             </button>
           </>
         )}
-        <button className="btn small ghost" onClick={() => setShift(shift - 1)} disabled={low - 12 < 21}>
+        <button className="btn small ghost" onClick={() => setShift(keys.shift - 1)} disabled={!keys.canLower}>
           <Icon name="back" size={18} /> Lower
         </button>
-        <button className="btn small ghost" onClick={() => setShift(shift + 1)} disabled={high + 12 > 108}>
+        <button className="btn small ghost" onClick={() => setShift(keys.shift + 1)} disabled={!keys.canHigher}>
           Higher <Icon name="next" size={18} />
         </button>
       </header>
