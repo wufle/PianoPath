@@ -12,6 +12,7 @@
  * for each key, draws `customers` and `pan`, and reacts to the events.
  */
 import { seeded } from './band/arranger';
+import type { Outcome, Visit } from './chefTalk';
 import { pitchClass } from './notes';
 
 // ---------------------------------------------------------------- chords
@@ -208,9 +209,9 @@ const SEVENTHS = [
 export const CHEF_LEVELS: readonly ChefLevel[] = [
   {
     id: 'three',
-    title: 'Opening day',
-    blurb: 'C, F and G: the three most popular chords in town.',
-    lesson: 'A chord has three ingredients. Play one, skip one, play one, skip one, play one.',
+    title: 'First night',
+    blurb: 'C, F and G. Three chords, eight monsters, no pressure.',
+    lesson: 'A chord is three notes at once. Play one, skip one, play one, skip one, play one.',
     example: named('C'),
     orders: [named('C'), named('F'), named('G')],
     customers: 8,
@@ -225,9 +226,9 @@ export const CHEF_LEVELS: readonly ChefLevel[] = [
   },
   {
     id: 'mood',
-    title: 'Happy or sad?',
-    blurb: 'Major chords taste happy, minor chords taste sad.',
-    lesson: 'The middle note is the flavour. Move it down one key, and a happy chord turns sad.',
+    title: 'Mood swings',
+    blurb: 'Major tastes happy. Minor tastes like a breakup.',
+    lesson: 'The middle note sets the mood. Slide it down one key, and happy turns to heartbreak.',
     example: named('C', 'minor'),
     orders: WHITE_SIX,
     customers: 10,
@@ -242,9 +243,9 @@ export const CHEF_LEVELS: readonly ChefLevel[] = [
   },
   {
     id: 'choice',
-    title: 'Chef’s choice',
-    blurb: 'They only know how they feel. You pick the chord.',
-    lesson: 'Some customers just want something happy, or something sad. Cook any chord with that feeling.',
+    title: 'Surprise me',
+    blurb: 'They won’t say what they want. Only how they feel.',
+    lesson: 'Some monsters only tell you their mood. Any happy chord, or any sad one, will do.',
     example: mood('A', 'minor'),
     orders: [mood('C'), mood('A', 'minor'), ...WHITE_SIX],
     customers: 10,
@@ -259,9 +260,9 @@ export const CHEF_LEVELS: readonly ChefLevel[] = [
   },
   {
     id: 'lazy',
-    title: 'Upside-down cakes',
-    blurb: 'Same notes, but a different one goes at the bottom.',
-    lesson: 'Upside-down chords use the same notes in a new order. Look which note goes at the bottom.',
+    title: 'Upside down',
+    blurb: 'Same notes, wrong way up. They like it like that.',
+    lesson: 'Same notes, new order. Check which one they want at the bottom.',
     example: LAZY[0]!,
     orders: [named('C'), named('F'), named('G'), ...LAZY],
     customers: 10,
@@ -276,9 +277,9 @@ export const CHEF_LEVELS: readonly ChefLevel[] = [
   },
   {
     id: 'spice',
-    title: 'Black-key spice',
-    blurb: 'Chords with a black key or two for extra kick.',
-    lesson: 'Count every key, black ones too. Happy chords go up four, then three. Sad chords go up three, then four.',
+    title: 'The dark keys',
+    blurb: 'Chords with black keys in. Extra hot.',
+    lesson: 'Count every key, black ones too. Happy goes up four, then three. Sad goes up three, then four.',
     example: named('D'),
     orders: [
       named('D'),
@@ -303,9 +304,9 @@ export const CHEF_LEVELS: readonly ChefLevel[] = [
   },
   {
     id: 'seventh',
-    title: 'A cherry on top',
-    blurb: 'Sevenths: a fourth note makes a chord taste jazzy.',
-    lesson: 'Seventh chords have four ingredients. Build the chord, then skip one more and add a note on top.',
+    title: 'Four on the fork',
+    blurb: 'Sevenths: add a fourth note and it goes full jazz bar.',
+    lesson: 'Build the chord, skip one more, and stack a fourth note on top. Instant jazz.',
     example: named('G', 'dom7'),
     orders: SEVENTHS,
     customers: 10,
@@ -320,9 +321,9 @@ export const CHEF_LEVELS: readonly ChefLevel[] = [
   },
   {
     id: 'ear',
-    title: 'Secret orders',
-    blurb: 'They hum the chord. Is it happy or sad?',
-    lesson: 'The ticket only shows the bottom note. Listen to the hum. Does it sound happy, or sad?',
+    title: 'Off the menu',
+    blurb: 'They hum it once. You work out what it is.',
+    lesson: 'You only get the bottom note. Listen to the hum. Is it happy, or sad?',
     example: ear('C'),
     orders: ['C', 'D', 'F', 'G', 'A'].flatMap((r) => [ear(r), ear(r, 'minor')]),
     customers: 10,
@@ -337,9 +338,9 @@ export const CHEF_LEVELS: readonly ChefLevel[] = [
   },
   {
     id: 'rush',
-    title: 'Rush hour',
-    blurb: 'Everything is on the menu and the queue is out of the door.',
-    lesson: 'Three customers at once! Cook them in any order, but keep an eye on who has waited longest.',
+    title: 'Full moon',
+    blurb: 'Everything on the menu. Everyone is hungry. Good luck.',
+    lesson: 'Three monsters at once. Cook in any order, but watch who is about to lose it.',
     example: named('A', 'minor'),
     orders: [
       ...WHITE_SIX,
@@ -369,7 +370,7 @@ export const CHEF_LEVELS: readonly ChefLevel[] = [
 // ---------------------------------------------------------------- the game
 
 /** Customers who come to the counter, and the critic at the end. */
-export const GUESTS = ['bear', 'bunny', 'frog', 'cat', 'penguin', 'fox', 'pig', 'owl'] as const;
+export const GUESTS = ['vampire', 'zombie', 'alien', 'cyclops', 'werewolf', 'slime', 'skeleton', 'witch'] as const;
 export type Guest = (typeof GUESTS)[number] | 'critic';
 
 export type CustomerState = 'waiting' | 'served' | 'left';
@@ -435,10 +436,16 @@ export type ChefEvent =
       coins: number;
       /** The last course: the customer is happy and leaves. */
       finished: boolean;
+      /** The dish that set the kitchen on fire. */
+      ignited: boolean;
+      /** How the whole visit went, once it's over. */
+      outcome: Outcome | null;
     }
   | { type: 'lost'; customer: Customer }
   | { type: 'end'; won: boolean };
 
+/** This many dishes in a row without a slip and the kitchen is on fire: tips count double. */
+export const FIRE = 5;
 /** Customers who can walk out before the kitchen closes. */
 export const HEARTS = 3;
 /** Notes this close (seconds) count as played together. */
@@ -482,6 +489,8 @@ export class ChefGame {
   streak = 0;
   bestStreak = 0;
   togethers = 0;
+  /** Everyone who came, in the order they left. */
+  readonly visits: Visit[] = [];
   over = false;
   won = false;
   private arrived = 0;
@@ -503,6 +512,15 @@ export class ChefGame {
   /** Every dish in the shift, the critic's menu included. */
   get total(): number {
     return this.level.customers + this.level.menu.length;
+  }
+
+  get onFire(): boolean {
+    return this.streak >= FIRE;
+  }
+
+  /** How hot the kitchen is, 0 to 1: builds up to the fire, then keeps growing a little. */
+  get heat(): number {
+    return this.onFire ? Math.min(1, 0.7 + (this.streak - FIRE) * 0.06) : (this.streak / FIRE) * 0.35;
   }
 
   /** 0 when the kitchen opens, 1 when the last dish goes out (the sky outside follows it). */
@@ -577,6 +595,7 @@ export class ChefGame {
         c.since = this.time;
         this.hearts--;
         this.streak = 0;
+        this.visits.push({ guest: c.guest, outcome: 'left' });
         events.push({ type: 'lost', customer: c });
         this.tidyPan();
       }
@@ -798,22 +817,28 @@ export class ChefGame {
     const together =
       fresh.every((n) => !n.sticky) && fresh.length >= 3 && Math.max(...times) - Math.min(...times) <= TOGETHER;
     this.served++;
+    // The dish that lights the fire is paid as usual; the ones after it count double.
+    const double = this.onFire;
     this.streak++;
     this.bestStreak = Math.max(this.bestStreak, this.streak);
     if (together) this.togethers++;
     // Quick, tidy and from memory all earn a bigger tip.
     const coins =
-      5 +
-      Math.round(5 * customer.patience) +
-      (together ? 3 : 0) +
-      (customer.help === 0 ? 3 : 0) +
-      Math.min(5, Math.floor(this.streak / 3));
+      (5 +
+        Math.round(5 * customer.patience) +
+        (together ? 3 : 0) +
+        (customer.help === 0 ? 3 : 0) +
+        Math.min(5, Math.floor(this.streak / 3))) *
+      (double ? 2 : 1);
     this.coins += coins;
     this.lastServe = { at: clock, pcs: new Set(chord.notes.map((n) => n.pc)) };
     customer.got = chord;
     customer.course++;
     const finished = customer.course >= customer.courses.length;
+    let outcome: Outcome | null = null;
     if (finished) {
+      outcome = customer.mistakes === 0 && customer.patience > 0.4 ? 'great' : 'fine';
+      this.visits.push({ guest: customer.guest, outcome });
       customer.state = 'served';
       customer.since = this.time;
       // Bring the next one in without a long wait.
@@ -823,7 +848,18 @@ export class ChefGame {
       customer.help = this.firstHelp(orderOf(customer), true);
     }
     this.pan = this.pan.filter((n) => !n.sticky).map((n) => ({ ...n, stale: true, bad: false }));
-    return { type: 'serve', customer, order, chord, keys: notes.map((n) => n.midi), together, coins, finished };
+    return {
+      type: 'serve',
+      customer,
+      order,
+      chord,
+      keys: notes.map((n) => n.midi),
+      together,
+      coins,
+      finished,
+      ignited: this.streak === FIRE,
+      outcome,
+    };
   }
 
   /** Someone left: whatever was cooking only for them goes. */

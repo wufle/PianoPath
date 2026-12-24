@@ -4,7 +4,7 @@ import { moodOf, named, type Dish, type Guest, type Order } from '../../music/ch
 import { layoutKeyboard } from '../../music/keyboardLayout';
 import { DISH_SIZES, drawBase, drawFront, drawLayer, drawTopping } from './dishes';
 import { GUEST_TOP } from './guests';
-import { ROLE_COLOURS } from './paint';
+import { ROLE_COLOURS, oval } from './paint';
 import { paintGuest } from './scene';
 
 /** A customer beside the dish they love, drawn once at the size of the tile. */
@@ -25,6 +25,18 @@ export function ChefPicture({ guest, dish, order }: { guest: Guest; dish: Dish; 
       // Everything is placed on a 240 × 128 picture.
       const k = Math.min(w / 240, h / 128) * dpr;
       c.setTransform(k, 0, 0, k, (w * dpr - 240 * k) / 2, (h * dpr - 128 * k) / 2);
+      // Night outside, whatever the skin.
+      c.save();
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const sky = c.createLinearGradient(0, 0, 0, h);
+      sky.addColorStop(0, '#150E30');
+      sky.addColorStop(1, '#5B2A7A');
+      c.fillStyle = sky;
+      c.fillRect(0, 0, w, h);
+      c.restore();
+      oval(c, 196, 26, 15, 15, '#FFF0C4');
+      oval(c, 191, 23, 3, 3, '#EBD79C');
+      oval(c, 201, 31, 4, 4, '#EBD79C');
       const { chord, bass } = order;
       const start = bass ? chord.notes.indexOf(bass) : 0;
       const size = DISH_SIZES[dish];
@@ -69,7 +81,7 @@ const HOME_ORDER = named('C');
 export function ChefArt() {
   return (
     <span className="art chef-art">
-      <ChefPicture guest="bear" dish="sundae" order={HOME_ORDER} />
+      <ChefPicture guest="vampire" dish="burger" order={HOME_ORDER} />
     </span>
   );
 }
@@ -121,6 +133,33 @@ export function RecipeKeys({ order, keys, low }: { order: Order; keys: readonly 
             );
           }),
       )}
+    </svg>
+  );
+}
+
+/** Someone's face, for their review. */
+export function GuestFace({ guest, happy }: { guest: Guest; happy: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current?.getContext('2d');
+    if (!c) return;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, 132, 132);
+    const g = 126 / (GUEST_TOP[guest] - 40);
+    c.setTransform(g, 0, 0, g, 66, 130 + 40 * g);
+    paintGuest(c, guest, happy ? 1 : -0.6);
+  }, [guest, happy]);
+  return <canvas ref={ref} width={132} height={132} className="chef-face" aria-hidden />;
+}
+
+export function Flame({ size = 20 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden>
+      <path
+        d="M12 1c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-4 2.500-7C9 8 10 9 10.500 10.500 12 8 12.500 5 12 1z"
+        fill="#FF5A2A"
+      />
+      <path d="M12 11c.5 2.500 3.500 3.500 3.500 6a3.500 3.500 0 0 1-7 0c0-2 2.500-3 3.500-6z" fill="#FFD23D" />
     </svg>
   );
 }

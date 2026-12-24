@@ -187,11 +187,10 @@ export class Synth {
    * Play a voice clip straight to the speakers, skipping the piano's volume,
    * reverb and compressor. Returns a function that stops it.
    */
-  playVoice(buf: AudioBuffer, volume: number, onEnd?: () => void, rate = 1): () => void {
+  playVoice(buf: AudioBuffer, volume: number, onEnd?: () => void): () => void {
     const ctx = this.context();
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.value = rate;
     const g = ctx.createGain();
     g.gain.value = volume;
     src.connect(g).connect(ctx.destination);

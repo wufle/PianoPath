@@ -280,6 +280,30 @@ describe('the shift', () => {
     expect(game.won).toBe(true);
   });
 
+  it('catches fire after five in a row: tips double until a slip', () => {
+    const game = new ChefGame(CHEF_LEVELS[0]!, 3);
+    const serveNext = () => {
+      for (let i = 0; i < 200 && !game.focus; i++) game.update(0.05);
+      game.update(0.05);
+      const keys = recipeKeys(orderOf(game.focus!), 60);
+      const events = keys.flatMap((k) => game.press(k));
+      keys.forEach((k) => game.release(k));
+      for (let i = 0; i < 12; i++) game.update(0.05);
+      return events.find((e) => e.type === 'serve')!;
+    };
+    const dishes = Array.from({ length: 6 }, serveNext);
+    expect(dishes.map((e) => e.type === 'serve' && e.ignited)).toEqual([false, false, false, false, true, false]);
+    expect(game.onFire).toBe(true);
+    const [fifth, sixth] = dishes.slice(4).map((e) => (e.type === 'serve' ? e.coins : 0));
+    expect(sixth).toBeGreaterThan(fifth! * 1.5);
+    expect(game.visits).toHaveLength(6);
+    expect(game.visits.every((v) => v.outcome === 'great')).toBe(true);
+    for (let i = 0; i < 200 && !game.focus; i++) game.update(0.05);
+    game.press(61);
+    expect(game.onFire).toBe(false);
+    expect(game.heat).toBe(0);
+  });
+
   it('gives stars for keeping customers and playing tidily', () => {
     expect(chefStars(false, 0, 1)).toBe(0);
     expect(chefStars(true, 0, 0.9)).toBe(3);
