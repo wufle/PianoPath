@@ -13,7 +13,9 @@ import { FreePlay } from './components/FreePlay';
 import { hasSharedProgression } from './components/chordfinder/shareLink';
 import { Home } from './components/Home';
 import { Jam } from './components/Jam';
+import { ChordChef } from './components/ChordChef';
 import { EchoParrot } from './components/EchoParrot';
+import { FrogLeap } from './components/frog/FrogLeap';
 import { NoteInvaders } from './components/NoteInvaders';
 import { SoundCheck } from './components/SoundCheck';
 import { Icon } from './components/Icon';
@@ -38,6 +40,7 @@ import { forgetPlayer, usePersistentState, usePlayerSetting } from './usePersist
 
 // Chord finder brings its own music theory library, so it loads when first opened.
 const ChordFinder = lazy(() => import('./components/ChordFinder'));
+const TrainDriver = lazy(() => import('./components/TrainDriver'));
 const GhostHouse = lazy(() => import('./components/GhostHouse'));
 
 type Screen =
@@ -49,6 +52,9 @@ type Screen =
   | { name: 'chords' }
   | { name: 'parrot' }
   | { name: 'invaders' }
+  | { name: 'train' }
+  | { name: 'frog' }
+  | { name: 'chef' }
   | { name: 'ghosts' }
   | { name: 'soundcheck' }
   | { name: 'lesson'; id: string }
@@ -242,6 +248,16 @@ export function App() {
     content = <Jam onBack={goHome} />;
   } else if (screen.name === 'invaders') {
     content = <NoteInvaders onBack={goHome} />;
+  } else if (screen.name === 'train') {
+    content = (
+      <Suspense fallback={null}>
+        <TrainDriver onBack={goHome} />
+      </Suspense>
+    );
+  } else if (screen.name === 'frog') {
+    content = <FrogLeap onBack={goHome} />;
+  } else if (screen.name === 'chef') {
+    content = <ChordChef onBack={goHome} avatar={profile.avatar} />;
   } else if (screen.name === 'ghosts') {
     content = (
       <Suspense fallback={null}>
@@ -333,6 +349,9 @@ export function App() {
         onChords={() => setScreen({ name: 'chords' })}
         onParrot={() => setScreen({ name: 'parrot' })}
         onInvaders={() => setScreen({ name: 'invaders' })}
+        onTrain={() => setScreen({ name: 'train' })}
+        onFrog={() => setScreen({ name: 'frog' })}
+        onChef={() => setScreen({ name: 'chef' })}
         onGhosts={() => setScreen({ name: 'ghosts' })}
       />
     );

@@ -25,9 +25,10 @@ from kokoro_onnx import Kokoro
 
 def for_voice(text: str) -> str:
     """Spellings that help the voice say music words (and slang) the right way."""
-    t = text.replace("A B C D E F G", "Ay, B, C, D, E, F, G")
+    t = text.replace("A B C D E F G", "Eigh, B, C, D, E, F, G")
     # The note A, not the word "a".
-    t = re.sub(r"\b(on|for|at|and|of|is|The|the|Press|press) A\b", r"\1 Ay", t)
+    t = re.sub(r"\b(on|for|at|and|of|is|with|The|the|Press|press) A\b", r"\1 Eigh", t)
+    t = re.sub(r"\bA (major|minor|seven)\b", r"Eigh \1", t)
     # Rhythm syllables.
     t = re.sub(r"\b([Tt])i-ti\b", lambda m: ("T" if m.group(1) == "T" else "t") + "ee-tee", t)
     # A long, held "too" (written "too-oo" on screen).
@@ -65,6 +66,8 @@ def mc_style(text: str, kind: str = "line") -> str:
     """Turn a line into MC Keys' hype delivery. The same line always gets the same ad-libs."""
     h = zlib.crc32(text.encode("utf8"))
     pick = lambda options, salt: options[(h >> salt) % len(options)]  # noqa: E731
+    if kind == "call":  # a hop to play right now: no ad-libs
+        return text
     if kind == "setup":
         return pick(MC_SETUP, 5) + text
     if kind == "punchline":

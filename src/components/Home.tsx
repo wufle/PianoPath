@@ -19,9 +19,12 @@ import { Icon } from './Icon';
 import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
 import { Parrot } from './Parrot';
+import { ChefArt } from './chef/ChefArt';
 import { InvaderArt } from './InvaderArt';
+import { FrogArt } from './frog/FrogArt';
 import { GhostArt } from './ghosthouse/GhostArt';
 import { ChordsArt, FreePlayArt, JamArt } from './PlayArt';
+import { TrainArt } from './TrainArt';
 
 interface Props {
   profile: Profile;
@@ -36,6 +39,9 @@ interface Props {
   onChords: () => void;
   onParrot: () => void;
   onInvaders: () => void;
+  onTrain: () => void;
+  onFrog: () => void;
+  onChef: () => void;
   onGhosts: () => void;
 }
 
@@ -62,6 +68,9 @@ export function Home({
   onChords,
   onParrot,
   onInvaders,
+  onTrain,
+  onFrog,
+  onChef,
   onGhosts,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
@@ -230,6 +239,35 @@ export function Home({
             <span className="title">Ghost House</span>
             <span className="meta">
               <span className="tag">Play softly and loudly</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onFrog}
+            style={{ '--unit': UNIT_COLOURS[3 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <FrogArt />
+            <span className="title">Frog Leap</span>
+            <span className="meta">
+              <span className="tag">Hop by steps and skips</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onTrain}
+            style={{ '--unit': UNIT_COLOURS[2 % UNIT_COLOURS.length] } as React.CSSProperties}
+          >
+            <TrainArt />
+            <span className="title">Train Driver</span>
+            <span className="meta">
+              <span className="tag">Keep a steady beat</span>
+            </span>
+          </button>
+          <button className="tile" onClick={onChef} style={{ '--unit': UNIT_COLOURS[0] } as React.CSSProperties}>
+            <ChefArt />
+            <span className="title">Chord Chef</span>
+            <span className="meta">
+              <span className="tag">Cook up chords</span>
             </span>
           </button>
         </div>

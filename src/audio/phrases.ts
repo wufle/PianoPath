@@ -9,6 +9,8 @@
  */
 import { ALL_LESSONS } from '../content/course';
 import { SONGS } from '../content/songs';
+import { FROG_LEVELS, hopRule, hopWords } from '../music/frog';
+import { CHEF_LEVELS, moodOf, type Order } from '../music/chef';
 import { noteName } from '../music/notes';
 import { bars } from '../music/practice';
 
@@ -136,6 +138,8 @@ const FUN = {
   parrotRight: ['Squawk! Perfect echo!', 'Pretty bird! One more note.', 'Feather-tastic!', 'Big W! One more note.', 'Your ears are elite!'],
   parrotWrong: ['Squawk! Lost a feather. Watch the keys!', 'Oops! One feather gone. Watch the keys this time.'],
   parrotOver: ['Out of feathers! That was epic.', 'All out of feathers! What a run.'],
+  trainOut: ['Out of steam! Shovel in some coal and go again!', 'Choo choo, uh oh! Out of steam. One more go!'],
+  frogRun: ['Golden pads! Read ahead and go, go, go!', 'Golden run! Look ahead and keep hopping!'],
 };
 
 /** Praise for a finished song. */
@@ -243,6 +247,41 @@ export const say = {
   get parrotRecord() {
     return fun ? 'New high score! Legendary!' : 'That is a new record!';
   },
+  trainIntro:
+    "All aboard! You're the train driver. Each time the chimney comes to a bell, press any key. Puff, puff, puff, nice and steady!",
+  /** What's new on each Train Driver journey, by level id. */
+  trainTips: {
+    meadow: 'Press any key each time the chimney reaches a bell. Listen to the click, and keep it steady.',
+    hills: 'Tunnels ahead! It goes dark and the click stops. Keep your beat going, just the same.',
+    snow: 'This train is slow. Wait for each bell. Going slowly is harder than it looks!',
+    harbour: 'Some bells are far apart here. Press once, then wait for two whole beats.',
+    waltz: 'This tune counts in threes. One, two, three. One, two, three.',
+    mist: "It's misty! You only see and hear the first beat of each bar. Count the others yourself.",
+    canyon: 'Watch for the little bells. They mean two quick puffs in every beat.',
+    night: "The night mail! Long, dark tunnels, and no click to help. Trust the beat inside you.",
+  } as Record<string, string>,
+  get trainOut() {
+    return fun ? oneOf(FUN.trainOut) : 'Out of steam! Have another go, nice and steady.';
+  },
+  frogIntro: "This is Pip the frog! Pip crosses the pond by hopping from note to note. You play the note where Pip should land.",
+  frogTeach: (teach: string) => teach,
+  /** The hop to play, called out as the frog lands: "Skip up!" */
+  frogCue: (words: string) => `${words}!`,
+  frogRule: (rule: string) => rule,
+  get frogRun() {
+    return fun ? oneOf(FUN.frogRun) : 'Golden pads! Look ahead and keep hopping.';
+  },
+  frogSunk: 'Splash! That pad sank. Hop a little sooner.',
+  chefIntro:
+    'Welcome to your kitchen, chef! Customers order a chord, and you cook it by playing its notes together.',
+  /** What a customer says at the counter. */
+  chefOrder: (o: Order) => {
+    if (o.kind === 'mood') return `Something ${moodOf(o.chord)}, please!`;
+    if (o.kind === 'ear') return 'Guess what I’m humming!';
+    return o.bass ? `${o.chord.name}, with ${o.bass.name} at the bottom, please!` : `${o.chord.name}, please!`;
+  },
+  chefCritic: 'The food critic is here! Cook the whole menu, one chord at a time.',
+  chefClosed: 'The kitchen is closing early today. Every chef burns a few. Have another go!',
   ghost: {
     intro:
       'Welcome to Ghost House! Play softly to tiptoe past the sleeping ghosts. Play loudly to scare off the grumpy ones.',
@@ -371,6 +410,10 @@ export function allPhrases(): string[] {
     all(() => say.parrotWrong);
     all(() => say.parrotOver);
     add(say.parrotRecord);
+    add(say.trainIntro);
+    Object.values(say.trainTips).forEach(add);
+    all(() => say.trainOut);
+    all(() => say.frogRun);
     Object.values(say.done).forEach((d) => add(say.doneLine(d)));
   }
   fun = wasFun;
@@ -383,6 +426,22 @@ export function allPhrases(): string[] {
   Object.values(say.setup).forEach(add);
   add(say.voiceTest);
   add(say.jamIntro);
+  add(say.frogIntro);
+  add(say.frogSunk);
+  for (const level of FROG_LEVELS) {
+    add(say.frogTeach(level.teach));
+    for (const size of level.sizes) {
+      add(say.frogRule(hopRule(size, level.unit)));
+      for (const up of [true, false]) add(say.frogCue(hopWords({ size, up }, level.unit)));
+    }
+  }
+  add(say.chefIntro);
+  add(say.chefCritic);
+  add(say.chefClosed);
+  for (const level of CHEF_LEVELS) {
+    add(level.lesson);
+    level.orders.forEach((o) => add(say.chefOrder(o)));
+  }
   const { level: ghostLevels, ...ghostLines } = say.ghost;
   [...Object.values(ghostLines), ...Object.values(ghostLevels)].forEach(add);
   return [...out];
