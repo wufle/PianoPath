@@ -4,7 +4,12 @@ import { describe, expect, it } from 'vitest';
 describe('stylesheets', () => {
   // An unclosed block hides every rule after it inside it (a merge once left
   // Note Invaders' styles inside a reduced-motion block, so they never applied).
-  it.each(['src/styles.css', 'src/components/chordfinder/chordfinder.css', 'src/components/trainDriver.css'])('%s closes every block', (path) => {
+  it.each([
+    'src/styles.css',
+    'src/components/chordfinder/chordfinder.css',
+    'src/components/trainDriver.css',
+    'src/components/chef/chef.css',
+  ])('%s closes every block', (path) => {
     const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     let depth = 0;
     for (const ch of css) {

@@ -13,6 +13,7 @@ import { FreePlay } from './components/FreePlay';
 import { hasSharedProgression } from './components/chordfinder/shareLink';
 import { Home } from './components/Home';
 import { Jam } from './components/Jam';
+import { ChordChef } from './components/ChordChef';
 import { EchoParrot } from './components/EchoParrot';
 import { NoteInvaders } from './components/NoteInvaders';
 import { SoundCheck } from './components/SoundCheck';
@@ -50,6 +51,7 @@ type Screen =
   | { name: 'parrot' }
   | { name: 'invaders' }
   | { name: 'train' }
+  | { name: 'chef' }
   | { name: 'soundcheck' }
   | { name: 'lesson'; id: string }
   | { name: 'import' }
@@ -248,6 +250,8 @@ export function App() {
         <TrainDriver onBack={goHome} />
       </Suspense>
     );
+  } else if (screen.name === 'chef') {
+    content = <ChordChef onBack={goHome} avatar={profile.avatar} />;
   } else if (screen.name === 'chords') {
     content = (
       <Suspense fallback={null}>
@@ -334,6 +338,7 @@ export function App() {
         onParrot={() => setScreen({ name: 'parrot' })}
         onInvaders={() => setScreen({ name: 'invaders' })}
         onTrain={() => setScreen({ name: 'train' })}
+        onChef={() => setScreen({ name: 'chef' })}
       />
     );
   }

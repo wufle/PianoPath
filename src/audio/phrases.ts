@@ -9,6 +9,7 @@
  */
 import { ALL_LESSONS } from '../content/course';
 import { SONGS } from '../content/songs';
+import { CHEF_LEVELS, moodOf, type Order } from '../music/chef';
 import { noteName } from '../music/notes';
 import { bars } from '../music/practice';
 
@@ -260,6 +261,16 @@ export const say = {
   get trainOut() {
     return fun ? oneOf(FUN.trainOut) : 'Out of steam! Have another go, nice and steady.';
   },
+  chefIntro:
+    'Welcome to your kitchen, chef! Customers order a chord, and you cook it by playing its notes together.',
+  /** What a customer says at the counter. */
+  chefOrder: (o: Order) => {
+    if (o.kind === 'mood') return `Something ${moodOf(o.chord)}, please!`;
+    if (o.kind === 'ear') return 'Guess what I’m humming!';
+    return o.bass ? `${o.chord.name}, with ${o.bass.name} at the bottom, please!` : `${o.chord.name}, please!`;
+  },
+  chefCritic: 'The food critic is here! Cook the whole menu, one chord at a time.',
+  chefClosed: 'The kitchen is closing early today. Every chef burns a few. Have another go!',
   get done() {
     return fun
       ? {
@@ -383,5 +394,12 @@ export function allPhrases(): string[] {
   Object.values(say.setup).forEach(add);
   add(say.voiceTest);
   add(say.jamIntro);
+  add(say.chefIntro);
+  add(say.chefCritic);
+  add(say.chefClosed);
+  for (const level of CHEF_LEVELS) {
+    add(level.lesson);
+    level.orders.forEach((o) => add(say.chefOrder(o)));
+  }
   return [...out];
 }

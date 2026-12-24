@@ -11,15 +11,20 @@ const COLOURS = {
   tangerine: '#FF8A3D',
 } as const;
 
-type Shape = 'round' | 'square' | 'flower' | 'drop';
+export type Shape = 'round' | 'square' | 'flower' | 'drop';
+
+/** The curvy shapes, also drawn on a canvas by Chord Chef. */
+export const AVATAR_PATHS = {
+  flower:
+    'M50 8c8 0 12 7 14 11 5-2 13-3 18 3s2 13 0 17c4 3 9 9 6 16s-10 9-15 9c0 5-3 13-10 15s-11-3-13-6c-3 3-8 8-14 6s-9-10-9-15c-5 0-12-2-15-9s2-13 6-16c-2-4-5-11 0-17s13-5 18-3c2-4 6-11 14-11z',
+  drop: 'M50 8c14 16 38 34 38 54a38 38 0 0 1-76 0c0-20 24-38 38-54z',
+} as const;
 
 const SHAPES: Record<Shape, React.ReactNode> = {
   round: <circle cx="50" cy="52" r="40" />,
   square: <rect x="12" y="14" width="76" height="76" rx="26" />,
-  flower: (
-    <path d="M50 8c8 0 12 7 14 11 5-2 13-3 18 3s2 13 0 17c4 3 9 9 6 16s-10 9-15 9c0 5-3 13-10 15s-11-3-13-6c-3 3-8 8-14 6s-9-10-9-15c-5 0-12-2-15-9s2-13 6-16c-2-4-5-11 0-17s13-5 18-3c2-4 6-11 14-11z" />
-  ),
-  drop: <path d="M50 8c14 16 38 34 38 54a38 38 0 0 1-76 0c0-20 24-38 38-54z" />,
+  flower: <path d={AVATAR_PATHS.flower} />,
+  drop: <path d={AVATAR_PATHS.drop} />,
 };
 
 export const AVATARS: string[] = (
@@ -39,7 +44,8 @@ export const AVATARS: string[] = (
   ] as const
 ).map(([c, s]) => `${c}-${s}`);
 
-function parse(id: string): { colour: string; shape: Shape; face: number } {
+/** What a character looks like, from its id. */
+export function parseAvatar(id: string): { colour: string; shape: Shape; face: number } {
   // Profiles made before characters existed stored an emoji; give them a character.
   const known = AVATARS.includes(id)
     ? id
@@ -49,7 +55,7 @@ function parse(id: string): { colour: string; shape: Shape; face: number } {
 }
 
 export function Avatar({ id, size = 40 }: { id: string; size?: number }) {
-  const { colour, shape, face } = parse(id);
+  const { colour, shape, face } = parseAvatar(id);
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} className="avatar" aria-hidden>
       <g fill={colour}>{SHAPES[shape]}</g>
