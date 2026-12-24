@@ -19,6 +19,7 @@ import { Icon } from './Icon';
 import { JokeButton } from './JokeButton';
 import { LessonArt, SongArt } from './LessonArt';
 import { Parrot } from './Parrot';
+import { ChefArt } from './chef/ChefArt';
 import { InvaderArt } from './InvaderArt';
 import { ChordsArt, FreePlayArt, JamArt } from './PlayArt';
 
@@ -35,6 +36,7 @@ interface Props {
   onChords: () => void;
   onParrot: () => void;
   onInvaders: () => void;
+  onChef: () => void;
 }
 
 export function Stars({ n, size = 16 }: { n: number; size?: number }) {
@@ -60,6 +62,7 @@ export function Home({
   onChords,
   onParrot,
   onInvaders,
+  onChef,
 }: Props) {
   const { settings, midi, mic, theme } = useApp();
   const UNIT_COLOURS = theme.units;
@@ -216,6 +219,17 @@ export function Home({
             <span className="title">Echo Parrot</span>
             <span className="meta">
               <span className="tag">Copy the tune by ear</span>
+            </span>
+          </button>
+          <button
+            className="tile"
+            onClick={onChef}
+            style={{ '--unit': UNIT_COLOURS[0] } as React.CSSProperties}
+          >
+            <ChefArt />
+            <span className="title">Chord Chef</span>
+            <span className="meta">
+              <span className="tag">Cook up chords</span>
             </span>
           </button>
         </div>
