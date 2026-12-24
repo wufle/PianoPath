@@ -9,8 +9,6 @@
  */
 import { ALL_LESSONS } from '../content/course';
 import { SONGS } from '../content/songs';
-import { FROG_LEVELS, hopRule, hopWords } from '../music/frog';
-import { CHEF_LEVELS, moodOf, type Order } from '../music/chef';
 import { noteName } from '../music/notes';
 import { bars } from '../music/practice';
 
@@ -135,11 +133,15 @@ const FUN = {
   ],
   copyWrong: ['Oops! Listen again.', 'Not that one! Listen again.', 'Hmm, close! Listen again.'],
   copyRight: ['Copy-paste perfect!', 'Your ears are elite!', 'Big W!', 'Perfect echo!', 'Exactly right!'],
-  parrotRight: ['Squawk! Perfect echo!', 'Pretty bird! One more note.', 'Feather-tastic!', 'Big W! One more note.', 'Your ears are elite!'],
+  parrotRight: [
+    'Squawk! Perfect echo!',
+    'Pretty bird! One more note.',
+    'Feather-tastic!',
+    'Big W! One more note.',
+    'Your ears are elite!',
+  ],
   parrotWrong: ['Squawk! Lost a feather. Watch the keys!', 'Oops! One feather gone. Watch the keys this time.'],
   parrotOver: ['Out of feathers! That was epic.', 'All out of feathers! What a run.'],
-  trainOut: ['Chomp! You got caught. Run it back!', 'Aaand you got eaten. Rematch!'],
-  frogRun: ['Golden pads! Read ahead and go, go, go!', 'Golden run! Look ahead and keep hopping!'],
 };
 
 /** Praise for a finished song. */
@@ -247,59 +249,31 @@ export const say = {
   get parrotRecord() {
     return fun ? 'New high score! Legendary!' : 'That is a new record!';
   },
-  trainIntro:
-    "Something is chasing your train. The only thing that keeps you ahead of it is a steady beat. Every time the chimney reaches a ring, press any key, and light it up.",
-  /** What's new on each Runaway Train journey, by level id. */
-  trainTips: {
-    meadow: "Zombies. Slow, but they never stop. Press any key each time the chimney reaches a ring, right on the click.",
-    hills: "In the tunnels, the lights go out and the click stops. The werewolf doesn't. Keep hitting the beat in the dark.",
-    snow: 'This train is slow, and so is the yeti. Wait for each ring. Slow is harder than it looks.',
-    harbour: 'Some rings are far apart. Hit once, then hold on for two whole beats. The kraken loves it when you rush.',
-    waltz: 'Vampires count in threes. One, two, three. One, two, three. So should you.',
-    mist: 'You only get the first beat of each bar. The rest is up to you, and the ghost train is not going to help.',
-    canyon: 'Small rings mean two fast hits in every beat. Sandworms can feel you miss.',
-    night: 'Top speed. Long tunnels. No click. Just you, the beat, and a very angry robot.',
-  } as Record<string, string>,
-  get trainOut() {
-    return fun ? oneOf(FUN.trainOut) : 'And that is how you get eaten. Go again. You know its tricks now.';
-  },
-  frogIntro: "This is Pip the frog! Pip crosses the pond by hopping from note to note. You play the note where Pip should land.",
-  frogTeach: (teach: string) => teach,
-  /** The hop to play, called out as the frog lands: "Skip up!" */
-  frogCue: (words: string) => `${words}!`,
-  frogRule: (rule: string) => rule,
-  get frogRun() {
-    return fun ? oneOf(FUN.frogRun) : 'Golden pads! Look ahead and keep hopping.';
-  },
-  frogSunk: 'Splash! That pad sank. Hop a little sooner.',
-  chefIntro:
-    'Welcome to your kitchen, chef! Customers order a chord, and you cook it by playing its notes together.',
-  /** What a customer says at the counter. */
-  chefOrder: (o: Order) => {
-    if (o.kind === 'mood') return `Something ${moodOf(o.chord)}, please!`;
-    if (o.kind === 'ear') return 'Guess what I’m humming!';
-    return o.bass ? `${o.chord.name}, with ${o.bass.name} at the bottom, please!` : `${o.chord.name}, please!`;
-  },
-  chefCritic: 'The food critic is here! Cook the whole menu, one chord at a time.',
-  chefClosed: 'The kitchen is closing early today. Every chef burns a few. Have another go!',
   ghost: {
-    intro:
-      'Welcome to Ghost House! Play softly to tiptoe past the sleeping ghosts. Play loudly to scare off the grumpy ones.',
-    checkSoft: 'First, let me learn your touch. Play four notes, as softly as you can.',
-    checkLoud: 'Lovely. Now play four notes, nice and loud!',
-    checkDone: 'Perfect! Now I know your soft and your loud.',
-    checkClose: 'Those sounded almost the same. Make your soft notes softer, and your loud notes louder.',
-    lost: 'The lights went out! Have another go.',
+    intro: "Two rules. Don't wake them. And if something gets in your way, hit a key like you mean it.",
+    checkSoft: 'First, show me quiet. Four notes, as soft as you can.',
+    checkLoud: 'Now four loud ones. Properly loud.',
+    checkDone: 'Got it. Now I know what quiet and loud mean for you.',
+    checkClose: 'Those were basically the same. Softer on the soft ones, and much bigger on the loud ones.',
+    lost: 'And that was your last battery. You live here now.',
+    /** Getting out, by stars. */
+    won: {
+      1: 'You got out. Barely.',
+      2: 'Not bad. The house is annoyed with you.',
+      3: "Flawless. Now they're telling scary stories about you.",
+    } as Record<number, string>,
     level: {
-      hall: 'Shh! Play softly to tiptoe past the sleeping ghosts. When a grumpy ghost blocks the way, play loudly. Boo!',
-      library: 'Soft, then loud, then soft again. Look at the sign, and get your hand ready before you play.',
-      kitchen: 'These doors like a knock in the middle. Not too soft, and not too loud.',
-      gallery: 'Start with a very soft note. Then play each note a little louder than the last, and watch the lamps light up.',
-      nursery: "This ghost can't sleep. Start with a loud note. Then play each note a little softer than the last.",
+      hall: "They're all asleep, so play softly to get past. When something blocks the way, play loud and it's gone.",
+      library:
+        "The house is listening in here. When it opens its eye, don't play a thing. Not one note. Wait for it to close.",
+      kitchen: 'These doors want a proper knock. Too soft and they ignore you. Too loud, and they take it personally.',
+      gallery:
+        'They hate the light. Start really soft, then hit each note harder than the last, and the lamps come on.',
+      nursery: "That's Dolly. She won't stop screaming. Start loud, then make each note softer, until she does.",
       surprise:
-        'This is a famous joke by a composer called Haydn. Tiptoe through the whole tune, then play the last note with a giant bang!',
-      attic: 'It is midnight, and everyone is here! Look at the sign before every note.',
-      king: "Creep into the Ghost King's hall as softly as you can. Then get louder, and louder, and chase him out!",
+        'In seventeen ninety-two, Haydn hid a jump scare in a concert. Play the whole tune softly. Then hit the last note as hard as you can.',
+      attic: "Everything is awake up here, and it's all mixed up. Read the sign before you touch a key.",
+      king: "This is the King's hall. Sneak in as softly as you can. Then get louder, and louder, and bring the roof down.",
     } as Record<string, string>,
   },
   get done() {
@@ -410,10 +384,6 @@ export function allPhrases(): string[] {
     all(() => say.parrotWrong);
     all(() => say.parrotOver);
     add(say.parrotRecord);
-    add(say.trainIntro);
-    Object.values(say.trainTips).forEach(add);
-    all(() => say.trainOut);
-    all(() => say.frogRun);
     Object.values(say.done).forEach((d) => add(say.doneLine(d)));
   }
   fun = wasFun;
@@ -426,23 +396,7 @@ export function allPhrases(): string[] {
   Object.values(say.setup).forEach(add);
   add(say.voiceTest);
   add(say.jamIntro);
-  add(say.frogIntro);
-  add(say.frogSunk);
-  for (const level of FROG_LEVELS) {
-    add(say.frogTeach(level.teach));
-    for (const size of level.sizes) {
-      add(say.frogRule(hopRule(size, level.unit)));
-      for (const up of [true, false]) add(say.frogCue(hopWords({ size, up }, level.unit)));
-    }
-  }
-  add(say.chefIntro);
-  add(say.chefCritic);
-  add(say.chefClosed);
-  for (const level of CHEF_LEVELS) {
-    add(level.lesson);
-    level.orders.forEach((o) => add(say.chefOrder(o)));
-  }
-  const { level: ghostLevels, ...ghostLines } = say.ghost;
-  [...Object.values(ghostLines), ...Object.values(ghostLevels)].forEach(add);
+  const { level: ghostLevels, won: ghostWon, ...ghostLines } = say.ghost;
+  [ghostLines, ghostWon, ghostLevels].flatMap((l) => Object.values(l)).forEach(add);
   return [...out];
 }

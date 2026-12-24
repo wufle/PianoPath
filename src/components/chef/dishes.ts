@@ -204,9 +204,12 @@ export function drawTopping(c: Ctx, dish: Dish, mood: Mood): void {
     case 'sundae':
       shape(c, 'M-20 2C-24-6-14-10-12-10C-14-18-4-20-2-20C0-26 6-26 6-20C14-20 14-11 11-10C20-9 24-3 20 2z', '#FFFDF6');
       stroke(c, 'M-12-5C-4-2 6-3 13-6M-7-14C-2-12 3-12 8-14', '#EADFCB', 2);
-      oval(c, 2, -28, 8, 8, mood === 'happy' ? '#F2545B' : '#3E8EF7');
-      oval(c, -1, -31, 2.4, 2.4, '#fff');
-      stroke(c, 'M3-35C5-42 9-45 14-46', '#3C9A52', 2.4);
+      // Not a cherry.
+      oval(c, 2, -30, 11, 11, '#FFFDF6');
+      stroke(c, 'M-8-27C-5-25-4-23-4-21M11-24C9-24 7-22 6-20', '#F2545B', 1.6);
+      oval(c, 4, -32, 5.6, 5.6, mood === 'happy' ? '#22B573' : '#3E8EF7');
+      oval(c, 4.5, -32, 2.8, 2.8, INK);
+      oval(c, 2.5, -35, 1.6, 1.6, '#fff');
       break;
     case 'burger':
       shape(c, 'M-47 1C-50-30 50-30 47 1C47 4-47 4-47 1z', '#E8A44C');
@@ -220,7 +223,12 @@ export function drawTopping(c: Ctx, dish: Dish, mood: Mood): void {
       ] as const)
         oval(c, x, y, 3, 1.8, '#FFF6DC', 0.3);
       stroke(c, 'M0-22L0-44', '#C98B52', 2.6);
-      shape(c, 'M0-45L20-39L0-32z', mood === 'happy' ? '#FFC23D' : '#5AB8FF');
+      // A little pirate flag.
+      box(c, 0, -52, 28, 19, 2, INK);
+      oval(c, 14, -44, 5.4, 4.8, mood === 'happy' ? '#FFC23D' : '#5AB8FF');
+      box(c, 11, -42, 6, 5, 1, mood === 'happy' ? '#FFC23D' : '#5AB8FF');
+      oval(c, 12, -44, 1.5, 1.6, INK);
+      oval(c, 16, -44, 1.5, 1.6, INK);
       break;
     case 'fruit': {
       stroke(c, 'M0 2L0-24', '#D9A066', 4);

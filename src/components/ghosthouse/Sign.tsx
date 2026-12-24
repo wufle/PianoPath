@@ -8,9 +8,10 @@ const ASK_COLOUR: Record<Ask, string> = {
   loud: TOUCH_COLOURS.loud,
   grow: TOUCH_COLOURS.medium,
   fade: TOUCH_COLOURS.medium,
+  still: '#E8E4D4',
 };
 
-/** The sign a composer would write: p, mf, f, or a hairpin. */
+/** The sign a composer would write: p, mf, f, or a hairpin, or a rest. */
 export function TouchSign({ ask, size = 46 }: { ask: Ask; size?: number }) {
   const s = SIGNS[ask];
   return (
@@ -29,6 +30,13 @@ export function TouchSign({ ask, size = 46 }: { ask: Ask; size?: number }) {
             strokeWidth="3.6"
             strokeLinecap="round"
             strokeLinejoin="round"
+          />
+        </svg>
+      ) : ask === 'still' ? (
+        <svg viewBox="0 0 20 40" width={size * 0.4} height={size * 0.8} aria-hidden>
+          <path
+            d="M6 2L14.5 13C10.500 17 11 20 16 26C9 24 6 28 11 36C2 32 2 23 10 23.500L4 15C9 11 9 7 6 2z"
+            fill="currentColor"
           />
         </svg>
       ) : (
@@ -213,20 +221,17 @@ export function TouchGraph({ notes }: { notes: readonly PlayedNote[] }) {
   );
 }
 
-/** A life: a candle, lit or just blown out. */
-export function Candle({ lit }: { lit: boolean }) {
+/** A life: a torch battery, full or dead. */
+export function Battery({ lit }: { lit: boolean }) {
   return (
-    <svg viewBox="0 0 16 26" width="17" height="27" className={`candle${lit ? ' lit' : ''}`} aria-hidden>
+    <svg viewBox="0 0 14 26" width="15" height="27" className={`battery${lit ? ' lit' : ''}`} aria-hidden>
+      <rect x="4.5" y="1" width="5" height="3" rx="1" className="battery-cap" />
+      <rect x="1.5" y="4" width="11" height="21" rx="2.5" className="battery-case" />
       {lit ? (
-        <g className="candle-flame">
-          <path d="M8 1C11.5 5 11.5 9.5 8 10.500C4.5 9.5 4.5 5 8 1z" fill="#FF9D2E" />
-          <path d="M8 5C9.6 7 9.6 9 8 9.800C6.4 9 6.4 7 8 5z" fill="#FFE9A8" />
-        </g>
+        <rect x="3.7" y="6.2" width="6.6" height="16.6" rx="1.2" className="battery-charge" />
       ) : (
-        <path d="M8 9.500q-2.5-2 0-4t0-4" fill="none" stroke="currentColor" strokeWidth="1.3" opacity="0.5" />
+        <path d="M4 10L10 19M10 10L4 19" stroke="#FF4B3A" strokeWidth="1.8" strokeLinecap="round" />
       )}
-      <rect x="4.5" y="11.5" width="7" height="11" rx="1.5" className="candle-wax" />
-      <rect x="2" y="22" width="12" height="3" rx="1.5" fill="#C98B3A" />
     </svg>
   );
 }

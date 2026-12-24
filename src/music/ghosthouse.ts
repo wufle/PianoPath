@@ -1,9 +1,10 @@
 /**
- * Ghost House: creep through a haunted house by playing softly and loudly.
- * Sleeping ghosts need soft notes, ghosts in the way need a loud "boo", doors
- * need a knock in between, a row of lamps lights up as you play louder and
- * louder, and a crying ghost falls asleep as you play softer and softer. A
- * wrong touch can blow out one of your candles; with none left the house wins.
+ * Ghost House: get through a haunted house by playing softly and loudly.
+ * Soft notes sneak past whatever is asleep, a loud one blows apart whatever is
+ * in the way, doors open for a knock in between, lamps come on as you play
+ * louder and louder, and a screaming thing shuts up as you play softer and
+ * softer. When the house opens its eye, don't play at all: that's a rest.
+ * A bad mistake costs a torch battery; with none left you live there now.
  *
  * Any key counts in most rooms. Tune rooms ask for the notes of a real tune
  * too (any octave), so loud and soft become part of playing music.
@@ -13,15 +14,17 @@
  */
 import { parseNote, pitchClass } from './notes';
 
-export type Ask = 'soft' | 'medium' | 'loud' | 'grow' | 'fade';
+export type Ask = 'soft' | 'medium' | 'loud' | 'grow' | 'fade' | 'still';
 export type RoomId = 'hall' | 'library' | 'kitchen' | 'gallery' | 'nursery' | 'music' | 'attic' | 'ballroom';
-export type Hat = 'none' | 'bow' | 'cap' | 'chef' | 'candle' | 'bonnet' | 'wig' | 'witch' | 'crown';
+export type Hat = 'none' | 'chandelier' | 'cap' | 'chef' | 'bulb' | 'doll' | 'wig' | 'witch' | 'crown';
 
 /** One thing to get past. */
 export interface Encounter {
   ask: Ask;
   /** Notes to play well before moving on. */
   count: number;
+  /** For `still`: seconds of silence. */
+  hold?: number;
   /** The tune's notes for this encounter (same length as `count`). */
   notes?: readonly number[];
   /** How each note is written ("D#", "Bb"), and which ones are held twice as long. */
@@ -40,17 +43,19 @@ export interface GhostLevel {
   room: RoomId;
   /** What this room teaches, shown before it starts. */
   teach: Ask;
-  /** The little ghost waiting at the end, who joins your collection. */
-  friend: { name: string; hat: Hat };
+  /** Who haunts it. Get out alive and you get their file. */
+  resident: { name: string; hat: Hat; tint: string; died: string; file: string };
   encounters: readonly Encounter[];
   /** Seconds a ghost in the way takes to reach you. Tune rooms wait for you instead. */
   reach?: number;
+  /** Seconds without a note before the thing behind you grabs you. */
+  stalk?: number;
   /** A tune: notes have to be the right ones, and nothing pauses between encounters. */
   tune?: string;
   keys: { low: number; high: number };
 }
 
-export const CANDLES = 4;
+export const BATTERIES = 4;
 
 /** Level limits. They overlap a little, so a note near the edge is forgiven. */
 export const SOFT_MAX = 0.42;
@@ -67,9 +72,14 @@ const CHORD_TIME = 0.07;
 export const WALK_TIME = 1.1;
 /** After a fright nothing counts for a moment. */
 export const FRIGHT_TIME = 1.2;
-/** Mistakes that blow out a candle, where one alone doesn't. */
-const STIRS: Record<Ask, number> = { soft: 2, medium: 3, loud: 4, grow: 4, fade: 4 };
+/** Mistakes that cost a battery, where one alone doesn't. */
+const STIRS: Record<Ask, number> = { soft: 2, medium: 3, loud: 4, grow: 4, fade: 4, still: 1 };
 
+/** Every this many good notes in a row, the multiplier goes up. */
+export const STREAK_STEP = 6;
+export const MAX_MULTIPLIER = 5;
+
+const still = (hold: number): Encounter => ({ ask: 'still', count: 1, hold });
 const any = (ask: Ask, count: number, boss = false): Encounter => ({ ask, count, ...(boss && { boss }) });
 
 function tune(ask: Ask, notes: string, bass = '', boss = false): Encounter {
@@ -106,94 +116,144 @@ const KING_3 = ['A3 B3 C4 D4 E4 C4 E4 A4 G4 E4 C4 E4 G4-', 'A2 - E3 - A2 - E3 C3
 export const GHOST_LEVELS: readonly GhostLevel[] = [
   {
     id: 'hall',
-    title: 'The sleepy hall',
-    blurb: 'Tiptoe past sleeping ghosts, then boo the ones in your way.',
+    title: "Don't wake them",
+    blurb: "They're asleep. Keep it that way. One of them isn't.",
     room: 'hall',
     teach: 'soft',
-    friend: { name: 'Pip', hat: 'bow' },
+    resident: {
+      name: 'Vera Wick',
+      hat: 'chandelier',
+      tint: '#9FB4D9',
+      died: '1911',
+      file: 'Said the chandelier looked fine.',
+    },
     encounters: [any('soft', 5), any('loud', 1), any('soft', 5), any('loud', 1), any('soft', 6), any('loud', 2, true)],
-    reach: 14,
+    reach: 13,
     keys: { low: 60, high: 72 },
   },
   {
     id: 'library',
-    title: 'Hush in the library',
-    blurb: 'Soft, loud, soft, loud. Can your hand change quickly?',
+    title: 'Dead silence',
+    blurb: "The house is listening. When it opens its eye, don't play a thing.",
     room: 'library',
-    teach: 'loud',
-    friend: { name: 'Professor Boo', hat: 'cap' },
+    teach: 'still',
+    resident: {
+      name: 'Professor Grimm',
+      hat: 'cap',
+      tint: '#6FD6B8',
+      died: '1887',
+      file: 'Returned a library book late. Once.',
+    },
     encounters: [
       any('soft', 3),
       any('loud', 1),
-      any('soft', 2),
+      still(2.5),
+      any('soft', 3),
       any('loud', 1),
       any('soft', 1),
-      any('loud', 1),
-      any('soft', 4),
+      still(3),
       any('loud', 2),
-      any('soft', 1),
-      any('loud', 1),
       any('soft', 2),
+      still(2.5),
+      any('soft', 1),
       any('loud', 3, true),
     ],
     reach: 10,
+    stalk: 10,
     keys: { low: 60, high: 72 },
   },
   {
     id: 'kitchen',
-    title: 'Knock, knock',
-    blurb: 'Not too soft, not too loud: doors like a knock in the middle.',
+    title: 'Knock. Nicely.',
+    blurb: 'Too soft and the doors ignore you. Too loud and they bite.',
     room: 'kitchen',
     teach: 'medium',
-    friend: { name: 'Crumble', hat: 'chef' },
+    resident: {
+      name: 'Chef Rancid',
+      hat: 'chef',
+      tint: '#A6C95A',
+      died: '1924',
+      file: 'Tasted his own soup.',
+    },
     encounters: [
       any('medium', 3),
       any('soft', 4),
       any('medium', 3),
       any('loud', 1),
+      still(2.5),
       any('soft', 3),
       any('medium', 4),
       any('loud', 2, true),
     ],
-    reach: 11,
+    reach: 10,
+    stalk: 9,
     keys: { low: 60, high: 72 },
   },
   {
     id: 'gallery',
-    title: 'Light the lamps',
-    blurb: 'Start softly, then make each note louder than the last.',
+    title: 'Kill the dark',
+    blurb: 'Start quiet, then hit each note harder. They hate the light.',
     room: 'gallery',
     teach: 'grow',
-    friend: { name: 'Wick', hat: 'candle' },
+    resident: {
+      name: 'Eddie Sparks',
+      hat: 'bulb',
+      tint: '#E0A46A',
+      died: '1932',
+      file: 'Fixed the wiring himself.',
+    },
     encounters: [
       any('grow', 4),
       any('soft', 3),
       any('grow', 4),
       any('medium', 3),
+      still(3),
       any('grow', 5),
       any('loud', 2, true),
     ],
-    reach: 12,
+    reach: 10,
+    stalk: 9,
     keys: { low: 60, high: 72 },
   },
   {
     id: 'nursery',
-    title: 'Ghost lullaby',
-    blurb: 'Start loudly, then play softer and softer until they sleep.',
+    title: "Dolly's awake",
+    blurb: "She won't stop screaming. Start loud, then bring it down until she does.",
     room: 'nursery',
     teach: 'fade',
-    friend: { name: 'Dot', hat: 'bonnet' },
-    encounters: [any('fade', 4), any('soft', 3), any('fade', 4), any('loud', 1), any('grow', 4), any('fade', 5, true)],
-    reach: 12,
+    resident: {
+      name: 'Dolly',
+      hat: 'doll',
+      tint: '#D0A9BC',
+      died: 'never alive',
+      file: 'Nobody remembers buying her.',
+    },
+    encounters: [
+      any('fade', 4),
+      any('soft', 3),
+      any('fade', 4),
+      any('loud', 1),
+      any('grow', 4),
+      still(3),
+      any('fade', 5, true),
+    ],
+    reach: 10,
+    stalk: 9,
     keys: { low: 60, high: 72 },
   },
   {
     id: 'surprise',
-    title: 'The big surprise',
-    blurb: 'Haydn’s famous joke: a tiptoe tune with one enormous bang.',
+    title: 'The 1792 jump scare',
+    blurb: 'Haydn wrote this to make a whole audience jump. It still works.',
     room: 'music',
     teach: 'soft',
-    friend: { name: 'Papa Joe', hat: 'wig' },
+    resident: {
+      name: 'Baron von Snore',
+      hat: 'wig',
+      tint: '#8FC3D9',
+      died: '1792',
+      file: 'Nodded off at a concert. Front row.',
+    },
     tune: 'Surprise Symphony, Joseph Haydn',
     encounters: [
       tune('soft', ...SURPRISE_1),
@@ -210,36 +270,51 @@ export const GHOST_LEVELS: readonly GhostLevel[] = [
   },
   {
     id: 'attic',
-    title: 'Midnight in the attic',
-    blurb: 'Everything at once. Look at the sign before you play.',
+    title: "Everything's awake",
+    blurb: 'No order. No mercy. Read the sign before you touch a key.',
     room: 'attic',
     teach: 'medium',
-    friend: { name: 'Hazel', hat: 'witch' },
+    resident: {
+      name: 'Hex',
+      hat: 'witch',
+      tint: '#A98BE0',
+      died: '1666',
+      file: 'Read the spell backwards.',
+    },
     encounters: [
       any('soft', 2),
       any('medium', 2),
       any('loud', 1),
       any('grow', 5),
+      still(2.5),
       any('soft', 2),
       any('loud', 2),
       any('medium', 3),
       any('fade', 5),
       any('soft', 1),
       any('loud', 1),
+      still(3),
       any('soft', 1),
       any('grow', 5),
       any('loud', 3, true),
     ],
-    reach: 7,
+    reach: 6.5,
+    stalk: 7,
     keys: { low: 60, high: 72 },
   },
   {
     id: 'king',
-    title: 'The Ghost King',
-    blurb: 'Creep into the Hall of the Mountain King, then wake the whole house.',
+    title: 'The King downstairs',
+    blurb: 'Sneak into the Hall of the Mountain King. Then bring the roof down.',
     room: 'ballroom',
     teach: 'grow',
-    friend: { name: 'King Moan', hat: 'crown' },
+    resident: {
+      name: 'The King',
+      hat: 'crown',
+      tint: '#D9566B',
+      died: 'refuses to leave',
+      file: 'Undefeated. Until you.',
+    },
     tune: 'In the Hall of the Mountain King, Edvard Grieg',
     encounters: [
       tune('soft', ...KING_1),
@@ -256,8 +331,10 @@ export const GHOST_LEVELS: readonly GhostLevel[] = [
 ];
 
 /** Where a note should land right now, from 0 (soft) to 1 (loud), to show on the loudness picture. */
-export function targetZone(e: Encounter, done: number, last: number | null): { from: number; to: number } {
+export function targetZone(e: Encounter, done: number, last: number | null): { from: number; to: number } | null {
   switch (e.ask) {
+    case 'still':
+      return null;
     case 'soft':
       return { from: 0, to: SOFT_MAX };
     case 'loud':
@@ -287,8 +364,9 @@ export function example(level: GhostLevel): { midi: number; level: number; at: n
       ],
       library: [
         [60, 0.1],
-        [67, 1],
-        [60, 0.1],
+        [62, 0.1],
+        [0, 0],
+        [0, 0],
         [67, 1],
       ],
       kitchen: [
@@ -314,7 +392,9 @@ export function example(level: GhostLevel): { midi: number; level: number; at: n
         [67, 1],
       ],
     };
-    return (plays[level.id] ?? []).map(([midi, v], i) => ({ midi, level: v, at: i * 0.7, length: 0.65 }));
+    return (plays[level.id] ?? [])
+      .map(([midi, v], i) => ({ midi, level: v, at: i * 0.7, length: 0.65 }))
+      .filter((n) => n.midi); // 0 is a rest
   }
   // Tunes: the second half, which is where the loudness changes.
   const from = Math.floor(level.encounters.length / 2);
@@ -326,7 +406,9 @@ export function example(level: GhostLevel): { midi: number; level: number; at: n
       const length = e.long?.[i] ? 0.6 : 0.3;
       out.push({
         midi,
-        level: { soft: 0.1, medium: 0.5, loud: 0.95, grow: 0.15 + 0.6 * along, fade: 0.9 - 0.8 * along }[e.ask],
+        level: { soft: 0.1, medium: 0.5, loud: 0.95, grow: 0.15 + 0.6 * along, fade: 0.9 - 0.8 * along, still: 0 }[
+          e.ask
+        ],
         at,
         length,
       });
@@ -355,29 +437,45 @@ export type GhostResult =
       fix: 'softer' | 'louder' | null;
       /** The lamps went out (or the lullaby started again). */
       restarted: boolean;
-      candleLost: boolean;
+      batteryLost: boolean;
       /** Which note of the encounter this was (before moving on). */
       index: number;
       encounter: Encounter;
       /** Got past it. */
       passed: boolean;
+      /** Right in the middle of what was asked: worth more. */
+      sharp: boolean;
+      points: number;
     };
 
-export type GhostEvent = { type: 'caught' } | { type: 'end'; won: boolean };
+export type GhostEvent =
+  /** The one in the way reached you, or the one behind you did. */
+  | { type: 'caught'; from: 'front' | 'behind' }
+  /** The eye closed again. `at` is the encounter it was. */
+  | { type: 'survived'; at: number; points: number }
+  | { type: 'end'; won: boolean };
 
 export class GhostGame {
   time = 0;
-  candles = CANDLES;
+  batteries = BATTERIES;
   /** Which encounter, and how many of its notes are done. */
   at = 0;
   done = 0;
   /** How close the ghost in the way has floated: 0 far, 1 here. */
   near = 0;
+  /** How close the thing behind you has crept: 0 far, 1 here. */
+  behind = 0;
+  /** How much of a silence is done, 0–1. */
+  held = 0;
+  score = 0;
+  /** Good notes in a row. */
+  streak = 0;
+  bestStreak = 0;
   over = false;
   won = false;
   readonly notes: PlayedNote[] = [];
   wrongKeys = 0;
-  /** Mistakes on this encounter since the last lost candle. */
+  /** Mistakes on this encounter since the last lost battery. */
   stirs = 0;
   /** Misses in a row on this encounter, to know when to help. */
   struggling = 0;
@@ -398,6 +496,19 @@ export class GhostGame {
     return this.encounter?.notes?.[this.done] ?? null;
   }
 
+  /** What the next good note is multiplied by. */
+  get multiplier(): number {
+    return Math.min(MAX_MULTIPLIER, 1 + Math.floor(this.streak / STREAK_STEP));
+  }
+
+  private earn(base: number): number {
+    const points = base * this.multiplier;
+    this.score += points;
+    this.streak++;
+    this.bestStreak = Math.max(this.bestStreak, this.streak);
+    return points;
+  }
+
   /** True while walking on or getting over a fright: keys don't count. */
   get waiting(): boolean {
     return this.time < this.waitUntil;
@@ -413,11 +524,17 @@ export class GhostGame {
   }
 
   update(dt: number): GhostEvent[] {
+    const e = this.encounter;
     if (!this.over) {
-      this.time += Math.min(dt, 0.1);
-      if (this.encounter?.ask === 'loud' && this.level.reach && !this.waiting) {
-        this.near += Math.min(dt, 0.1) / this.level.reach;
-        if (this.near >= 1) this.caught();
+      const step = Math.min(dt, 0.1);
+      this.time += step;
+      if (e && !this.waiting) {
+        if (e.ask === 'still') this.keepStill(step, e.hold ?? 2.5);
+        else if (e.ask === 'loud') {
+          if (this.level.reach) this.near += step / this.level.reach;
+        } else if (this.level.stalk) this.behind += step / this.level.stalk;
+        if (this.near >= 1) this.caught('front');
+        else if (this.behind >= 1) this.caught('behind');
       }
     }
     const out = this.events;
@@ -425,22 +542,29 @@ export class GhostGame {
     return out;
   }
 
-  private caught(): void {
-    this.near = 0;
-    this.waitUntil = this.time + FRIGHT_TIME;
-    this.events.push({ type: 'caught' });
-    this.loseCandle();
+  private keepStill(step: number, hold: number): void {
+    this.held += step / hold;
+    if (this.held < 1) return;
+    this.events.push({ type: 'survived', at: this.at, points: this.earn(300) });
+    this.next();
   }
 
-  private loseCandle(): void {
-    this.stirs = 0;
-    this.candles--;
-    if (this.candles <= 0) this.finish(false);
+  private caught(from: 'front' | 'behind'): void {
+    this.waitUntil = this.time + FRIGHT_TIME;
+    this.events.push({ type: 'caught', from });
+    this.loseBattery();
+  }
+
+  private loseBattery(): void {
+    this.stirs = this.near = this.behind = this.held = this.streak = 0;
+    this.batteries--;
+    if (this.batteries <= 0) this.finish(false);
   }
 
   private finish(won: boolean): void {
     this.over = true;
     this.won = won;
+    if (won) this.score += this.batteries * 500;
     this.events.push({ type: 'end', won });
   }
 
@@ -460,10 +584,14 @@ export class GhostGame {
     const { verdict, fix, restart } = this.judge(e, level);
     this.notes.push({ ask: e.ask, level, verdict });
     const index = this.done;
-    let candleLost = false;
+    let batteryLost = false;
     let passed = false;
+    let points = 0;
+    const sharp = verdict === 'good' && isSharp(e.ask, level, this.last);
 
     if (verdict === 'good') {
+      points = this.earn(sharp ? 150 : 100);
+      this.behind = 0;
       this.done++;
       this.struggling = 0;
       this.last = level;
@@ -473,19 +601,19 @@ export class GhostGame {
       }
     } else {
       this.struggling++;
+      this.streak = 0;
       if (restart) {
         this.done = 0;
         this.last = null;
       }
-      // Waking a sleeping ghost costs a candle at once; other mistakes add up.
+      // Waking a sleeping ghost costs a battery at once; other mistakes add up.
       const woke = e.ask === 'soft' && verdict === 'miss';
       this.stirs++;
       if (e.ask === 'loud' && this.level.reach) this.near = Math.min(0.9, this.near + 0.12);
       if (woke || this.stirs >= STIRS[e.ask]) {
-        candleLost = true;
-        this.near = 0;
+        batteryLost = true;
         this.waitUntil = this.time + FRIGHT_TIME;
-        this.loseCandle();
+        this.loseBattery();
       }
     }
     return {
@@ -495,17 +623,19 @@ export class GhostGame {
       verdict,
       fix,
       restarted: restart && index > 0,
-      candleLost,
+      batteryLost,
       index,
       encounter: e,
       passed,
+      sharp,
+      points,
     };
   }
 
   private next(): void {
     this.at++;
     this.done = 0;
-    this.near = 0;
+    this.near = this.behind = this.held = 0;
     this.stirs = 0;
     this.last = null;
     if (this.at >= this.level.encounters.length) this.finish(true);
@@ -516,6 +646,8 @@ export class GhostGame {
     const good = { verdict: 'good', fix: null, restart: false } as const;
     const no = (verdict: 'close' | 'miss', fix: 'softer' | 'louder', restart = false) => ({ verdict, fix, restart });
     switch (e.ask) {
+      case 'still':
+        return { verdict: 'miss', fix: null, restart: false };
       case 'soft':
         return v <= SOFT_MAX ? good : no(v < WAKE_AT ? 'close' : 'miss', 'softer');
       case 'loud':
@@ -550,7 +682,24 @@ export class GhostGame {
   }
 
   get stars(): number {
-    return ghostStars(this.won, CANDLES - this.candles, this.touch);
+    return ghostStars(this.won, BATTERIES - this.batteries, this.touch);
+  }
+}
+
+/** Dead centre of what was asked for. */
+function isSharp(ask: Ask, v: number, last: number | null): boolean {
+  switch (ask) {
+    case 'soft':
+      return v <= 0.22;
+    case 'medium':
+      return Math.abs(v - 0.5) <= 0.12;
+    case 'loud':
+      return v >= 0.85;
+    case 'still':
+      return false;
+    default:
+      // A smooth step, not a leap.
+      return last !== null && Math.abs(v - last) <= 0.32;
   }
 }
 
@@ -565,6 +714,8 @@ export interface GhostBest {
   stars: number;
   /** Best share of notes with the right touch, 0–100. */
   touch: number;
+  /** Best score (older saves don't have one). */
+  score?: number;
 }
 export type GhostRecords = Record<string, GhostBest>;
 
@@ -579,10 +730,23 @@ export function isGhostRecords(v: unknown): v is GhostRecords {
   );
 }
 
-/** Keep the better stars and the better touch (they can come from different games). */
-export function withGhostBest(records: GhostRecords, id: string, stars: number, touch: number): GhostRecords {
+/** Keep the best of each (they can come from different games). */
+export function withGhostBest(
+  records: GhostRecords,
+  id: string,
+  stars: number,
+  touch: number,
+  score: number,
+): GhostRecords {
   const old = records[id];
-  return { ...records, [id]: { stars: Math.max(old?.stars ?? 0, stars), touch: Math.max(old?.touch ?? 0, touch) } };
+  return {
+    ...records,
+    [id]: {
+      stars: Math.max(old?.stars ?? 0, stars),
+      touch: Math.max(old?.touch ?? 0, touch),
+      score: Math.max(old?.score ?? 0, score),
+    },
+  };
 }
 
 /** The musical word and sign for each touch. */
@@ -592,4 +756,5 @@ export const SIGNS: Record<Ask, { sign: string; word: string; means: string }> =
   loud: { sign: 'f', word: 'forte', means: 'loud' },
   grow: { sign: '<', word: 'crescendo', means: 'louder and louder' },
   fade: { sign: '>', word: 'diminuendo', means: 'softer and softer' },
+  still: { sign: '', word: 'rest', means: 'silence' },
 };

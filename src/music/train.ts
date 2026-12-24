@@ -39,6 +39,8 @@ export interface TrainLevel {
   id: string;
   title: string;
   blurb: string;
+  /** What's new here, on the card before setting off. */
+  tip: string;
   scene: TrainScene;
   /** What is chasing the train, and what to call it. */
   monster: Monster;
@@ -61,6 +63,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
     id: 'meadow',
     title: 'Graveyard Shift',
     blurb: 'Hit every beat or get bitten',
+    tip: 'Zombies. Slow, but they never stop. Press any key each time the chimney reaches a ring, right on the click.',
     scene: 'graveyard',
     monster: 'zombies',
     chaser: 'the zombies',
@@ -77,6 +80,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
     id: 'hills',
     title: 'Wolf Tunnel',
     blurb: 'Lights out. Hold the beat.',
+    tip: "In the tunnels, the lights go out and the click stops. The werewolf doesn't. Keep hitting the beat in the dark.",
     scene: 'forest',
     monster: 'wolf',
     chaser: 'the werewolf',
@@ -101,6 +105,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
     id: 'snow',
     title: 'Yeti Pass',
     blurb: 'Slow, heavy, no rushing',
+    tip: 'This train is slow, and so is the yeti. Wait for each ring. Slow is harder than it looks.',
     scene: 'snow',
     monster: 'yeti',
     chaser: 'the yeti',
@@ -123,6 +128,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
     id: 'harbour',
     title: 'Kraken Bay',
     blurb: 'Long notes: one hit, two beats',
+    tip: 'Some rings are far apart. Hit once, then hold on for two whole beats. The kraken loves it when you rush.',
     scene: 'bay',
     monster: 'kraken',
     chaser: 'the kraken',
@@ -146,6 +152,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
     id: 'waltz',
     title: 'Vampire Waltz',
     blurb: 'Count in threes, just like he does',
+    tip: 'Vampires count in threes. One, two, three. One, two, three. So should you.',
     scene: 'castle',
     monster: 'bat',
     chaser: 'the vampire',
@@ -170,6 +177,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
     id: 'mist',
     title: 'Ghost Line',
     blurb: 'You only get beat 1',
+    tip: 'You only get the first beat of each bar. The rest is up to you, and the ghost train is not going to help.',
     scene: 'ghost',
     monster: 'ghost',
     chaser: 'the ghost train',
@@ -193,6 +201,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
     id: 'canyon',
     title: 'Sandworm Canyon',
     blurb: 'Two fast hits in every beat',
+    tip: 'Small rings mean two fast hits in every beat. Sandworms can feel you miss.',
     scene: 'canyon',
     monster: 'worm',
     chaser: 'the sandworm',
@@ -217,6 +226,7 @@ export const TRAIN_LEVELS: readonly TrainLevel[] = [
     id: 'night',
     title: 'Last Train Out',
     blurb: 'Top speed, long blackouts',
+    tip: 'Top speed. Long tunnels. No click. Just you, the beat, and a very angry robot.',
     scene: 'city',
     monster: 'robot',
     chaser: 'the robot',

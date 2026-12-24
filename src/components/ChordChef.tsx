@@ -2,8 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../AppContext';
 import { GUEST_VOICES, KitchenBeat, kitchen } from '../audio/kitchenSounds';
-import { STREAKS, praiseFor, say } from '../audio/phrases';
-import { prepare, speak, stopSpeaking } from '../audio/speech';
+import { STREAKS } from '../audio/phrases';
+import { stopSpeaking } from '../audio/speech';
 import { synth } from '../audio/synth';
 import { bus, markAppSounding, type NoteEvent } from '../input/bus';
 import { computerKeyLabels } from '../input/useComputerKeys';
@@ -24,6 +24,7 @@ import {
   type Guest,
   type Order,
 } from '../music/chef';
+import { CHEF_CRITIC, CHEF_INTRO, GUEST_NAMES, rankOf, reviewsOf } from '../music/chefTalk';
 import { layoutKeyboard } from '../music/keyboardLayout';
 import { noteName, pitchClass } from '../music/notes';
 import { usePlayerState } from '../usePlayerState';
@@ -32,7 +33,7 @@ import { Stars } from './Home';
 import { Icon } from './Icon';
 import { Keyboard, type KeyMark } from './Keyboard';
 import { MidiHint } from './MidiHint';
-import { ChefPicture, Coin, Heart, RecipeKeys } from './chef/ChefArt';
+import { ChefPicture, Coin, Flame, GuestFace, Heart, RecipeKeys } from './chef/ChefArt';
 import './chef/chef.css';
 import { ROLE_COLOURS } from './chef/paint';
 import { ChefScene, type SceneProps } from './chef/scene';
@@ -42,7 +43,16 @@ const BAD = '#F2545B';
 const NEUTRAL = '#B9C3DA';
 
 /** Who is on each level's picture. */
-const LEVEL_GUESTS: readonly Guest[] = ['bunny', 'frog', 'fox', 'pig', 'cat', 'penguin', 'owl', 'critic'];
+const LEVEL_GUESTS: readonly Guest[] = [
+  'zombie',
+  'vampire',
+  'alien',
+  'skeleton',
+  'cyclops',
+  'slime',
+  'witch',
+  'werewolf',
+];
 
 const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
 
@@ -66,9 +76,12 @@ export function ChordChef({ onBack, avatar }: { onBack: () => void; avatar: stri
   };
 
   useEffect(() => {
-    speak(say.chefIntro);
-    return stopSpeaking;
+    // No voices in this game: whatever Home was saying stops here.
+    stopSpeaking();
   }, []);
+
+  const starsOf = (r: ChefRecords) => CHEF_LEVELS.reduce((sum, l) => sum + (r[l.id]?.stars ?? 0), 0);
+  const rank = rankOf(starsOf(records));
 
   if (levelIndex === null) {
     return (
@@ -81,7 +94,15 @@ export function ChordChef({ onBack, avatar }: { onBack: () => void; avatar: stri
           <h1>Chord Chef</h1>
         </header>
         <main className="chef-menu">
-          <p className="chef-how">{say.chefIntro}</p>
+          <p className="chef-how">{CHEF_INTRO}</p>
+          <p className="chef-rank">
+            <span className="chef-eyebrow">Your rank</span> <strong>{rank.name}</strong>
+            {rank.next && (
+              <span className="chef-next-rank">
+                {rank.next.need} more {rank.next.need === 1 ? 'star' : 'stars'} to {rank.next.name}
+              </span>
+            )}
+          </p>
           <div className="tiles">
             {CHEF_LEVELS.map((level, i) => {
               const best = records[level.id];
@@ -128,6 +149,7 @@ export function ChordChef({ onBack, avatar }: { onBack: () => void; avatar: stri
       colour={colourOf(levelIndex)}
       avatar={avatar}
       best={records[level.id]?.coins ?? 0}
+      rank={rank.name}
       onFinish={(stars, coins) => setRecords((r) => withChefBest(r, level.id, stars, coins))}
       onAgain={() => setRound((r) => r + 1)}
       onNext={levelIndex + 1 < CHEF_LEVELS.length ? () => open(levelIndex + 1) : undefined}
@@ -142,6 +164,7 @@ interface ShiftProps {
   colour: string;
   avatar: string;
   best: number;
+  rank: string;
   onFinish: (stars: number, coins: number) => void;
   onAgain: () => void;
   onNext?: () => void;
@@ -150,7 +173,7 @@ interface ShiftProps {
 
 type Phase = 'ready' | 'play' | 'paused' | 'done';
 
-function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext, onLevels }: ShiftProps) {
+function Shift({ level, number, colour, avatar, best, rank, onFinish, onAgain, onNext, onLevels }: ShiftProps) {
   const { held, setKeysBase, touch, midi, mic, settings, theme } = useApp();
   const [sounds, setSounds] = usePlayerState('chefSounds', true, isBool);
   const game = useMemo(() => new ChefGame(level), [level]);
@@ -168,21 +191,21 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
   const clock = useRef(0);
   const timers = useRef<number[]>([]);
   const feast = useRef<{ chords: number[][]; until: number }>({ chords: [], until: 0 });
-  const hummed = useRef(false);
   const finished = useRef(false);
+  /** The rank before this shift, to notice a promotion. */
+  const [oldRank] = useState(rank);
+  const reviews = useMemo(() => (phase === 'done' ? reviewsOf(game.visits) : []), [phase, game]);
+  const wasOnFire = useRef(false);
   const calm = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
 
   const micOn = mic.status === 'on';
   // Everything the loop and the key handler need, always up to date.
-  const live = useRef({ sounds, micOn, speech: settings.speech, fun: settings.fun, onFinish });
-  live.current = { sounds, micOn, speech: settings.speech, fun: settings.fun, onFinish };
+  const live = useRef({ sounds, micOn, fun: settings.fun, onFinish });
+  live.current = { sounds, micOn, fun: settings.fun, onFinish };
 
   useEffect(() => setKeysBase(level.keys.low), [level.keys.low, setKeysBase]);
   useEffect(() => {
-    speak(level.lesson);
-    prepare(level.orders.map(say.chefOrder));
     return () => {
-      stopSpeaking();
       timers.current.forEach(clearTimeout);
     };
   }, [level]);
@@ -215,23 +238,16 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
     [scene],
   );
 
-  /** Say the order, then hum it. */
+  /** Hum the order. */
   const announce = useCallback(
     (c: Customer, delay: number) => {
       const order = orderOf(c);
       const still = () => phaseRef.current === 'play' && c.state === 'waiting' && orderOf(c) === order;
-      const { speech, micOn } = live.current;
       const secret = order.kind === 'ear';
-      // The secret-order line is only needed once; after that the hum says it all.
-      const talk = speech && !(secret && hummed.current) && !(micOn && game.pan.length > 0);
-      if (secret) hummed.current = true;
-      if (talk) after(delay, () => still() && speak(say.chefOrder(order), GUEST_VOICES[c.guest].rate));
-      if (secret || (live.current.sounds && !micOn)) {
-        const wait = !talk ? 0.2 : order.bass ? 2.9 : secret ? 1.9 : 1.6;
-        after(delay + wait, () => still() && hum(c, order, secret));
-      }
+      if (secret || (live.current.sounds && !live.current.micOn))
+        after(delay + 0.2, () => still() && hum(c, order, secret));
     },
-    [game, hum],
+    [hum],
   );
 
   // ---------------------------------------------------------- what happens in the kitchen
@@ -247,9 +263,9 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
           case 'arrive':
             if (noisy) kitchen.door();
             if (e.customer.guest === 'critic') {
-              setMessage({ text: say.chefCritic, good: true });
-              speak(say.chefCritic);
-              announce(e.customer, live.current.speech ? 4.4 : 1);
+              setMessage({ text: CHEF_CRITIC, good: true });
+              if (noisy) kitchen.dread();
+              announce(e.customer, 1.4);
             } else announce(e.customer, 0.6);
             break;
           case 'add':
@@ -257,6 +273,7 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
             break;
           case 'wrong': {
             if (noisy) kitchen.clonk();
+            if (noisy && wasOnFire.current) kitchen.douse();
             const order = orderOf(e.customer);
             const note = noteName(e.midi);
             const third = order.chord.notes[1]!.name;
@@ -269,8 +286,8 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
                   : e.reason === 'too-happy'
                     ? `That’s the happy flavour! ${order.kind === 'ear' ? 'This one is sad' : `${order.chord.name} is sad`}: move the middle note down to ${third}.`
                     : order.kind === 'ear'
-                      ? `Yuck, ${note} isn’t in there!${letGo} Listen again.`
-                      : `Yuck, ${note} isn’t in ${order.chord.name}!${letGo} You need ${notesOf(order)}.`;
+                      ? `Ew, ${note} isn’t in there!${letGo} Listen again.`
+                      : `Ew, ${note} isn’t in ${order.chord.name}!${letGo} You need ${notesOf(order)}.`;
             setMessage({ text, good: false });
             break;
           }
@@ -291,18 +308,24 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
               synth.playChord(e.keys, 0.9, synth.now() + 0.16, 72);
               e.keys.forEach((k) => markAppSounding(k, 1.2));
             }
-            const shout = fun ? STREAKS[game.streak] : undefined;
+            beat.follow(e.chord.notes[0]!.pc);
+            if (noisy && e.ignited) kitchen.ignite();
             const what = `${e.chord.name}: ${list(e.chord.notes.map((n) => n.name))}.`;
+            const shout = e.ignited
+              ? `You’re on fire! Double tips until you slip. ${what}`
+              : fun
+                ? STREAKS[game.streak]
+                : undefined;
             setMessage({
               text:
                 shout ??
                 (e.order.kind === 'mood'
-                  ? `Yum! You cooked ${what}`
+                  ? `Nailed it. You cooked ${what}`
                   : e.order.kind === 'ear'
-                    ? `Great ears! It was ${e.chord.name}.`
+                    ? `Freaky good ears. It was ${e.chord.name}.`
                     : e.together
-                      ? `Perfect timing! ${what}`
-                      : `Yum! ${what}`),
+                      ? `Bang on. ${what}`
+                      : `Order up. ${what}`),
               good: true,
             });
             if (e.customer.guest === 'critic') {
@@ -312,7 +335,7 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
                 const delay = 1.3;
                 const length = kitchen.feast(feast.current.chords, delay);
                 feast.current.until = clock.current + delay + length;
-                after(delay, () => setMessage({ text: 'Your menu makes a tune! Listen…', good: true }));
+                after(delay, () => setMessage({ text: 'Hold on. That menu was a song. Listen…', good: true }));
               } else announce(e.customer, 1);
             }
             break;
@@ -320,7 +343,7 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
           case 'lost':
             if (sounds) kitchen.sigh(GUEST_VOICES[e.customer.guest].rate);
             setMessage({
-              text: `They got too hungry. It was ${orderOf(e.customer).chord.name}: ${notesOf(orderOf(e.customer))}. Stuck? Press Show me.`,
+              text: `${GUEST_NAMES[e.customer.guest]} stormed out. It was ${orderOf(e.customer).chord.name}: ${notesOf(orderOf(e.customer))}. Stuck? Press Show me.`,
               good: false,
             });
             break;
@@ -328,9 +351,10 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
             break;
         }
       }
+      wasOnFire.current = game.onFire;
       if (events.length > 0) setTick((n) => n + 1);
     },
-    [scene, game, announce],
+    [scene, game, announce, beat],
   );
 
   const end = useCallback(() => {
@@ -338,10 +362,6 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
     finished.current = true;
     setPhase('done');
     live.current.onFinish(game.stars, game.coins);
-    if (game.won) {
-      const options = praiseFor(game.stars);
-      speak(options[Math.floor(Math.random() * options.length)]!);
-    } else speak(say.chefClosed);
   }, [game]);
 
   // The loop: the picture always moves, the game only while playing.
@@ -356,7 +376,7 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
       if (phase !== 'paused') clock.current += dt;
       if (phase === 'play') {
         handle(game.update(dt));
-        if (live.current.sounds && !live.current.micOn && !game.over) beat.tick(game.progress);
+        if (live.current.sounds && !live.current.micOn && !game.over) beat.tick(game.progress, game.heat);
         if (game.over && clock.current > feast.current.until) end();
         // Help can appear as patience runs out: light up the keys then.
         const f = game.focus;
@@ -376,7 +396,6 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
     if (phaseRef.current !== 'ready') return;
     phaseRef.current = 'play';
     synth.unlock();
-    stopSpeaking();
     setPhase('play');
   }, []);
 
@@ -443,7 +462,6 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
 
   const togglePause = () => {
     if (phase === 'play') {
-      stopSpeaking();
       setPhase('paused');
     } else if (phase === 'paused') setPhase('play');
   };
@@ -484,7 +502,6 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
   const hints = !touch && midi.devices.length === 0 ? computerKeyLabels(level.keys.low) : undefined;
 
   const oneAtATime = midi.devices.length > 0 ? null : micOn ? 'mic' : !touch ? 'mouse' : null;
-  const missed = game.total - game.served;
 
   return (
     <div className="chef">
@@ -501,6 +518,12 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
               <Heart key={i} on={i < game.hearts} />
             ))}
           </span>
+          {game.streak >= 2 && (
+            <span className={`chef-streak${game.onFire ? ' fire' : ''}`} title="Dishes in a row without a slip">
+              <Flame /> {game.streak}
+              {game.onFire && <strong>×2</strong>}
+            </span>
+          )}
           <span className="chef-coins" aria-label={`${game.coins} coins`}>
             <Coin /> {game.coins}
           </span>
@@ -539,12 +562,12 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
           <div className="chef-overlay">
             <div className="chef-card">
               <h2>
-                <span className="chef-eyebrow">Shift {number}</span> {level.title}
+                <span className="chef-eyebrow">Night {number}</span> {level.title}
               </h2>
               <p className="chef-lesson">{level.lesson}</p>
               <RecipeKeys order={level.example} keys={recipeKeys(level.example, 60)} low={60} />
               <p className="chef-try">
-                Cook <strong>{level.example.chord.name}</strong> to open the kitchen: {notesOf(level.example)}
+                Cook <strong>{level.example.chord.name}</strong> to open the doors: {notesOf(level.example)}
                 {oneAtATime === 'mouse'
                   ? '. Click them one at a time.'
                   : oneAtATime
@@ -559,7 +582,6 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
                   className="btn ghost"
                   onClick={() => {
                     synth.unlock();
-                    stopSpeaking();
                     synth.playChord(recipeKeys(level.example, 60), 1.4);
                     recipeKeys(level.example, 60).forEach((k) => markAppSounding(k, 1.6));
                   }}
@@ -567,7 +589,7 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
                   <Icon name="ear" size={18} /> Hear it
                 </button>
                 <button className="btn primary" onClick={start} autoFocus>
-                  Open the kitchen
+                  Open the doors
                 </button>
               </div>
             </div>
@@ -576,8 +598,8 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
         {phase === 'paused' && (
           <div className="chef-overlay">
             <div className="chef-card">
-              <h2>Tea break</h2>
-              <p className="chef-lesson">Everybody waits. Take your time.</p>
+              <h2>Time out</h2>
+              <p className="chef-lesson">The monsters are frozen mid-chew. Take your time.</p>
               <button className="btn primary big" onClick={togglePause} autoFocus>
                 Back to work <Icon name="play" size={18} />
               </button>
@@ -585,23 +607,41 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
           </div>
         )}
         {phase === 'done' && (
-          <div className="chef-overlay">
+          <div className="chef-overlay whole">
             {game.stars === 3 && <Confetti count={60} />}
             <div className="chef-card">
               <p className="chef-eyebrow">{level.title}</p>
-              <h2>{game.won ? 'What a shift!' : 'Closed early today'}</h2>
+              <h2>
+                {game.won ? (game.stars === 3 ? 'You ruled that kitchen' : 'You survived the night') : 'They rioted'}
+              </h2>
               {game.won && <Stars n={game.stars} size={34} />}
               <p className="chef-coins big">
                 <Coin size={26} /> {game.coins}
                 {game.coins > best && best > 0 && <strong>New best!</strong>}
               </p>
-              <p className="chef-lesson">
-                {game.won
-                  ? `You served ${missed === 0 ? `all ${game.total}` : `${game.served} of ${game.total}`} dishes.`
-                  : `You served ${game.served} dishes. Next time, press Show me when you’re stuck.`}
-                {game.togethers > 0 &&
-                  ` ${game.togethers} of them ${game.togethers === 1 ? 'was' : 'were'} played perfectly together.`}
-                {game.bestStreak >= 3 && ` Best run: ${game.bestStreak} without a slip.`}
+              {rank !== oldRank && (
+                <p className="chef-promoted">
+                  Promoted to <strong>{rank}</strong>
+                </p>
+              )}
+              <ul className="chef-reviews">
+                {reviews.map((r) => (
+                  <li key={r.guest}>
+                    <GuestFace guest={r.guest} happy={r.stars > 2} />
+                    <div>
+                      <span className="chef-reviewer">
+                        <strong>{r.name}</strong> <Stars n={r.stars} of={5} size={13} />
+                      </span>
+                      <span>{r.text}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="chef-note">
+                {game.served} of {game.total} dishes served.
+                {game.togethers > 0 && ` ${game.togethers} played perfectly together.`}
+                {game.bestStreak >= 3 && ` Best run: ${game.bestStreak}.`}
+                {!game.won && ' Stuck? Press Show me.'}
               </p>
               <div className="row center">
                 <button className={`btn${game.won && onNext ? ' ghost' : ' primary'}`} onClick={onAgain}>
@@ -609,7 +649,7 @@ function Shift({ level, number, colour, avatar, best, onFinish, onAgain, onNext,
                 </button>
                 {game.won && onNext && (
                   <button className="btn primary" onClick={onNext} autoFocus>
-                    Next shift <Icon name="next" size={18} />
+                    Next night <Icon name="next" size={18} />
                   </button>
                 )}
               </div>

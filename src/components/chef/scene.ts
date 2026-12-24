@@ -5,6 +5,7 @@
  * sliding over to customers, coins, steam, and how everybody feels about it.
  */
 import {
+  FIRE,
   accepted,
   leaveTime,
   moodOf,
@@ -17,10 +18,11 @@ import {
   type Mood,
   type Role,
 } from '../../music/chef';
+import { quip } from '../../music/chefTalk';
 import { AVATAR_PATHS, parseAvatar } from '../Avatar';
 import { DISH_SIZES, drawBase, drawFront, drawJunk, drawLayer, drawTopping } from './dishes';
 import { GUEST_TOP, drawGuest, drawPaws, type GuestPose } from './guests';
-import { drawCounter, drawLamps, drawRoom, drawSky, layoutKitchen, type Layout } from './kitchen';
+import { drawCounter, drawFlames, drawLamps, drawRoom, drawSky, layoutKitchen, type Layout } from './kitchen';
 import {
   FONT,
   INK,
@@ -98,6 +100,15 @@ interface Junk {
   gone: number | null;
 }
 
+/** Someone's parting words. */
+interface Quip {
+  seat: number;
+  guest: Guest;
+  text: string;
+  from: number;
+  until: number;
+}
+
 type ParticleKind = 'puff' | 'star' | 'heart' | 'note' | 'crumb' | 'coin' | 'steam' | 'text' | 'ring';
 
 interface Particle {
@@ -132,9 +143,11 @@ export class ChefScene {
   private served: ServedDish[] = [];
   private junk: Junk[] = [];
   private particles: Particle[] = [];
+  private quips: Quip[] = [];
   /** Smoothed values that chase the game. */
   private sky = 0;
   private jar = 0;
+  private heat = 0;
   private coinsShown = 0;
   private shakeAt = -10;
   private squashAt = -10;
@@ -151,6 +164,10 @@ export class ChefScene {
     if (!l) return;
     const px = l.w / 2;
     switch (e.type) {
+      case 'arrive':
+        // Someone new in that seat: the last one has had their say.
+        for (const q of this.quips) if (Math.abs(q.seat - e.customer.seat) < 1) q.until = Math.min(q.until, t + 0.55);
+        break;
       case 'wrong':
         this.junk.push({
           midi: e.midi,
@@ -161,6 +178,12 @@ export class ChefScene {
           gone: null,
         });
         this.chefOops = t + FLIGHT;
+        // The game has already put the fire out: this is the smoke.
+        if (this.heat > 0.5) {
+          for (let i = 0; i < (p.calm ? 4 : 18); i++)
+            this.puff((i / 17) * l.w, l.workY - Math.random() * 20 * l.k, t + FLIGHT, '#6E6788', l.k * 1.8);
+          this.say(px, l.plateY - 150 * l.k, 'Fire’s out', '#BFC4DD', 22 * l.k, t + FLIGHT);
+        }
         break;
       case 'flip':
         this.shakeAt = t;
@@ -184,11 +207,17 @@ export class ChefScene {
           bites: 0,
           paid: false,
         });
-        // Over the customer's head, where the order was; the critic's menu stays up, so beside it.
-        const critic = e.customer.guest === 'critic';
-        const nx = critic ? l.w / 2 + Math.min(190 * l.k, l.w * 0.28) : l.seatX(e.customer.seat);
-        const ny = critic ? l.counterY - 60 * l.guest : l.counterY - (GUEST_TOP[e.customer.guest] + 34) * l.guest;
-        this.say(nx, ny, e.chord.name, '#FFFFFF', 32 * l.k, t + 0.12, 1.6);
+        // Beside the dish: over the customer's head is where they have their say.
+        const narrow = l.w < 520;
+        const nx = l.w / 2 + (narrow ? 0 : Math.min(170 * l.k, l.w * 0.26));
+        const ny = narrow ? l.counterY + 26 * l.k : l.plateY - 34 * l.k;
+        if (e.outcome) this.speech(e.customer, quip({ guest: e.customer.guest, outcome: e.outcome }), t + 0.35);
+        if (e.ignited) {
+          this.say(px, l.h * 0.42, 'ON FIRE!', '#FFE05A', 54 * l.k, t + 0.45, 1.5);
+          if (!p.calm)
+            this.burst('star', px, l.h * 0.42, t + 0.45, 24, ['#FF3D3D', '#FF8A1F', '#FFE05A'], 11 * l.k, 380 * l.k);
+        }
+        this.say(nx, ny, e.chord.name, '#FFFFFF', 32 * l.k, t + (narrow ? 0.6 : 0.12), 1.6);
         if (e.together) this.say(nx, ny + 27 * l.k, 'All together!', '#FFE08A', 17 * l.k, t + 0.3, 1.3);
         this.chefJoy = t + 0.1;
         for (const j of this.junk) j.gone ??= t;
@@ -196,6 +225,7 @@ export class ChefScene {
       }
       case 'lost': {
         const x = l.seatX(e.customer.seat);
+        this.speech(e.customer, quip({ guest: e.customer.guest, outcome: 'left' }), t);
         for (let i = 0; i < 5; i++) this.puff(x + (i - 2) * 14 * l.k, l.counterY - 110 * l.guest, t, '#C9CEDD', l.k);
         break;
       }
@@ -213,6 +243,10 @@ export class ChefScene {
 
   private say(x: number, y: number, text: string, colour: string, size: number, t: number, life = 1.2): void {
     this.particles.push({ kind: 'text', x, y, vx: 0, vy: -16, g: 0, born: t, life, size, colour, text });
+  }
+
+  private speech(cust: Customer, text: string, from: number): void {
+    this.quips.push({ seat: cust.seat, guest: cust.guest, text, from, until: from + Math.min(3.4, leaveTime(cust)) });
   }
 
   private puff(x: number, y: number, t: number, colour: string, k: number): void {
@@ -311,6 +345,7 @@ export class ChefScene {
     const l = layoutKitchen(w, h, p.game.level.seats);
     this.layout = l;
     const room = this.paintRoom(l, p, dpr);
+    this.heat += (p.game.heat - this.heat) * (1 - Math.exp(-dt * 5));
     this.sky += (p.game.progress - this.sky) * (1 - Math.exp(-dt * 1.2));
 
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -323,10 +358,12 @@ export class ChefScene {
     for (const cust of p.game.customers) this.drawCustomer(c, l, cust, t, p);
     c.drawImage(room.front, 0, 0, w, h);
     for (const cust of p.game.customers) this.drawPawsOf(c, l, cust, t, p);
+    if (p.game.streak > 0 || this.heat > 0.02) drawFlames(c, l, this.heat, p.calm ? 0.4 : t);
     this.drawServed(c, l, t, p, true);
     for (const cust of p.game.customers) if (cust !== focus) this.drawBubble(c, l, cust, t, p, false);
     if (focus) this.drawBubble(c, l, focus, t, p, true);
 
+    this.drawQuips(c, l, t);
     this.drawJar(c, l, t, p);
     this.drawChef(c, l, t, p);
     this.drawPan(c, l, t, p);
@@ -591,6 +628,64 @@ export class ChefScene {
     const colour = left > 0.5 ? mix('#FFC23D', '#22B573', (left - 0.5) * 2) : mix('#F2545B', '#FFC23D', left * 2);
     box(c, x + pad, by, Math.max(5 * f, barW * left), 5 * f, 2.5 * f, colour);
     c.restore();
+  }
+
+  /** Parting words, white on black so they're never mistaken for an order. */
+  private drawQuips(c: Ctx, l: Layout, t: number): void {
+    this.quips = this.quips.filter((q) => t < q.until);
+    const f = clamp(l.guest * 1.05, 0.78, 1.2);
+    const size = 15 * f;
+    const line = size * 1.22;
+    for (const q of this.quips) {
+      if (t < q.from) continue;
+      c.save();
+      c.font = `700 ${size}px ${FONT}`;
+      // Two or three short lines.
+      const most = Math.min(170 * f, l.w - 40);
+      const lines: string[] = [];
+      for (const word of q.text.split(' ')) {
+        const longer = lines.length > 0 ? `${lines[lines.length - 1]} ${word}` : word;
+        if (lines.length > 0 && c.measureText(longer).width <= most) lines[lines.length - 1] = longer;
+        else lines.push(word);
+      }
+      const bw = Math.max(...lines.map((s) => c.measureText(s).width)) + 24 * f;
+      const bh = lines.length * line + 16 * f;
+      const sx = l.seatX(q.seat);
+      const top = GUEST_TOP[q.guest] * l.guest * (q.guest === 'critic' ? CRITIC_SIZE : 1);
+      const x = clamp(l.beside ? sx + 52 * l.guest : sx - bw / 2, 5, l.w - bw - 5);
+      const y = Math.max(4, l.beside ? l.counterY - top * 0.75 - bh / 2 : l.counterY - top - bh - 8 * f);
+      const tx = l.beside ? x : sx;
+      const ty = l.beside ? y + bh / 2 : y + bh;
+      const show = easeBack((t - q.from) / 0.22);
+      c.globalAlpha = clamp((q.until - t) / 0.25);
+      c.translate(tx, ty);
+      c.scale(show, show);
+      c.translate(-tx, -ty);
+      for (const [grow, fill] of [
+        [2.5 * f, '#FF3D81'],
+        [0, '#17102C'],
+      ] as const) {
+        box(c, x - grow, y - grow, bw + grow * 2, bh + grow * 2, 13 * f + grow, fill);
+        const s = 7 * f + grow;
+        const far = 10 * f + grow * 1.5;
+        c.beginPath();
+        if (l.beside) {
+          c.moveTo(tx + 1, ty - s);
+          c.lineTo(tx - far, ty);
+          c.lineTo(tx + 1, ty + s);
+        } else {
+          c.moveTo(tx - s, ty - 1);
+          c.lineTo(tx, ty + far);
+          c.lineTo(tx + s, ty - 1);
+        }
+        c.fill();
+      }
+      c.fillStyle = '#FFFFFF';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      lines.forEach((s, i) => c.fillText(s, x + bw / 2, y + 8 * f + line * (i + 0.53)));
+      c.restore();
+    }
   }
 
   // ---------------------------------------------------------- the worktop
@@ -970,8 +1065,8 @@ export class ChefScene {
     if (look.shape === 'round') c.arc(50, 52, 40, 0, Math.PI * 2);
     else c.roundRect(12, 14, 76, 78, 30);
     c.clip();
-    shape(c, 'M24 74C40 68 60 68 76 74L80 96L20 96z', '#FFFFFF');
-    stroke(c, 'M24 74C40 68 60 68 76 74', '#F2545B', 3);
+    shape(c, 'M24 74C40 68 60 68 76 74L80 96L20 96z', '#17102C');
+    stroke(c, 'M24 74C40 68 60 68 76 74', '#FF3D81', 3);
     c.restore();
     if (happy) stroke(c, 'M32 50q6-8 12 0M56 50q6-8 12 0', INK, 4.5);
     else if (sorry) {
@@ -983,6 +1078,17 @@ export class ChefScene {
         oval(c, ex + 2 + lx, 48, 2, 2, '#fff');
       }
     }
+    const fire = p.game.streak >= FIRE;
+    if (fire) {
+      // Shades on. They've earned it.
+      shape(
+        c,
+        'M26 42L48 44C48 56 44 59 38 58C30 57 26 51 26 42zM74 42L52 44C52 56 56 59 62 58C70 57 74 51 74 42z',
+        '#17102C',
+      );
+      stroke(c, 'M46 45L54 45', '#17102C', 4);
+      stroke(c, 'M31 46L38 53M57 46L64 53', '#FF7BB0', 2.6);
+    }
     oval(c, 28, 62, 5, 5, 'rgba(255,255,255,0.35)');
     oval(c, 72, 62, 5, 5, 'rgba(255,255,255,0.35)');
     if (happy) {
@@ -992,6 +1098,20 @@ export class ChefScene {
     // The hat.
     c.translate(50, 20 - (happy ? jump * 0.3 : 0));
     c.rotate(-0.07);
+    if (fire) {
+      for (const [colour, size] of [
+        ['#FF3D3D', 1],
+        ['#FF8A1F', 0.7],
+        ['#FFE05A', 0.4],
+      ] as const) {
+        const lick = p.calm ? 0 : Math.sin(t * 13 + size * 5) * 4;
+        shape(
+          c,
+          `M${-24 * size}-34C${-22 * size}-52 ${-6 * size}-54 ${lick.toFixed(1)} ${(-40 - 42 * size).toFixed(1)}C${8 * size}-56 ${24 * size}-52 ${24 * size}-34z`,
+          colour,
+        );
+      }
+    }
     oval(c, -17, -21, 16, 15, '#FFFFFF');
     oval(c, 17, -21, 16, 15, '#FFFFFF');
     oval(c, 0, -29, 19, 17, '#FFFFFF');
@@ -1113,7 +1233,7 @@ export function paintGuest(c: Ctx, guest: Guest, mood: number): void {
   const pose: GuestPose = {
     t: 0.4,
     mood,
-    mouth: mood > 0.6 ? 'open' : 'smile',
+    mouth: mood > 0.6 ? 'open' : mood < 0 ? 'frown' : 'smile',
     joy: mood > 0.6,
     lookX: 0,
     lookY: 0,

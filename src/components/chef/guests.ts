@@ -1,10 +1,10 @@
 /**
- * The customers of Chord Chef, drawn from the waist up behind the counter.
+ * The monsters who eat at Chord Chef's Midnight Diner, drawn from the waist up behind the counter.
  * Units: (0, 0) is the middle of the counter's edge, the head is about 90 up
  * and everyone is about 100 wide; the scene scales them to fit.
  */
 import type { Guest } from '../../music/chef';
-import { INK, clamp, darker, lighter, oval, shape, stroke } from './paint';
+import { INK, box, clamp, darker, lighter, oval, shape, star, stroke } from './paint';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -29,8 +29,27 @@ interface Look {
   body: string;
   belly: string;
   /** Eye position and size, and where the mouth goes. */
-  eyes: { x: number; y: number; r: number };
+  eyes: {
+    x: number;
+    y: number;
+    r: number;
+    colour: string;
+    /** Eyeballs behind the pupils (true = white). */
+    white?: boolean | string;
+    /** The left eye is this much bigger. */
+    odd?: number;
+    /** Only one, in the middle. */
+    one?: boolean;
+    /** Dark sockets with a light inside. */
+    socket?: boolean;
+    glow?: boolean;
+    liner?: boolean;
+  };
   mouthY: number;
+  /** What they wear, over the shoulders. */
+  shirt?: string;
+  /** Fangs and friends, over the mouth. */
+  teeth?: (c: Ctx, y: number) => void;
   behind?: (c: Ctx, p: GuestPose) => void;
   head: (c: Ctx, p: GuestPose) => void;
   /** Drawn after the eyes: nose, glasses, whiskers. */
@@ -57,12 +76,6 @@ const both = (f: (s: 1 | -1) => void) => {
   f(1);
 };
 
-function scarf(c: Ctx, colour: string): void {
-  shape(c, 'M-32-60C-16-48 16-48 32-60L34-48C16-34-16-34-34-48z', colour);
-  shape(c, 'M10-46L24-48L28-20C22-16 16-16 12-20z', darker(colour, 0.12));
-  stroke(c, 'M14-24L25-26', lighter(colour, 0.4), 2.5);
-}
-
 function bowTie(c: Ctx, colour: string, y = -50): void {
   c.save();
   c.translate(0, y);
@@ -72,278 +85,335 @@ function bowTie(c: Ctx, colour: string, y = -50): void {
 }
 
 const LOOKS: Record<Guest, Look> = {
-  bear: {
-    body: '#B97A4A',
-    belly: '#E9C39A',
-    eyes: { x: 16, y: -98, r: 4.6 },
-    mouthY: -73,
-    behind: (c) =>
-      both((s) => {
-        round(c, s * 32, -124, 14, 14, '#B97A4A');
-        oval(c, s * 32, -123, 7.5, 7.5, '#E9C39A');
-      }),
-    head: (c) => {
-      round(c, 0, HEAD_Y, 43, 40, '#B97A4A');
-      oval(c, 0, -78, 20, 15, '#F1D6B4');
-    },
-    front: (c) => oval(c, 0, -85, 7, 5, INK),
-    clothes: (c) => scarf(c, '#F2545B'),
-  },
-  bunny: {
-    body: '#F3E9E2',
+  // Vlad: 400 years old, bored of all of them.
+  vampire: {
+    body: '#D9CFF2',
     belly: '#FFFFFF',
-    eyes: { x: 15, y: -96, r: 4.8 },
-    mouthY: -75,
-    behind: (c, p) =>
-      both((s) => {
-        c.save();
-        c.translate(s * 15, -120);
-        const flop = s === 1 ? 0.35 + 0.05 * Math.sin(p.t * 2.1) + clamp(-p.mood) * 0.7 : 0.08;
-        c.rotate(s * flop);
-        round(c, 0, -22, 10, 30, '#F3E9E2');
-        oval(c, 0, -20, 5, 22, '#FFB3C4');
-        c.restore();
-      }),
-    head: (c) => round(c, 0, HEAD_Y, 38, 35, '#F3E9E2'),
-    front: (c) => {
-      shape(c, 'M-5-85C-3-88 3-88 5-85L0-80z', '#FF7AA2');
-      c.fillStyle = '#fff';
-      c.beginPath();
-      c.roundRect(-4.5, -73, 4, 7, 1.5);
-      c.roundRect(0.5, -73, 4, 7, 1.5);
-      c.fill();
-    },
-    clothes: (c) => {
-      shape(c, 'M-28-34C-14-28 14-28 28-34L44 8L-44 8z', '#5AB8FF');
-      shape(c, 'M-24-58L-14-58L-12-28L-22-30zM24-58L14-58L12-28L22-30z', '#5AB8FF');
-      oval(c, -17, -32, 3, 3, '#FFC23D');
-      oval(c, 17, -32, 3, 3, '#FFC23D');
-    },
-  },
-  frog: {
-    body: '#6CBF5A',
-    belly: '#D8F0B8',
-    eyes: { x: 23, y: -121, r: 6 },
-    mouthY: -84,
-    behind: (c) => both((s) => round(c, s * 23, -120, 15, 15, '#6CBF5A')),
-    head: (c) => {
-      round(c, 0, -90, 47, 33, '#6CBF5A');
-      both((s) => oval(c, s * 23, -121, 10.5, 10.5, '#fff'));
-    },
-    front: (c) => both((s) => oval(c, s * 4, -97, 1.5, 1.5, '#3C7A33')),
-    clothes: (c) => bowTie(c, '#FF8A3D'),
-  },
-  cat: {
-    body: '#8F8DB8',
-    belly: '#E4E2F4',
-    eyes: { x: 17, y: -96, r: 5 },
-    mouthY: -76,
-    behind: (c, p) => {
-      both((s) => {
-        c.save();
-        c.translate(s * 26, -116);
-        c.rotate(s * (0.12 + clamp(-p.mood) * 0.5));
-        shape(c, 'M-15 8C-13-10-4-24 0-27C4-24 13-10 15 8z', '#8F8DB8');
-        shape(c, 'M-7 4C-6-6-2-14 0-16C2-14 6-6 7 4z', '#FFB3C4');
-        c.restore();
-      });
-    },
-    head: (c) => {
-      round(c, 0, HEAD_Y, 42, 36, '#8F8DB8');
-      shape(c, 'M-10-127L-7-112L-3-127zM3-127L7-112L10-127zM-3-128L0-109L3-128z', '#6E6C9A');
-      oval(c, -7, -79, 10, 8, '#E4E2F4');
-      oval(c, 7, -79, 10, 8, '#E4E2F4');
-    },
-    front: (c) => {
-      shape(c, 'M-4.5-86L4.5-86L0-81z', '#FF7AA2');
-      stroke(c, 'M-20-80L-40-84M-20-77L-40-74M20-80L40-84M20-77L40-74', 'rgba(255,255,255,0.75)', 1.6);
-    },
-    clothes: (c) => {
-      shape(c, 'M-30-61C-14-51 14-51 30-61L31-53C14-42-14-42-31-53z', '#2FC59E');
-      oval(c, 0, -45, 6, 6, '#FFC23D');
-      oval(c, 0, -43, 1.6, 1.6, INK);
-    },
-  },
-  penguin: {
-    body: '#33406B',
-    belly: '#FFFFFF',
-    eyes: { x: 14, y: -97, r: 4.6 },
-    mouthY: -72,
-    head: (c) => {
-      round(c, 0, -94, 39, 39, '#33406B');
-      oval(c, -13, -92, 17, 19, '#fff');
-      oval(c, 13, -92, 17, 19, '#fff');
-      oval(c, 0, -80, 22, 15, '#fff');
-    },
-    front: (c) => {
-      shape(c, 'M-9-88C-4-92 4-92 9-88C6-81 3-79 0-78C-3-79-6-81-9-88z', '#FF9F2E');
-      stroke(c, 'M-7-86.5C-3-85 3-85 7-86.5', '#D97A10', 1.4);
-    },
-    clothes: (c) => bowTie(c, '#FF7AA2'),
-  },
-  fox: {
-    body: '#EE7E3D',
-    belly: '#FFF3E4',
-    eyes: { x: 16, y: -95, r: 4.6 },
-    mouthY: -73,
-    behind: (c, p) =>
-      both((s) => {
-        c.save();
-        c.translate(s * 27, -114);
-        c.rotate(s * (0.16 + clamp(-p.mood) * 0.55));
-        shape(c, 'M-16 10C-14-14-4-32 1-36C6-30 14-10 15 10z', '#EE7E3D');
-        shape(c, 'M-7-19C-4-28-1-34 1-36C4-33 7-26 9-18z', '#3A2A33');
-        shape(c, 'M-7 6C-6-8-2-15 0-18C3-14 6-6 7 6z', '#FFF3E4');
-        c.restore();
-      }),
-    head: (c) => {
-      round(c, 0, HEAD_Y, 41, 36, '#EE7E3D');
-      shape(c, 'M-41-88C-28-90-16-86 0-74C16-86 28-90 41-88C38-66 18-56 0-56C-18-56-38-66-41-88z', '#FFF3E4');
-    },
-    front: (c) => oval(c, 0, -82, 6, 4.6, INK),
-    clothes: (c) => scarf(c, '#3E8EF7'),
-  },
-  pig: {
-    body: '#F7A8B8',
-    belly: '#FFD3DB',
-    eyes: { x: 19, y: -98, r: 4.4 },
-    mouthY: -70,
-    behind: (c) =>
-      both((s) => {
-        c.save();
-        c.translate(s * 28, -118);
-        c.rotate(s * 0.5);
-        shape(c, 'M-13 8C-12-10-3-20 2-20C9-14 13-2 12 8z', '#EE8FA4');
-        c.restore();
-      }),
-    head: (c) => round(c, 0, HEAD_Y, 43, 38, '#F7A8B8'),
-    front: (c) => {
-      oval(c, 0, -84, 15, 11, '#EE8FA4');
-      oval(c, -5, -84, 2.6, 3.8, '#B8566E');
-      oval(c, 5, -84, 2.6, 3.8, '#B8566E');
-    },
-    clothes: (c) => {
-      // A little beret and a string of pearls.
-      shape(c, 'M-26-124C-24-140 18-144 26-126C14-120-14-119-26-124z', '#7A5BD0');
-      oval(c, 2, -140, 3, 4, '#7A5BD0');
-      for (let i = -4; i <= 4; i++) oval(c, i * 7, -46 - Math.abs(i) * 2.4 + 4, 3.8, 3.8, '#fff');
-    },
-  },
-  owl: {
-    body: '#9A7355',
-    belly: '#EBD6BB',
-    eyes: { x: 17, y: -96, r: 6.4 },
-    mouthY: -68,
-    behind: (c) =>
+    shirt: '#231B3D',
+    eyes: { x: 16, y: -95, r: 5, colour: '#B3123B', white: true },
+    mouthY: -71,
+    behind: (c) => {
+      // The collar, red inside.
       both((s) => {
         c.save();
         c.scale(s, 1);
-        shape(c, 'M12-122C22-130 32-138 40-140C41-128 40-116 36-106z', '#7E5B41');
+        shape(c, 'M8-46L60-112C62-84 56-58 40-40z', '#231B3D');
+        shape(c, 'M10-48L53-100C54-80 48-60 36-46z', '#C2183F');
         c.restore();
-      }),
-    head: (c) => {
-      round(c, 0, HEAD_Y, 42, 38, '#9A7355');
-      both((s) => oval(c, s * 17, -95, 18, 18, '#F6E8D2'));
-    },
-    front: (c) => {
-      both((s) => {
-        c.beginPath();
-        c.arc(s * 17, -96, 15, 0, Math.PI * 2);
-        c.strokeStyle = '#2FC59E';
-        c.lineWidth = 3;
-        c.stroke();
       });
-      stroke(c, 'M-3-99C-1-101 1-101 3-99', '#2FC59E', 3);
-      shape(c, 'M-6-88C-3-90 3-90 6-88L0-77z', '#FFB020');
+      both((s) => shape(c, `M${s * 34}-98L${s * 53}-110L${s * 38}-82z`, '#C9BCE8'));
     },
+    head: (c) => {
+      round(c, 0, HEAD_Y, 38, 40, '#D9CFF2');
+      shape(c, 'M-39-94C-44-142 44-142 39-94C34-108 24-116 14-117L0-102L-14-117C-24-116-34-108-39-94z', '#1B1530');
+      stroke(c, 'M-20-126C-10-133 8-133 18-128', '#4A3D74', 3);
+    },
+    front: (c) => stroke(c, 'M-2-86L-4-80L1-79', '#A897CC', 2.4),
+    teeth: (c, y) => both((s) => shape(c, `M${s * 7 - 2.6} ${y}L${s * 7 + 2.6} ${y}L${s * 7} ${y + 8}z`, '#fff')),
     clothes: (c) => {
-      const f = '#C9A680';
-      for (const [x, y] of [
-        [-12, -36],
-        [0, -36],
-        [12, -36],
-        [-6, -26],
-        [6, -26],
-        [-12, -16],
-        [0, -16],
-        [12, -16],
-      ] as const)
-        stroke(c, `M${x - 4} ${y}C${x - 3} ${y + 5} ${x + 3} ${y + 5} ${x + 4} ${y}`, f, 2.2);
+      shape(c, 'M-14-58L0-36L14-58z', '#fff');
+      bowTie(c, '#C2183F', -48);
     },
   },
-  critic: {
-    body: '#3B3557',
-    belly: '#FFFFFF',
-    eyes: { x: 17, y: -101, r: 4.6 },
+  // Mort: zombie, headphones, not listening.
+  zombie: {
+    body: '#8DB87A',
+    belly: '#5B4B8A',
+    shirt: '#4A3D74',
+    eyes: { x: 17, y: -96, r: 4.4, colour: INK, white: true, odd: 1.45 },
+    mouthY: -71,
+    behind: (c) => both((s) => oval(c, s * 39, -92, 7, 9, '#7AA568')),
+    head: (c) => {
+      round(c, 0, HEAD_Y, 40, 38, '#8DB87A');
+      shape(
+        c,
+        'M-34-112C-30-134-14-128-10-138C-2-128 6-140 12-129C20-136 32-126 34-110C20-122-20-122-34-112z',
+        '#3B4A2E',
+      );
+      stroke(c, 'M10-119L30-111M14-123L12-113M20-121L18-110M26-118L24-108', '#2E3B25', 2.2);
+      oval(c, -27, -80, 7, 5, '#739F62');
+    },
+    front: (c) => {
+      stroke(c, 'M-41-92C-46-142 46-142 41-92', '#20183A', 6);
+      both((s) => {
+        box(c, s * 41 - 8, -106, 16, 27, 7, '#20183A');
+        box(c, s * 41 - 4, -101, 8, 17, 4, '#FF3D81');
+      });
+      stroke(c, 'M-2-86L2-86', '#5F8A4F', 3);
+    },
+    teeth: (c, y) => box(c, -3, y - 1, 5, 5, 1, '#F4F0D8'),
+    clothes: (c) => {
+      shape(c, 'M-26-62C-18-44 18-44 26-62C34-54 22-36 0-36C-22-36-34-54-26-62z', '#5B4B8A');
+      stroke(c, 'M-9-40L-10-18M9-40L10-22', '#E9E4F7', 2.6);
+      box(c, -17, -12, 34, 16, 6, '#3B2F63');
+    },
+  },
+  // Zyx: famous on several planets.
+  alien: {
+    body: '#54D6B8',
+    belly: '#FF3D81',
+    shirt: '#FF3D81',
+    eyes: { x: 17, y: -94, r: 5, colour: INK },
     mouthY: -69,
-    head: (c) => round(c, 0, -92, 47, 41, '#A58A86'),
+    behind: (c, p) =>
+      both((s) => {
+        const w = Math.sin(p.t * 3 + s) * 3;
+        stroke(c, `M${s * 14}-122Q${s * 18}-138 ${(s * 24 + w).toFixed(1)}-146`, '#3AAE95', 4);
+        oval(c, s * 24 + w, -148, 6.5, 6.5, '#E9FF5B');
+      }),
+    head: (c) => {
+      round(c, 0, -98, 45, 34, '#54D6B8');
+      round(c, 0, -80, 28, 23, '#54D6B8');
+      for (const [x, y] of [
+        [-30, -114],
+        [-22, -120],
+        [31, -112],
+      ] as const)
+        oval(c, x, y, 3, 2.4, '#36A78E');
+    },
+    // Sunglasses. At night.
     front: (c, p) => {
-      // Tusks, whisker pads, nose, monocle and top hat.
+      const y = p.mood < -0.3 ? 8 : 0;
+      shape(
+        c,
+        `M-38 ${-106 + y}L-3 ${-103 + y}C-3 ${-86 + y}-12 ${-82 + y}-20 ${-83 + y}C-32 ${-84 + y}-38 ${-94 + y}-38 ${-106 + y}z`,
+        '#1A1433',
+      );
+      shape(
+        c,
+        `M38 ${-106 + y}L3 ${-103 + y}C3 ${-86 + y} 12 ${-82 + y} 20 ${-83 + y}C32 ${-84 + y} 38 ${-94 + y} 38 ${-106 + y}z`,
+        '#1A1433',
+      );
+      stroke(c, `M-32 ${-101 + y}L-22 ${-91 + y}M9 ${-101 + y}L19 ${-91 + y}`, '#FF7BB0', 3.4);
+    },
+    clothes: (c) => {
+      stroke(c, 'M-24-56C-14-34 14-34 24-56', '#FFC23D', 5);
+      star(c, 0, -32, 11, '#FFE27A');
+    },
+  },
+  // Iris: one eye, sees everything you did wrong.
+  cyclops: {
+    body: '#F0803C',
+    belly: '#FFD0A0',
+    shirt: '#2B3A67',
+    eyes: { x: 0, y: -99, r: 9, colour: '#3A7D2C', white: true, one: true },
+    mouthY: -67,
+    behind: (c) => {
+      both((s) =>
+        shape(
+          c,
+          `M${s * 18}-122C${s * 22}-140 ${s * 30}-146 ${s * 38}-146C${s * 40}-134 ${s * 38}-120 ${s * 30}-112z`,
+          '#F7E7C4',
+        ),
+      );
+    },
+    head: (c) => {
+      round(c, 0, HEAD_Y, 44, 38, '#F0803C');
+      for (const [x, y] of [
+        [-33, -82],
+        [-27, -76],
+        [33, -82],
+        [28, -75],
+      ] as const)
+        oval(c, x, y, 2.4, 2.4, '#C95F22');
+    },
+    teeth: (c, y) => shape(c, `M-10 ${y + 4}L-5 ${y - 5}L-1 ${y + 4}z`, '#FFF8E4'),
+    clothes: (c) => {
+      shape(c, 'M-30-36L30-36L44 8L-44 8z', '#2B3A67');
+      shape(c, 'M-26-60L-16-60L-14-30L-25-32zM26-60L16-60L14-30L25-32z', '#2B3A67');
+      box(c, -13, -26, 26, 16, 4, '#3D5190');
+    },
+  },
+  // Biscuit: werewolf. Do not call him a good boy.
+  werewolf: {
+    body: '#7C7F95',
+    belly: '#D7D9E4',
+    shirt: '#241C36',
+    eyes: { x: 17, y: -98, r: 4.8, colour: '#241C36', white: '#FFD84A' },
+    mouthY: -70,
+    behind: (c, p) =>
       both((s) => {
         c.save();
-        c.scale(s, 1);
-        shape(c, 'M7-72C7-56 9-48 12-44C15-50 17-60 17-72z', '#FFFDF4');
+        c.translate(s * 27, -116);
+        c.rotate(s * (0.2 + clamp(-p.mood) * 0.55));
+        shape(c, 'M-15 10C-13-12-5-28 1-34C5-22 14-8 14 10z', '#646779');
+        shape(c, 'M-7 6C-6-6-2-16 1-19C3-12 7-4 7 6z', '#C48A9A');
         c.restore();
-      });
-      const chew = p.mouth === 'chew' ? Math.sin(p.t * 22) * 1.5 : 0;
-      both((s) => round(c, s * 13, -78 + chew, 17, 13, '#D9C0B8'));
-      both((s) => {
-        for (const [x, y] of [
-          [8, -80],
-          [14, -83],
-          [20, -79],
-          [11, -74],
-          [18, -73],
-        ] as const)
-          oval(c, s * x, y + chew, 1.3, 1.3, '#8B6B66');
-      });
-      oval(c, 0, -90, 8, 5.5, '#5A4247');
-      c.beginPath();
-      c.arc(17, -101, 12, 0, Math.PI * 2);
-      c.fillStyle = 'rgba(255,255,255,0.18)';
-      c.fill();
-      c.strokeStyle = '#FFC23D';
-      c.lineWidth = 3;
-      c.stroke();
-      stroke(c, 'M28-97C38-84 38-66 32-52', '#FFC23D', 1.6);
+      }),
+    head: (c) => {
+      // Scruffy all round.
+      shape(
+        c,
+        'M-40-104L-54-92L-43-88L-52-74L-38-74L-40-60L-24-64L0-52L24-64L40-60L38-74L52-74L43-88L54-92L40-104z',
+        '#646779',
+      );
+      round(c, 0, HEAD_Y, 41, 37, '#7C7F95');
+      shape(c, 'M-12-130L-6-116L0-132L6-116L13-129L10-108L-10-108z', '#565969');
+      oval(c, 0, -77, 21, 15, '#D7D9E4');
+    },
+    front: (c) => {
+      shape(c, 'M-8-89C-4-92 4-92 8-89C7-83 3-81 0-81C-3-81-7-83-8-89z', '#241C36');
+      stroke(c, 'M22-88L36-78M26-92L38-84', '#565969', 2.4);
+    },
+    teeth: (c, y) => both((s) => shape(c, `M${s * 8 - 3} ${y}L${s * 8 + 3} ${y}L${s * 8} ${y + 7}z`, '#fff')),
+    clothes: (c) => {
+      shape(c, 'M-28-58L-6-4L-14 10L-48 10L-46-24zM28-58L6-4L14 10L48 10L46-24z', '#241C36');
+      stroke(c, 'M-26-56L-10-14M26-56L10-14', '#57496F', 3);
+      stroke(c, 'M-26-60C-12-48 12-48 26-60', '#C2183F', 7);
+      for (const x of [-18, -6, 6, 18]) shape(c, `M${x - 3}-51L${x + 3}-51L${x}-60z`, '#E9E9F4');
+    },
+  },
+  // Gloop: slime. Has eaten a skateboard. No regrets.
+  slime: {
+    body: '#C04BE0',
+    belly: '#DA83F0',
+    eyes: { x: 17, y: -100, r: 5, colour: INK, white: true, odd: 0.72 },
+    mouthY: -74,
+    head: (c, p) => {
+      round(c, 0, -88, 45, 44, '#C04BE0');
+      // Drips.
+      for (const [x, n] of [
+        [-34, 0],
+        [-14, 1.8],
+        [22, 3.1],
+        [37, 4.4],
+      ] as const) {
+        const d = 10 + Math.sin(p.t * 1.6 + n) * 6;
+        box(c, x - 6, -66, 12, 22 + d, 6, '#A835C8');
+      }
+      oval(c, -20, -118, 11, 6, 'rgba(255,255,255,0.45)', -0.5);
+      for (const [x, y, r] of [
+        [26, -76, 5],
+        [31, -88, 3],
+        [-30, -84, 4],
+      ] as const)
+        oval(c, x, y, r, r, 'rgba(255,255,255,0.25)');
+    },
+    clothes: (c) => {
+      // Yesterday's dinner, still in there.
       c.save();
-      c.translate(-4, -128);
-      c.rotate(-0.08);
-      shape(c, 'M-27-46C-18-50 18-50 27-46L24 2L-24 2z', '#2B2745');
-      shape(c, 'M-25-14L25-14L24.300 0L-24.300 0z', '#F2545B');
-      oval(c, 0, 3, 40, 7, '#3B3557');
+      c.globalAlpha = 0.55;
+      c.translate(2, -26);
+      c.rotate(0.5);
+      box(c, -16, -3, 32, 6, 3, '#FFF6DC');
+      both((s) => both((q) => oval(c, s * 16, q * 4, 5, 5, '#FFF6DC')));
+      c.restore();
+    },
+  },
+  // Tony: skeleton. No stomach. Orders anyway.
+  skeleton: {
+    body: '#EDE8DA',
+    belly: '#2A2145',
+    shirt: '#2A2145',
+    eyes: { x: 16, y: -93, r: 4, colour: '#5BF0C8', socket: true },
+    mouthY: -66,
+    head: (c) => {
+      box(c, -22, -82, 44, 30, 10, '#D9D2BF');
+      round(c, 0, -98, 40, 34, '#EDE8DA');
+      stroke(c, 'M24-124L18-116L24-110', '#BDB49C', 2.2);
+    },
+    front: (c) => {
+      shape(c, 'M0-86L-5-77L5-77z', '#2A2145');
+      // Beanie.
+      shape(c, 'M-41-104C-42-146 42-146 41-104C20-112-20-112-41-104z', '#FF3D81');
+      shape(
+        c,
+        'M-43-101C-43-112-40-114-36-114C-14-120 14-120 36-114C40-114 43-112 43-101C20-110-20-110-43-101z',
+        '#C2185B',
+      );
+    },
+    teeth: (c, y) =>
+      stroke(
+        c,
+        `M-11 ${y - 4}L-11 ${y + 4}M-4 ${y - 4}L-4 ${y + 5}M4 ${y - 4}L4 ${y + 5}M11 ${y - 4}L11 ${y + 4}`,
+        '#2A2145',
+        2,
+      ),
+    clothes: (c) => {
+      stroke(c, 'M0-54L0 4', '#EDE8DA', 5);
+      for (const y of [-42, -29, -16]) stroke(c, `M-20 ${y + 3}C-12 ${y - 5} 12 ${y - 5} 20 ${y + 3}`, '#EDE8DA', 4.5);
+    },
+  },
+  // Hexie: witch. Will put it in the group chat.
+  witch: {
+    body: '#F0C7B0',
+    belly: '#4B2A7B',
+    shirt: '#2A1748',
+    eyes: { x: 15, y: -90, r: 4.8, colour: '#4B2A7B', white: true, liner: true },
+    mouthY: -68,
+    behind: (c) => shape(c, 'M-38-112C-56-80-52-44-44-26C-30-34 30-34 44-26C52-44 56-80 38-112z', '#17B8A6'),
+    head: (c) => {
+      round(c, 0, -88, 35, 34, '#F0C7B0');
+      shape(c, 'M-36-86C-40-122 40-122 36-86C32-102 20-108 4-106C-8-98-26-100-36-86z', '#17B8A6');
+      stroke(c, 'M-26-104C-14-112 4-112 14-109', '#6FE3D6', 3);
+    },
+    front: (c) => {
+      stroke(c, 'M-1-79L2-78', '#CF9C82', 2.6);
+      c.save();
+      c.translate(0, -110);
+      c.rotate(0.06);
+      shape(c, 'M-25 0C-18-22-8-42 8-56C16-52 26-54 32-48C20-44 22-20 26 0z', '#2A1748');
+      shape(c, 'M-24-3C-22-10-21-12-20-14C-6-8 12-8 24-14L26 0C10 6-12 6-24-3z', '#FF3D81');
+      oval(c, 0, 1, 47, 8, '#3B2263');
       c.restore();
     },
     clothes: (c) => {
-      shape(c, 'M-20-60L0-20L20-60L30-56L14 8L-14 8L-30-56z', '#FFFFFF');
-      shape(c, 'M-22-60L-6-6L-30 8L-46 8L-44-20zM22-60L6-6L30 8L46 8L44-20z', '#3B3557');
-      bowTie(c, '#F2545B', -48);
+      stroke(c, 'M-15-57C-8-50 8-50 15-57', '#14102A', 5);
+      oval(c, 0, -46, 5, 6, '#E9FF5B');
+    },
+  },
+  // The Critic. Nobody has ever got six stars.
+  critic: {
+    body: '#17122E',
+    belly: '#241C46',
+    eyes: { x: 14, y: -92, r: 5, colour: '#FF4A3D', glow: true },
+    mouthY: -70,
+    head: (c) => {
+      shape(c, 'M-48-58C-60-116-30-158 4-168C36-150 60-112 48-58C30-44-30-44-48-58z', '#211A42');
+      shape(c, 'M-40-62C-48-108-26-140 2-150C28-138 48-106 40-62z', '#2F2659');
+      shape(c, 'M-31-68C-38-104-20-126 0-130C20-126 38-104 31-68C20-56-20-56-31-68z', '#0A0716');
+    },
+    front: (c) => {
+      c.beginPath();
+      c.arc(14, -92, 12, 0, Math.PI * 2);
+      c.strokeStyle = '#FFC23D';
+      c.lineWidth = 3;
+      c.stroke();
+      stroke(c, 'M25-88C36-74 34-58 30-46', '#FFC23D', 1.8);
+    },
+    clothes: (c) => {
+      shape(c, 'M-18-52L0-12L18-52L12-54L0-30L-12-54z', '#FFFFFF');
+      bowTie(c, '#C2183F', -44);
+      // The notebook.
+      box(c, -40, -24, 24, 30, 3, '#F4F0E6');
+      stroke(c, 'M-36-17L-21-17M-36-10L-24-10M-36-3L-22-3', '#8A84A8', 2);
     },
   },
 };
 
 /** How high each guest reaches (for placing the speech bubble). */
 export const GUEST_TOP: Record<Guest, number> = {
-  bear: 140,
-  bunny: 162,
-  frog: 138,
-  cat: 146,
-  penguin: 136,
-  fox: 150,
-  pig: 145,
-  owl: 142,
-  critic: 180,
+  vampire: 136,
+  zombie: 142,
+  alien: 158,
+  cyclops: 148,
+  werewolf: 150,
+  slime: 134,
+  skeleton: 140,
+  witch: 168,
+  critic: 170,
 };
 
-function drawMouth(c: Ctx, y: number, p: GuestPose, wide: number): void {
+function drawMouth(c: Ctx, y: number, p: GuestPose, wide = 1): void {
   c.strokeStyle = INK;
   c.lineWidth = 3;
   c.lineCap = 'round';
   c.beginPath();
   switch (p.mouth) {
     case 'smile':
-      c.moveTo(-8 * wide, y - 2);
-      c.quadraticCurveTo(0, y + 7, 8 * wide, y - 2);
+      // More of a smirk.
+      c.moveTo(-8 * wide, y + 2);
+      c.quadraticCurveTo(2, y + 5, 9 * wide, y - 3);
       c.stroke();
       break;
     case 'flat':
@@ -382,11 +452,12 @@ export function drawGuest(c: Ctx, guest: Guest, p: GuestPose): void {
   const breathe = Math.sin(p.t * 2.2) * 1.2;
   const worry = clamp(-p.mood);
 
-  // Body: shoulders and tummy, then whatever they wear.
+  // Shoulders, then whatever they wear.
+  const top = look.shirt ?? look.body;
   c.save();
   const g = c.createLinearGradient(0, -64, 0, 8);
-  g.addColorStop(0, lighter(look.body, 0.08));
-  g.addColorStop(1, darker(look.body, 0.18));
+  g.addColorStop(0, lighter(top, 0.1));
+  g.addColorStop(1, darker(top, 0.2));
   c.fillStyle = g;
   c.beginPath();
   c.moveTo(-46, 10);
@@ -395,61 +466,92 @@ export function drawGuest(c: Ctx, guest: Guest, p: GuestPose): void {
   c.closePath();
   c.fill();
   c.clip();
-  oval(c, 0, 0, 28, 44, look.belly);
+  if (!look.shirt) oval(c, 0, 0, 28, 44, look.belly);
   c.restore();
-
-  // Hats and collars sit with the clothes, so the head comes in between where it needs to.
-  const overHead = guest === 'pig';
-  if (!overHead) look.clothes?.(c, p);
 
   c.save();
   c.translate(p.lookX * 2, breathe + worry * 3);
-  // Impatient heads shake slowly.
-  c.rotate((worry > 0.5 ? Math.sin(p.t * 3) * 0.05 : 0) + (p.mouth === 'hum' ? Math.sin(p.t * 5) * 0.06 : 0));
   look.behind?.(c, p);
+  c.restore();
+  look.clothes?.(c, p);
+
+  c.save();
+  c.translate(p.lookX * 2, breathe + worry * 3);
+  // Heads shake slowly when the wait gets long.
+  c.rotate((worry > 0.5 ? Math.sin(p.t * 3) * 0.05 : 0) + (p.mouth === 'hum' ? Math.sin(p.t * 5) * 0.06 : 0));
   look.head(c, p);
 
-  // Rosy cheeks.
-  both((s) => oval(c, s * (eyes.x + 11), Math.max(eyes.y + 15, -88), 6.5, 4.5, 'rgba(255, 98, 120, 0.32)'));
-
-  // Eyes: wide open, blinking, or squeezed shut with joy.
   const blink = (p.t * 0.31 + guest.length * 0.17) % 1 > 0.972;
-  both((s) => {
+  const eye = (s: number) => {
     const x = s * eyes.x;
+    const y = eyes.y;
+    const r = eyes.r * (s < 0 && eyes.odd ? eyes.odd : 1);
+    const ex = x + p.lookX * r * 0.45;
+    const ey = y + p.lookY * r * 0.35;
+    if (eyes.glow) {
+      const pulse = 0.75 + 0.25 * Math.sin(p.t * 3);
+      const halo = c.createRadialGradient(ex, ey, 0, ex, ey, r * 3);
+      halo.addColorStop(0, `rgba(255, 74, 61, ${(0.7 * pulse).toFixed(2)})`);
+      halo.addColorStop(1, 'rgba(255, 74, 61, 0)');
+      c.fillStyle = halo;
+      c.fillRect(ex - r * 3, ey - r * 3, r * 6, r * 6);
+    }
+    const line = eyes.glow || eyes.socket ? eyes.colour : INK;
+    if (eyes.socket) oval(c, x, y, r * 2.4, r * 2.5, '#2A2145');
     if (p.joy) {
-      stroke(
-        c,
-        `M${x - eyes.r - 1} ${eyes.y + 2}Q${x} ${eyes.y - eyes.r * 1.6} ${x + eyes.r + 1} ${eyes.y + 2}`,
-        INK,
-        3.4,
-      );
-    } else if (blink) stroke(c, `M${x - eyes.r} ${eyes.y}L${x + eyes.r} ${eyes.y}`, INK, 3);
-    else {
-      const ex = x + p.lookX * 2.2;
-      const ey = eyes.y + p.lookY * 2;
-      oval(c, ex, ey, eyes.r, eyes.r * 1.18, INK);
-      oval(c, ex + eyes.r * 0.32, ey - eyes.r * 0.4, eyes.r * 0.36, eyes.r * 0.36, '#fff');
+      stroke(c, `M${x - r - 2} ${y + 2}Q${x} ${y - r * 1.7} ${x + r + 2} ${y + 2}`, line, 3.4);
+      return;
     }
-    if (worry > 0.15 && !p.joy) {
-      // Eyebrows come down in the middle as patience runs out.
-      const by = eyes.y - eyes.r - 6;
-      const tilt = worry * 5;
-      stroke(c, `M${x - s * 7} ${by + tilt}L${x + s * 7} ${by - tilt * 0.4}`, INK, 3.4);
+    if (blink) {
+      stroke(c, `M${x - r - 1} ${y}L${x + r + 1} ${y}`, line, 3);
+      return;
     }
-  });
+    if (eyes.white) {
+      const w = r * 1.9;
+      if (eyes.liner) stroke(c, `M${x - s * w} ${y - 2}L${x + s * (w + 6)} ${y - 7}`, INK, 4);
+      oval(c, x, y, w, w, typeof eyes.white === 'string' ? eyes.white : '#fff');
+      oval(c, ex, ey, r, r, eyes.colour);
+      if (eyes.one) oval(c, ex, ey, r * 0.5, r * 0.5, INK);
+      oval(c, ex + r * 0.35, ey - r * 0.4, r * 0.32, r * 0.32, '#fff');
+      // Half-closed lids: unimpressed until fed, and lower as the wait drags on.
+      const lid = 0.34 + worry * 0.22;
+      c.save();
+      c.beginPath();
+      c.rect(x - w - 1, y - w - 1, w * 2 + 2, w * 2 * lid + 1);
+      c.clip();
+      oval(c, x, y, w + 0.7, w + 0.7, darker(look.body, 0.12));
+      c.restore();
+      stroke(c, `M${x - w + 1} ${y - w + w * 2 * lid}L${x + w - 1} ${y - w + w * 2 * lid}`, INK, 2.2);
+    } else {
+      oval(c, ex, ey, r, r * 1.1, eyes.colour);
+      oval(c, ex + r * 0.32, ey - r * 0.4, r * 0.36, r * 0.36, '#fff');
+    }
+    if (worry > 0.15) {
+      const by = y - r * (eyes.white ? 1.9 : 1) - 5;
+      const tilt = worry * 6;
+      if (eyes.one) stroke(c, `M-16 ${by - tilt * 0.3}L0 ${by + tilt * 0.8}L16 ${by - tilt * 0.3}`, line, 4.5);
+      else stroke(c, `M${x - s * 8} ${by + tilt}L${x + s * 8} ${by - tilt * 0.4}`, line, 4);
+    }
+  };
+  if (eyes.one) eye(0);
+  else both(eye);
   look.front?.(c, p);
-  if (guest !== 'critic' && !(guest === 'owl' && p.mouth !== 'chew')) {
-    drawMouth(c, look.mouthY, p, guest === 'frog' ? 1.8 : 1);
-  }
-  if (overHead) {
-    look.clothes?.(c, p);
+  if (guest === 'critic') {
+    // A thin red line. It has never curved up on purpose.
+    const y = look.mouthY;
+    const bend = p.joy || p.mouth === 'open' ? 5 : p.mood < -0.2 ? -4 : 0;
+    const chew = p.mouth === 'chew' ? Math.sin(p.t * 22) * 2.5 : 0;
+    stroke(c, `M-9 ${y}Q0 ${(y + bend + chew).toFixed(1)} 9 ${y}`, '#FF4A3D', 3);
+  } else {
+    drawMouth(c, look.mouthY, p);
+    if (p.mouth !== 'chew' && p.mouth !== 'hum') look.teeth?.(c, look.mouthY);
   }
   c.restore();
 }
 
 /** Paws, drawn over the edge of the counter; one drums its fingers when the wait gets long. */
 export function drawPaws(c: Ctx, guest: Guest, p: GuestPose): void {
-  const colour = guest === 'critic' ? '#A58A86' : LOOKS[guest].body;
+  const colour = guest === 'critic' ? '#EDE8DA' : LOOKS[guest].body;
   const drum = p.mood < -0.25 && p.cheer < 0.1 ? Math.max(0, Math.sin(p.t * 14)) * 5 : 0;
   both((s) => {
     const y = 1 - p.cheer * 84 - (s === 1 ? drum : 0) + (p.cheer > 0.1 ? Math.sin(p.t * 16 + s) * 3 : 0);

@@ -1,7 +1,7 @@
 /**
  * Sounds of the Chord Chef kitchen, all made with Web Audio: plops, sizzles,
- * bells, coins, munching, customers humming their chord and a soft kitchen
- * beat of knives and shakers. Bells and coins are tuned to the chord just
+ * bells, coins, munching, customers humming their chord and a late-night
+ * beat whose bass follows the chord just cooked. Bells and coins are tuned to the chord just
  * cooked, so nothing ever clashes with what the player plays.
  */
 import { markAppSounding } from '../input/bus';
@@ -9,17 +9,17 @@ import type { Guest } from '../music/chef';
 import { synth } from './synth';
 import { VOICES, type VoiceDef } from './voices';
 
-/** How each customer sounds: speed of the recorded voice, and the octave they hum in. */
+/** How each customer sounds: how high they grumble, and the octave they hum in. */
 export const GUEST_VOICES: Record<Guest, { rate: number; octave: number }> = {
-  bear: { rate: 0.84, octave: 0 },
-  bunny: { rate: 1.24, octave: 1 },
-  frog: { rate: 0.92, octave: 0 },
-  cat: { rate: 1.12, octave: 1 },
-  penguin: { rate: 1.18, octave: 1 },
-  fox: { rate: 1.04, octave: 0 },
-  pig: { rate: 1.08, octave: 1 },
-  owl: { rate: 0.95, octave: 0 },
-  critic: { rate: 0.8, octave: 0 },
+  vampire: { rate: 0.88, octave: 0 },
+  zombie: { rate: 0.78, octave: 0 },
+  alien: { rate: 1.22, octave: 1 },
+  cyclops: { rate: 0.84, octave: 0 },
+  werewolf: { rate: 0.92, octave: 0 },
+  slime: { rate: 0.8, octave: 0 },
+  skeleton: { rate: 1.1, octave: 1 },
+  witch: { rate: 1.04, octave: 1 },
+  critic: { rate: 0.74, octave: 0 },
 };
 
 /** A soft closed-mouth "mmm". */
@@ -163,6 +163,26 @@ export const kitchen = {
       slide(f, f * 0.995, 0.32, 0.022, 'sine', at);
   },
 
+  /** The Critic is at the door. */
+  dread(): void {
+    for (const at of [0, 0.42]) {
+      slide(92, 46, 0.5, 0.17, 'sine', at);
+      slide(98, 88, 0.7, 0.05, 'sawtooth', at);
+    }
+    hiss({ at: 0.42, length: 1.1, gain: 0.04, freq: 900, to: 180, q: 0.8 });
+  },
+
+  /** Five in a row: the kitchen goes up in flames. */
+  ignite(): void {
+    hiss({ at: 0.3, length: 0.9, gain: 0.16, freq: 260, to: 3800, q: 0.7 });
+    slide(48, 120, 0.6, 0.16, 'sawtooth', 0.3);
+  },
+
+  /** A slip puts the fire out. */
+  douse(): void {
+    hiss({ at: 0.24, length: 0.9, gain: 0.09, freq: 6500, to: 1200, q: 0.6 });
+  },
+
   /** Someone gives up and goes. */
   sigh(rate: number): void {
     slide(420 * rate, 210 * rate, 0.55, 0.1, 'triangle');
@@ -203,15 +223,23 @@ export const kitchen = {
 };
 
 /**
- * The kitchen beat: chopping on a board, a shaker of salt, a soft thump from
- * the oven door. It keeps time by the audio clock; call `tick` often.
+ * The diner's beat: a low, dark groove at 100 beats a minute that fills up as
+ * the night goes on and again when the kitchen is on fire. The bass plays the
+ * root of the last chord cooked, so it never clashes with the player.
  */
 export class KitchenBeat {
   private next = 0;
   private step = 0;
+  /** Pitch class of the bass; none until something has been cooked. */
+  private root: number | null = null;
 
-  /** Schedule whatever is due soon. `rush` 0–1 makes it faster and busier. */
-  tick(rush: number): void {
+  /** Follow the player's chord. */
+  follow(pc: number): void {
+    this.root = pc;
+  }
+
+  /** Schedule whatever is due soon. `rush` and `heat` 0–1 make it faster and busier. */
+  tick(rush: number, heat: number): void {
     const g = synth.graph();
     if (!g) return;
     const now = g.ctx.currentTime;
@@ -220,26 +248,46 @@ export class KitchenBeat {
       this.next = now + 0.08;
       this.step = 0;
     }
-    const sixteenth = 60 / (92 + rush * 22) / 4;
+    const fire = heat >= 0.7;
+    const sixteenth = 60 / (100 + rush * 18) / 4;
     while (this.next < now + 0.12) {
       const at = this.next - now;
       const s = this.step % 16;
-      const swing = s % 2 ? sixteenth * 0.22 : 0;
-      if (s % 8 === 0) slide(105, 52, 0.16, 0.13, 'sine', at);
-      if (s % 2 === 0 || rush > 0.55)
-        hiss({ at: at + swing, length: 0.04, gain: s % 4 === 2 ? 0.022 : 0.012, freq: 7500, type: 'highpass' });
-      if ([4, 12].includes(s)) this.chop(at, 0.07);
-      if ([7, 10, 15].includes(s)) this.chop(at + swing, 0.03);
-      if (rush > 0.4 && [13, 14].includes(s)) this.chop(at + swing, 0.035);
-      // A spoon on a glass now and then.
-      if (this.step % 64 === 58) slide(2900, 2890, 0.18, 0.012, 'sine', at);
+      const bar = Math.floor(this.step / 16) % 4;
+      if (fire ? s % 4 === 0 : [0, 6, 10].includes(s)) this.kick(at);
+      if (s === 4 || s === 12) this.snare(at, 0.06);
+      if (fire && bar === 3 && s > 12) this.snare(at, 0.02 + (s - 12) * 0.012);
+      // Hats: eighths, then sixteenths, with a quick roll at the end of every other bar.
+      const roll = bar % 2 === 1 && s === 14;
+      if (s % 2 === 0 || rush > 0.5 || fire) this.hat(at, s % 4 === 2 ? 0.024 : 0.013);
+      if (roll) for (const r of [1 / 3, 2 / 3, 4 / 3, 5 / 3]) this.hat(at + sixteenth * r, 0.015);
+      if (fire && s % 4 === 2) hiss({ at, length: 0.12, gain: 0.016, freq: 6800, type: 'highpass' });
+      if (this.root !== null) {
+        const f = 440 * 2 ** ((24 + this.root + (this.root < 4 ? 12 : 0) - 69) / 12);
+        if ([0, 3, 6, 10].includes(s) || (fire && s === 14)) this.bass(f, at, sixteenth * (s === 10 ? 4 : 2.4), fire);
+      }
       this.next += sixteenth;
       this.step++;
     }
   }
 
-  private chop(at: number, gain: number): void {
-    hiss({ at, length: 0.035, gain, freq: 1250, q: 3 });
-    slide(760, 520, 0.04, gain * 0.6, 'triangle', at);
+  private kick(at: number): void {
+    slide(130, 44, 0.2, 0.13, 'sine', at);
+    hiss({ at, length: 0.012, gain: 0.03, freq: 2500 });
+  }
+
+  private snare(at: number, gain: number): void {
+    hiss({ at, length: 0.13, gain, freq: 1900, q: 0.6 });
+    slide(210, 150, 0.08, gain * 0.7, 'triangle', at);
+  }
+
+  private hat(at: number, gain: number): void {
+    hiss({ at, length: 0.035, gain, freq: 8000, type: 'highpass' });
+  }
+
+  /** A round low note, with a second an octave up so small speakers have something to play. */
+  private bass(freq: number, at: number, length: number, fire: boolean): void {
+    slide(freq, freq * 0.997, length, 0.085, 'sine', at);
+    slide(freq * 2, freq * 1.994, length * 0.8, fire ? 0.04 : 0.026, 'triangle', at);
   }
 }

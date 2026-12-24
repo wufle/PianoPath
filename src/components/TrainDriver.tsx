@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../AppContext';
-import { STREAKS, praiseFor, say } from '../audio/phrases';
-import { speak, stopSpeaking } from '../audio/speech';
+import { STREAKS } from '../audio/phrases';
 import { synth } from '../audio/synth';
 import { TrainSound } from '../audio/trainSound';
 import { bus } from '../input/bus';
@@ -59,15 +58,6 @@ export default function TrainDriver({ onBack }: { onBack: () => void }) {
   const [levelIndex, setLevelIndex] = useState<number | null>(null);
   const [round, setRound] = useState(0);
   const colourOf = (i: number) => theme.units[i % theme.units.length]!;
-  const inMenu = levelIndex === null;
-  const isNew = Object.keys(records).length === 0;
-
-  // Newcomers get the idea read out, for children who can't read it yet.
-  useEffect(() => {
-    if (!inMenu || !isNew) return;
-    speak(say.trainIntro);
-    return stopSpeaking;
-  }, [inMenu, isNew]);
 
   if (levelIndex === null) {
     return (
@@ -276,10 +266,6 @@ function Ride({ level, colour, best, onFinish, onAgain, onNext, onLevels }: Ride
 
   useEffect(() => setKeysBase(LOW), [setKeysBase]);
   useEffect(() => {
-    speak(say.trainTips[level.id]!);
-    return stopSpeaking;
-  }, [level.id]);
-  useEffect(() => {
     sound.prepare();
     const off = synth.onStateChange(() => sound.prepare());
     return () => {
@@ -304,7 +290,6 @@ function Ride({ level, colour, best, onFinish, onAgain, onNext, onLevels }: Ride
 
   const depart = useCallback(() => {
     if (phaseRef.current !== 'ready') return;
-    stopSpeaking();
     synth.unlock();
     clock.current = { zero: performance.now() + (HORN_TIME + lead * game.spb) * 1000, from: 0 };
     sound.drumsOnly = listening;
@@ -352,8 +337,6 @@ function Ride({ level, colour, best, onFinish, onAgain, onNext, onLevels }: Ride
       setPhase('done');
       show(null);
       finishRef.current(game.stars, game.won ? game.steadiness : 0);
-      const options = praiseFor(game.stars);
-      speak(game.won ? options[Math.floor(Math.random() * options.length)]! : say.trainOut);
     };
 
     const announce = (beat: number) => {
@@ -523,7 +506,7 @@ function Ride({ level, colour, best, onFinish, onAgain, onNext, onLevels }: Ride
           <div className="train-overlay">
             <div className="train-card">
               <h2>Run. It’s {level.chaser}.</h2>
-              <p>{say.trainTips[level.id]}</p>
+              <p>{level.tip}</p>
               <button className="btn primary big" onClick={depart} autoFocus>
                 Start the engine <Icon name="play" size={18} />
               </button>
